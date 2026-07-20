@@ -1,0 +1,30 @@
+from pydantic import BaseModel, field_validator
+from datetime import datetime
+from uuid import UUID
+from decimal import Decimal
+from app.types.name import AccountName
+
+class AccountCreate(BaseModel):
+    name : AccountName
+    balance : Decimal
+    created_at: datetime
+    user_id : UUID
+
+    @field_validator('balance')
+    def validate_balance(cls, num):
+        if num <= 0:
+            raise(ValueError)
+        
+        return num
+
+class Account(BaseModel):
+    id : UUID
+    name : AccountName
+    balance: Decimal
+    created_at: datetime
+    user_id : UUID
+
+class AccountOutput(BaseModel):
+    id : str
+    name : AccountName
+    balance : Decimal
