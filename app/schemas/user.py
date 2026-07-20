@@ -4,7 +4,7 @@ from datetime import datetime
 from app.types.name import Name
 from app.types.cpf import CPF
 from app.types.password import Password
-from app.schemas.accounts import Accounts
+from app.schemas.accounts import Account
 
 class UserCreate(BaseModel):
     name : Name 
@@ -17,11 +17,11 @@ class User(BaseModel):
     name : Name 
     cpf : CPF
     password : Password
-    accounts : list[Accounts] | None 
+    accounts : list[Account] | None 
     created_at: datetime
 
 class UserOutput(BaseModel):
-    id: UUID 
+    id: str 
     name: Name
     cpf: CPF
-    accounts: list[Accounts] | None 
+    accounts: list[str] | None 

@@ -132,14 +132,14 @@ def test_schema_user_invalid():
 
 def test_schema_user_output():
     user = UserOutput(
-        id=uuid.uuid4(),
+        id='10z1Axba',
         name='Testing',
         cpf='529.982.247-25',
         accounts=None,
     )
 
     assert user.model_dump() == {
-        'id': user.id,
+        'id': '10z1Axba',
         'name': 'Testing',
         'cpf': '529.982.247-25',
         'accounts': None,
@@ -156,7 +156,7 @@ def test_schema_user_output_invalid():
     
     with pytest.raises(ValueError):
         user = UserOutput(
-            id=uuid.uuid4(),
+            id='testing',
             name='tt',
             cpf='529.982.247-25',
             accounts=None,
@@ -164,7 +164,7 @@ def test_schema_user_output_invalid():
     
     with pytest.raises(ValueError):
         user = UserOutput(
-            id=uuid.uuid4(),
+            id='testing',
             name='Testing',
             cpf='00',
             accounts=None,
@@ -172,7 +172,7 @@ def test_schema_user_output_invalid():
 
     with pytest.raises(ValueError):
         user = UserOutput(
-            id=uuid.uuid4(),
+            id='testing',
             name='Testing',
             cpf='529.982.247-25',
             accounts=1,
