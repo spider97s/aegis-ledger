@@ -1,6 +1,6 @@
 import pytest
 import uuid
-from app.schemas.user import UserCreate, User 
+from app.schemas.user import UserCreate, User, UserOutput 
 from datetime import datetime
 
 def test_schema_user_create():
@@ -129,3 +129,51 @@ def test_schema_user_invalid():
             accounts=None,
             created_at='10.20.12'
         )
+
+def test_schema_user_output():
+    user = UserOutput(
+        id=uuid.uuid4(),
+        name='Testing',
+        cpf='529.982.247-25',
+        accounts=None,
+    )
+
+    assert user.model_dump() == {
+        'id': user.id,
+        'name': 'Testing',
+        'cpf': '529.982.247-25',
+        'accounts': None,
+    }
+
+def test_schema_user_output_invalid():
+    with pytest.raises(ValueError):
+        user = UserOutput(
+            id=1,
+            name='Testing',
+            cpf='529.982.247-25',
+            accounts=None,
+    )
+    
+    with pytest.raises(ValueError):
+        user = UserOutput(
+            id=uuid.uuid4(),
+            name='tt',
+            cpf='529.982.247-25',
+            accounts=None,
+    )
+    
+    with pytest.raises(ValueError):
+        user = UserOutput(
+            id=uuid.uuid4(),
+            name='Testing',
+            cpf='00',
+            accounts=None,
+        )
+
+    with pytest.raises(ValueError):
+        user = UserOutput(
+            id=uuid.uuid4(),
+            name='Testing',
+            cpf='529.982.247-25',
+            accounts=1,
+    )

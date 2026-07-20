@@ -19,3 +19,9 @@ class User(BaseModel):
     password : Password
     accounts : list[Accounts] | None 
     created_at: datetime
+
+class UserOutput(BaseModel):
+    id: UUID 
+    name: Name
+    cpf: CPF
+    accounts: list[Accounts] | None 
