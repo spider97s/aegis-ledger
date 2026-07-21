@@ -7,7 +7,6 @@ from app.types.name import AccountName
 class AccountCreate(BaseModel):
     name : AccountName
     balance : Decimal
-    created_at: datetime
     user_id : UUID
 
     @field_validator('balance')
@@ -21,7 +20,6 @@ class Account(BaseModel):
     id : UUID
     name : AccountName
     balance: Decimal
-    created_at: datetime
     user_id : UUID
 
 class AccountOutput(BaseModel):

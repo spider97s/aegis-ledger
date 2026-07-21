@@ -10,7 +10,6 @@ class UserCreate(BaseModel):
     name : Name 
     cpf : CPF 
     password : Password
-    created_at: datetime
     
 class User(BaseModel):
     id : UUID
@@ -18,7 +17,6 @@ class User(BaseModel):
     cpf : CPF
     password : Password
     accounts : list[Account] | None 
-    created_at: datetime
 
 class UserOutput(BaseModel):
     id: str 
