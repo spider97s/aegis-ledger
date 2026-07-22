@@ -1,7 +1,6 @@
 import pytest
 import uuid
 from app.schemas.user import UserCreate, User, UserOutput 
-from datetime import datetime
 
 def test_schema_user_create():
     user = UserCreate(
