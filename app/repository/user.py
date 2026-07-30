@@ -1,0 +1,39 @@
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from app.schemas.user import User 
+from app.db.models import User as UserModel
+
+
+class UserRepository():
+    def __init__(self, db_session : Session):
+        self.db_session = db_session
+
+    def create(self, user: User):
+        user_on_db = UserModel(
+            id=str(user.id),
+            name=user.name,
+            cpf=user.cpf,
+            password=user.password,
+            accounts=user.accounts
+        )
+
+        self.db_session.add(user_on_db)
+        
+        # tratar erro caso usuário ja exista
+        try:
+            self.db_session.commit()
+            self.db_session.refresh(user_on_db)
+            
+            return user_on_db
+        
+        except IntegrityError:
+            self.db_session.rollback()
+
+            raise # add erro personalizado
+
+    def login(self, user: User):
+        pass
+    
+    def _get_user(self, cpf):
+        user_on_db = self.db_session.query(UserModel).filter_by(cpf=cpf).first()
+        return user_on_db 
