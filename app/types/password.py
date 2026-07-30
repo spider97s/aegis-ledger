@@ -18,3 +18,4 @@ def validate_password(password: str) -> str:
     return password
 
 Password = Annotated[str, Field(min_length=5, max_length=10), AfterValidator(validate_password)]
+PasswordOnDb = Annotated[str, AfterValidator(validate_password)]
