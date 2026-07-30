@@ -28,7 +28,7 @@ class Account(Base):
     user_id = Column('user_id', ForeignKey("users.id"), nullable=False)
 
     user = relationship("User", back_populates="accounts")
-    transaction = relationship("Transaction", back_populates="account")
+    transactions = relationship("Transaction", back_populates="account")
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -37,6 +37,6 @@ class Transaction(Base):
     type = Column('type_transaction', String, nullable=False)
     amount = Column('amount', DECIMAL, nullable=False)
 
-    account_id = Column('user_id', ForeignKey("accounts.id"), nullable=False)
+    account_id = Column("user_id", ForeignKey("accounts.id"), nullable=False)
 
     account = relationship("Account", back_populates="transactions")
