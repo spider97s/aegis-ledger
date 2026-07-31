@@ -3,7 +3,7 @@ from uuid import UUID
 from datetime import datetime
 from app.types.name import Name
 from app.types.cpf import CPF
-from app.types.password import Password
+from app.types.password import Password, PasswordOnDb
 from app.schemas.accounts import Account
 
 class UserCreate(BaseModel):
@@ -15,7 +15,7 @@ class User(BaseModel):
     id : UUID
     name : Name 
     cpf : CPF
-    password : Password
+    password : PasswordOnDb
     accounts : list[Account] | None 
 
 class UserOutput(BaseModel):
