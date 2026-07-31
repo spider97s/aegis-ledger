@@ -1,4 +1,5 @@
 import pytest
+import uuid
 from sqlalchemy import text
 from passlib.context import CryptContext
 from app.db.connection import Session, engine
@@ -15,6 +16,20 @@ def db_session():
     yield session
 
     session.close()
+
+@pytest.fixture()
+def user_on_db(db_session):
+    user = UserModel(
+        id = str(uuid.uuid4()),
+        name="Testing",
+        cpf="371.598.207-20",
+        password=crypt_context.hash("Testing7!"),
+        accounts=[]
+    )
+
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
 
 
 @pytest.fixture(autouse=True)
