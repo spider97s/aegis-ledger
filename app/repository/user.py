@@ -1,8 +1,12 @@
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from passlib.context import CryptContext
 from app.schemas.user import User 
 from app.db.models import User as UserModel
+from fastapi import status
+from fastapi.exceptions import HTTPException
 
+crypt_context = CryptContext(schemes=['sha256_crypt'])
 
 class UserRepository():
     def __init__(self, db_session : Session):
@@ -29,10 +33,18 @@ class UserRepository():
         except IntegrityError:
             self.db_session.rollback()
 
-            raise # add erro personalizado
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Usuário já existe')
 
-    def login(self, user: User):
-        pass
+    def login(self,cpf, password): # futuramente add token de acesso
+        user_on_db = self._get_user(cpf=cpf)
+
+        if not user_on_db:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Nenhum usuário cadastrado com esse CPF")
+        
+        if not crypt_context.verify(password, user_on_db.password):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha inválida")
+        
+        return user_on_db
     
     def _get_user(self, cpf):
         user_on_db = self.db_session.query(UserModel).filter_by(cpf=cpf).first()

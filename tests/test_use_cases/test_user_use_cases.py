@@ -51,3 +51,59 @@ def test_create_user_already_exists(db_session):
     
     db_session.delete(user_on_db)
     db_session.commit()
+
+def test_user_login(db_session):
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+    
+    user_on_db = UserModel(
+        id=str(uuid.uuid4()),
+        name="Testing",
+        cpf="529.982.247-25",
+        password=crypt_context.hash("Testing1!"),
+        accounts=[]
+    )
+
+    db_session.add(user_on_db)
+    db_session.commit()
+
+    lg = uc.login(cpf=user_on_db.cpf, password="Testing1!")
+
+    assert lg.name == user_on_db.name 
+    assert lg.cpf == user_on_db.cpf
+
+def test_user_login_invalid_cpf(db_session): 
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+    
+    user_on_db = UserModel(
+        id=str(uuid.uuid4()),
+        name="Testing",
+        cpf="529.982.247-25",
+        password=crypt_context.hash("Testing1!"),
+        accounts=[]
+    )
+
+    db_session.add(user_on_db)
+    db_session.commit()
+
+    with pytest.raises(HTTPException):
+        uc.login(cpf="102.562.321-45", password="Testing1!")
+
+def test_user_login_invalid_password(db_session): 
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+    
+    user_on_db = UserModel(
+        id=str(uuid.uuid4()),
+        name="Testing",
+        cpf="529.982.247-25",
+        password=crypt_context.hash("Testing1!"),
+        accounts=[]
+    )
+
+    db_session.add(user_on_db)
+    db_session.commit()
+
+    with pytest.raises(HTTPException):
+        uc.login(cpf=user_on_db.cpf, password="asap213!")
