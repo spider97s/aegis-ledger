@@ -31,6 +31,7 @@ def user_on_db(db_session):
     db_session.commit()
     db_session.refresh(user)
 
+    yield user
 
 @pytest.fixture(autouse=True)
 def clean_database():
