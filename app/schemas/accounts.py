@@ -26,3 +26,7 @@ class AccountOutput(BaseModel):
     id : str
     name : AccountName
     balance : Decimal
+
+    model_config = {
+        "from_attributes": True
+    }
