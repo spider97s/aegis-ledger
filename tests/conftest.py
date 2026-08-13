@@ -33,6 +33,21 @@ def user_on_db(db_session):
 
     yield user
 
+@pytest.fixture()
+def account_on_db(db_session, user_on_db):
+    account = AccountModel(
+        id = uuid.uuid4(),
+        name="Testing Account",
+        balance=300.00,
+        user_id=user_on_db.id
+    )
+
+    db_session.add(account)
+    db_session.commit()
+    db_session.refresh(account)
+
+    yield account
+
 @pytest.fixture(autouse=True)
 def clean_database():
     yield
