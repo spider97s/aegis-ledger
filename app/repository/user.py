@@ -8,7 +8,7 @@ from fastapi.exceptions import HTTPException
 
 crypt_context = CryptContext(schemes=['sha256_crypt'])
 
-class UserRepository():
+class UserRepository:
     def __init__(self, db_session : Session):
         self.db_session = db_session
 
