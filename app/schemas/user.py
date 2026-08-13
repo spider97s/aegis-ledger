@@ -22,4 +22,14 @@ class UserOutput(BaseModel):
     id: str 
     name: Name
     cpf: CPF
-    accounts: list[str] | None 
+     
+class UserOutputDetail(BaseModel):
+    id : UUID
+    name : Name 
+    cpf : CPF
+    password : PasswordOnDb
+    accounts : list[Account] | None 
+    
+    model_config = {
+        "from_attributes": True
+    }
