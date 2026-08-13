@@ -34,12 +34,58 @@ def user_on_db(db_session):
     yield user
 
 @pytest.fixture()
+def another_user_on_db(db_session):
+    user = UserModel(
+        id = str(uuid.uuid4()),
+        name="Other Another",
+        cpf="723.598.207-20",
+        password=crypt_context.hash("Testzing7!"),
+        accounts=[]
+    )
+
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+
+    yield user
+
+@pytest.fixture()
 def account_on_db(db_session, user_on_db):
     account = AccountModel(
         id = uuid.uuid4(),
         name="Testing Account",
         balance=300.00,
         user_id=user_on_db.id
+    )
+
+    db_session.add(account)
+    db_session.commit()
+    db_session.refresh(account)
+
+    yield account
+
+@pytest.fixture()
+def another_account_on_db(db_session, user_on_db):
+    account = AccountModel(
+        id = uuid.uuid4(),
+        name="Antoher Testing",
+        balance=300.00,
+        user_id=user_on_db.id
+    )
+
+    db_session.add(account)
+    db_session.commit()
+    db_session.refresh(account)
+
+    yield account
+
+@pytest.fixture()
+def account_on_db_different_user(db_session, another_user_on_db):
+    account = AccountModel(
+        id = uuid.uuid4(),
+        name="Diff Testing",
+        balance=300.00,
+        user_id=another_user_on_db.id
     )
 
     db_session.add(account)
