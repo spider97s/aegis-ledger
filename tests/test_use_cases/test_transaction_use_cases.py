@@ -1,0 +1,74 @@
+import pytest
+
+from app.schemas.transaction import Transaction, TransactionOutput
+
+from app.db.models import Transaction as TransactionModel
+from app.db.models import Account as AccountModel
+
+from app.use_cases.transaction import TransactionUseCase
+from app.repository.transaction import TransactionRepository
+from fastapi import HTTPException
+
+def test_transaction_transfer(db_session, account_on_db, account_on_db_different_user):
+    rep = TransactionRepository(db_session=db_session)
+    uc = TransactionUseCase(repository=rep)
+
+    uc.transfer(
+        source_account_id=account_on_db.id,
+        destination_account_id=account_on_db_different_user.id,
+        amount=300)
+    
+    transfer_on_db = db_session.query(TransactionModel).first()
+
+    source_account = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+    destination_account = db_session.query(AccountModel).filter_by(id=account_on_db_different_user.id).first()
+
+    assert transfer_on_db is not None
+    assert transfer_on_db.source_account == account_on_db
+    assert transfer_on_db.destination_account == account_on_db_different_user
+    assert transfer_on_db.amount == 300
+
+    assert source_account.balance == 0
+    assert source_account.id == transfer_on_db.source_account_id
+    assert destination_account.balance == 600
+    assert destination_account.id == transfer_on_db.destination_account_id
+
+def test_transaction_transfer_same_user_dif_accounts(db_session, account_on_db, another_account_on_db):
+    rep = TransactionRepository(db_session=db_session)
+    uc = TransactionUseCase(repository=rep)
+
+    uc.transfer(
+        source_account_id=account_on_db.id,
+        destination_account_id=another_account_on_db.id,
+        amount=300)
+    
+    transfer_on_db = db_session.query(TransactionModel).first()
+
+    source_account = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+    destination_account = db_session.query(AccountModel).filter_by(id=another_account_on_db.id).first()
+
+    assert transfer_on_db is not None
+    assert transfer_on_db.source_account == account_on_db
+    assert transfer_on_db.destination_account == another_account_on_db
+    assert transfer_on_db.amount == 300
+
+    assert source_account.balance == 0
+    assert source_account.id == transfer_on_db.source_account_id
+    assert destination_account.balance == 600
+    assert destination_account.id == transfer_on_db.destination_account_id
+
+def test_transaction_transfer_invalid_amount(db_session, account_on_db, account_on_db_different_user):
+    rep = TransactionRepository(db_session=db_session)
+    uc = TransactionUseCase(repository=rep)
+
+    with pytest.raises(ValueError):
+        uc.transfer(
+            source_account_id=account_on_db.id,
+            destination_account_id=account_on_db_different_user.id,
+            amount=-300)
+    
+    with pytest.raises(HTTPException):
+        uc.transfer(
+            source_account_id=account_on_db.id,
+            destination_account_id=account_on_db_different_user.id,
+            amount=1300)
