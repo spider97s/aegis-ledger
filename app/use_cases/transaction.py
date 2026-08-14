@@ -1,8 +1,8 @@
 import uuid
 from decouple import config 
 
-from app.schemas.transaction import Transaction, TransactionOutput
-from app.schemas.accounts import Account
+from app.schemas.transaction import Transaction
+
 from app.repository.transaction import TransactionRepository
 from app.types.transactionType import TransactionType
 
@@ -21,3 +21,15 @@ class TransactionUseCase:
         )
 
         return self.repository.transfer(transaction=transaction)
+    
+    def deposit(self, source_account_id, amount):
+
+        transaction = Transaction(
+            id=uuid.uuid4(),
+            type=TransactionType.DEPOSIT,
+            amount=amount,
+            source_account_id=source_account_id,
+            destination_account_id=None
+        )
+
+        return self.repository.deposit(transaction=transaction)

@@ -2,12 +2,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.schemas.transaction import Transaction, TransactionOutput 
-from app.schemas.accounts import Account
 from app.db.models import Transaction as TransactionModel
 from app.db.models import Account as AccountModel
-
-from app.types.transactionType import TransactionType
-from app.repository.accounts import AccountRepository
 
 from fastapi import status
 from fastapi.exceptions import HTTPException
@@ -46,6 +42,31 @@ class TransactionRepository:
             destination_account=transaction_on_db.destination_account.name,
             date=transaction_on_db.created_at
         )
+    
+    def deposit(self, transaction : Transaction):
+        if transaction.amount <= 0:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Não é possível fazer depósitos com valores menores ou iguais a 0")
+
+        account_on_db = self.db_session.query(AccountModel).filter_by(id=transaction.source_account_id).first()
+        
+        if not account_on_db:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Conta não encontrada")
+        
+        account_on_db.balance += transaction.amount
+        transaction_on_db = TransactionModel(**transaction.model_dump())
+
+        self._save(transaction=transaction_on_db)
+        self._save_accs(account=account_on_db)
+
+        return TransactionOutput( # otimizar isso aqui depois
+            id=transaction_on_db.id,
+            type=transaction_on_db.type,
+            amount=transaction_on_db.amount,
+            source_account=transaction_on_db.source_account.name,
+            destination_account=None,
+            date=transaction_on_db.created_at
+        )
+
 
 
     def _get_acc_by_id(self, id):
