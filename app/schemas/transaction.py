@@ -3,11 +3,18 @@ from uuid import UUID
 from typing import Literal
 from decimal import Decimal
 
+from app.schemas.accounts import Account
+from app.types.transactionType import TransactionType
+from app.types.name import AccountName
+
+from datetime import datetime
+
 class Transaction(BaseModel):
     id : UUID
-    type : Literal['Saque','Deposito'] 
+    type : TransactionType
     amount : Decimal
-    user_id : UUID 
+    source_account_id: UUID | None
+    destination_account_id: UUID | None
 
     @field_validator('amount')
     def validate_amount(cls, value):
@@ -18,13 +25,8 @@ class Transaction(BaseModel):
 
 class TransactionOutput(BaseModel):
     id : UUID
-    type : Literal['Saque', 'Deposito'] 
+    type : TransactionType
     amount : Decimal
-
-    # melhorar esse output
-    @field_validator('amount')
-    def validate_amount(cls, value):
-        if value <= 0:
-            raise ValueError('Valor inválido')
-        
-        return value 
+    source_account: AccountName | None
+    destination_account: AccountName | None 
+    date : datetime
