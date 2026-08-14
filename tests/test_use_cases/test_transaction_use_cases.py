@@ -115,3 +115,49 @@ def test_transaction_deposit_invalid(db_session, account_on_db):
             source_account_id=account_on_db.id,
             amount=-100
         )
+
+def test_transaction_withdraw(db_session, account_on_db):
+    rep = TransactionRepository(db_session=db_session)
+    uc = TransactionUseCase(repository=rep)
+
+    uc.withdraw(
+        source_account_id=account_on_db.id,
+        amount=300
+    )
+
+    transaction_on_db = db_session.query(TransactionModel).first()
+
+    source_account = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+
+    assert transaction_on_db is not None
+    assert transaction_on_db.source_account == account_on_db
+    assert transaction_on_db.amount == 300
+    assert source_account.balance == 0
+
+def test_transaction_withdraw_invalid(db_session, account_on_db):
+    rep = TransactionRepository(db_session=db_session)
+    uc = TransactionUseCase(repository=rep)
+
+    with pytest.raises(HTTPException):
+        uc.withdraw(
+            source_account_id=uuid.uuid4(),
+            amount=100
+        )
+
+    with pytest.raises(ValueError):
+        uc.withdraw(
+            source_account_id=1,
+            amount=100
+        )
+    
+    with pytest.raises(ValueError):
+        uc.withdraw(
+            source_account_id=account_on_db.id,
+            amount=-100
+        )
+    
+    with pytest.raises(HTTPException):
+        uc.withdraw(
+            source_account_id=account_on_db.id,
+            amount=400
+        )

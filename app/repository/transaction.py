@@ -67,6 +67,32 @@ class TransactionRepository:
             date=transaction_on_db.created_at
         )
 
+    def withdraw(self, transaction: Transaction):
+        if transaction.amount <= 0:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Não é possível fazer saques com valores menores ou iguais a 0")
+
+        account_on_db = self.db_session.query(AccountModel).filter_by(id=transaction.source_account_id).first()
+        
+        if not account_on_db:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Conta não encontrada")
+        
+        if account_on_db.balance < transaction.amount:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Saldo indisponível")
+
+        account_on_db.balance -= transaction.amount
+        transaction_on_db = TransactionModel(**transaction.model_dump())
+
+        self._save(transaction=transaction_on_db)
+        self._save_accs(account=account_on_db)
+
+        return TransactionOutput( # otimizar isso aqui depois
+            id=transaction_on_db.id,
+            type=transaction_on_db.type,
+            amount=transaction_on_db.amount,
+            source_account=transaction_on_db.source_account.name,
+            destination_account=None,
+            date=transaction_on_db.created_at
+        )
 
 
     def _get_acc_by_id(self, id):

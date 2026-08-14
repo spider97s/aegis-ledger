@@ -33,3 +33,14 @@ class TransactionUseCase:
         )
 
         return self.repository.deposit(transaction=transaction)
+    
+    def withdraw(self, source_account_id, amount):
+        transaction = Transaction(
+            id=uuid.uuid4(),
+            type=TransactionType.WITHDRAW,
+            amount=amount,
+            source_account_id=source_account_id,
+            destination_account_id=None
+        )
+
+        return self.repository.withdraw(transaction=transaction)
