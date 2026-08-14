@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from app.db.base import Base
+from app.types.transactionType import TransactionType
 
 
 class User(Base):
@@ -31,15 +32,19 @@ class Account(Base):
     user_id = Column('user_id', UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
 
     user = relationship("User", back_populates="accounts")
-    transactions = relationship("Transaction", back_populates="account")
+
+    outgoing_transactions = relationship("Transaction", foreign_keys="Transaction.source_account_id", back_populates="source_account")
+    incoming_transactions = relationship("Transaction", foreign_keys="Transaction.destination_account_id", back_populates="destination_account")
 
 class Transaction(Base):
     __tablename__ = "transactions"
 
     id = Column('id', UUID(as_uuid=True), primary_key=True, nullable=False, unique=True, default=uuid.uuid4)
     type = Column('type_transaction', String, nullable=False)
-    amount = Column('amount', DECIMAL, nullable=False)
+    amount = Column('amount', DECIMAL(10, 2), nullable=False)
+    created_at = Column('created_at',DateTime,server_default=func.now())
 
-    account_id = Column("account_id", UUID(as_uuid=True), ForeignKey("accounts.id"), nullable=False)
-
-    account = relationship("Account", back_populates="transactions")
+    source_account_id = Column('source_account_id', UUID(as_uuid=True), ForeignKey("accounts.id"), nullable=True)
+    destination_account_id = Column('destination_account_id', UUID(as_uuid=True), ForeignKey("accounts.id"),nullable=True)
+    source_account = relationship("Account", foreign_keys=[source_account_id], back_populates="outgoing_transactions")
+    destination_account = relationship("Account",foreign_keys=[destination_account_id], back_populates="incoming_transactions")
