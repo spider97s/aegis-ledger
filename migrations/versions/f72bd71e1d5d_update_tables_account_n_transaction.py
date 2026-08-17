@@ -1,19 +1,18 @@
-"""add tables transactions
+"""update tables Account n Transaction
 
-Revision ID: 62d078051c37
-Revises: 261fff547247
-Create Date: 2026-07-22 15:59:07.048105
+Revision ID: f72bd71e1d5d
+Revises: d3f64fbcff2c
+Create Date: 2026-08-14 10:33:37.497297
 
 """
 from typing import Sequence, Union
 
 from alembic import op
-import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '62d078051c37'
-down_revision: Union[str, Sequence[str], None] = '261fff547247'
+revision: str = 'f72bd71e1d5d'
+down_revision: Union[str, Sequence[str], None] = 'd3f64fbcff2c'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
