@@ -1,10 +1,9 @@
 from pydantic import BaseModel
 from uuid import UUID
-from datetime import datetime
 from app.types.name import Name
 from app.types.cpf import CPF
 from app.types.password import Password, PasswordOnDb
-from app.schemas.accounts import Account
+from app.schemas.accounts import AccountOutput, Account
 
 class UserCreate(BaseModel):
     name : Name 
@@ -27,8 +26,7 @@ class UserOutputDetail(BaseModel):
     id : UUID
     name : Name 
     cpf : CPF
-    password : PasswordOnDb
-    accounts : list[Account] | None 
+    accounts : list[AccountOutput] | None 
     
     model_config = {
         "from_attributes": True
