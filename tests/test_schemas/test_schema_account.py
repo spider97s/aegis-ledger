@@ -87,13 +87,13 @@ def test_schema_account_invalid():
 
 def test_schema_account_output():
     account = AccountOutput(
-        id='102zp-110',
+        id=uuid.uuid4(),
         name='Testing',
         balance=100.00
     )
 
     assert account.model_dump() == {
-        'id': '102zp-110',
+        'id': account.id,
         'name': 'Testing',
         'balance': 100.00
     }
