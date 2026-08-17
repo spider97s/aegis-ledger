@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from passlib.context import CryptContext
-from app.schemas.accounts import Account 
+from app.schemas.accounts import Account
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
 from fastapi import status
@@ -22,7 +22,7 @@ class AccountRepository:
 
         account_on_db = AccountModel(**account.model_dump())
 
-        self.db_session.add(account_on_db)
+        self._save(account_on_db)
         
         try:
             self.db_session.commit()
@@ -33,47 +33,34 @@ class AccountRepository:
         except IntegrityError:
             self.db_session.rollback()
 
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Usuário já existe')
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Conta já existe')
         
+    def check_balance(self, account_id):
+        
+        account_on_db = self._get_by_id(account_id=account_id)
+
+        if not account_on_db: 
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum conta encontrado com esse id")
+
+        return account_on_db.balance
     
-    def deposit(self, account : Account, ammount):
+    def update_name(self, account_id, name):
 
-        if ammount <= 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Valor inválido, não é possivel fazer depósitos com valores menores ou igual a 0")
-        
-        account_on_db = self.db_session.query(AccountModel).filter_by(id=account.id).first()
+        account_on_db = self._get_by_id(account_id=account_id)
 
         if not account_on_db:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhuma conta encontrada com esse id")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum conta encontrado com esse id")
 
-        account_on_db.balance += ammount
-        self.db_session.add(account_on_db)
+        account_on_db.name = name
+        self._save(account=account_on_db)
+        
+        return account_on_db
+
+    def _get_by_id(self, account_id):
+        # add validação aqui logo
+        return (self.db_session.query(AccountModel).filter_by(id=account_id).first())
+    
+    def _save(self, account: Account):
+        self.db_session.add(account)
         self.db_session.commit()
-
-    def withdrawal(self, account: Account, ammount):
-
-        if ammount <= 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Valor inválido, não é possivel fazer saques com valores menores ou igual a 0")
-
-        account_on_db = self.db_session.query(AccountModel).filter_by(id=account.id).first()
-
-        if not account_on_db:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhuma conta encontrada com esse id")
-
-        if ammount > account_on_db.balance:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Saldo indisponível")
-        
-        account_on_db.balance -= ammount
-        self.db_session.add(account_on_db)
-        self.db_session.commit()
-
-    def check_balance(self, account : Account):
-
-        account_on_db = self.db_session.query(AccountModel).filter_by(id=account.id).first()
-
-        if not account_on_db:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhuma conta encontrada com esse id")
-        
-        balance = account_on_db.balance
-
-        return balance
+        self.db_session.refresh(account)

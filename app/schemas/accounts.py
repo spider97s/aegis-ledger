@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from datetime import datetime
+
 from uuid import UUID
 from decimal import Decimal
 from app.types.name import AccountName
@@ -23,7 +23,7 @@ class Account(BaseModel):
     user_id : UUID
 
 class AccountOutput(BaseModel):
-    id : str
+    id : UUID
     name : AccountName
     balance : Decimal
 

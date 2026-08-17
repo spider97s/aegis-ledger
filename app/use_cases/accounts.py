@@ -1,10 +1,10 @@
 import uuid
-from decouple import config 
 
 from passlib.context import CryptContext
 
 from app.schemas.accounts import AccountCreate, Account, AccountOutput
 from app.repository.accounts import AccountRepository
+from app.types.name import AccountName
 
 
 crypt_context = CryptContext(schemes=['sha256_crypt'])
@@ -21,16 +21,22 @@ class AccountUseCases:
             user_id=str(account_base.user_id)
         )
 
-        return self.repository.create(account=account, user_id=account_base.user_id)
+        account_on_db = self.repository.create(account=account, user_id=account_base.user_id)
+        return self._account_output(account=account_on_db)
+
+    def update_name(self, account_id : uuid, name : AccountName):
+        
+        account = self.repository.update_name(account_id=account_id, name=name)
+
+        return self._account_output(account=account)
+
+    def check_balance(self, account_id : uuid):
+
+        return self.repository.check_balance(account_id=account_id)
     
-    def deposit(self, account: Account, ammount):
-
-        return self.repository.deposit(account=account, ammount=ammount)
-    
-    def withdrawal(self, account : Account, ammount):
-
-        return self.repository.withdrawal(account=account, ammount=ammount)
-
-    def check_balance(self, account : Account):
-
-        return self.repository.check_balance(account=account)
+    def _account_output(self, account : Account):
+        return AccountOutput(
+            id=account.id,
+            name=account.name,
+            balance=account.balance
+        )
