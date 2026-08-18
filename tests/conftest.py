@@ -22,7 +22,7 @@ def user_on_db(db_session):
     user = UserModel(
         id = str(uuid.uuid4()),
         name="Testing",
-        cpf="371.598.207-20",
+        cpf='529.982.247-25',
         password=crypt_context.hash("Testing7!"),
         accounts=[]
     )
