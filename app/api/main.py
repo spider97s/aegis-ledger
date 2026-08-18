@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.user_routes import router as router_user
+from app.api.routes.accounts_routes import router as router_account
 
 app = FastAPI()
 
@@ -9,3 +10,4 @@ def health_check():
     return 'Rodando e funcionando - Hello There'
 
 app.include_router(router_user)
+app.include_router(router_account)
