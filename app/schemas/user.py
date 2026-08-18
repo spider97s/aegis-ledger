@@ -17,8 +17,16 @@ class User(BaseModel):
     password : PasswordOnDb
     accounts : list[Account] | None 
 
+class UserLogin(BaseModel):
+    cpf : CPF
+    password : Password
+
+class UserLoginOutput(BaseModel):
+    message : str 
+    user : UserOutput | UserOutputDetail
+
 class UserOutput(BaseModel):
-    id: str 
+    id: UUID  
     name: Name
     cpf: CPF
      
