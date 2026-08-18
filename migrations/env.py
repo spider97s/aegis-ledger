@@ -8,7 +8,8 @@ from alembic import context
 from decouple import config as config_decouple
 from app.db.models import Base 
 
-DB_URL = config_decouple('DB_URL')
+TEST_MODE = config_decouple('TEST_MODE', default=False, cast=bool)
+DB_URL = config_decouple('DB_URL_TEST') if TEST_MODE else config_decouple('DB_URL')
 
 
 # this is the Alembic Config object, which provides
