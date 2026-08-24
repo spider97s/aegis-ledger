@@ -30,3 +30,15 @@ class TransactionOutput(BaseModel):
     source_account: AccountName | None
     destination_account: AccountName | None 
     date : datetime
+
+class TransactionInput(BaseModel):
+    amount : Decimal
+    source_account_id: UUID
+    destination_account_id: UUID | None 
+
+    @field_validator('amount')
+    def validate_amount(cls, value):
+        if value <= 0:
+            raise ValueError('Valor inválido')
+        
+        return value 
