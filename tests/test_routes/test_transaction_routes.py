@@ -1,0 +1,161 @@
+import pytest
+import uuid
+
+from fastapi.testclient import TestClient
+from fastapi import status
+from fastapi.encoders import jsonable_encoder
+
+from app.schemas.transaction import Transaction, TransactionInput, TransactionOutput 
+from app.db.models import Transaction as TransactionModel
+from app.api.main import app
+
+client = TestClient(app)
+
+def test_transaction_deposit_route(db_session, account_on_db):
+    id = jsonable_encoder(account_on_db.id)
+
+    transaction = TransactionInput(
+        amount=300.0,
+        source_account_id=account_on_db.id,
+        destination_account_id=None 
+    )
+
+    body = transaction.model_dump(mode='json')
+   
+    response = client.post(f'/transaction/deposit/{id}', json=body)
+
+    assert response.status_code == status.HTTP_200_OK
+
+    db_session.refresh(account_on_db)
+
+    transaction_on_db = db_session.query(TransactionModel).first()
+
+    assert transaction_on_db is not None 
+    assert transaction_on_db.source_account == account_on_db
+    assert transaction_on_db.source_account.id == account_on_db.id
+    assert account_on_db.balance == 600
+
+def test_transaction_deposit_route_invalid():
+    id = jsonable_encoder(uuid.uuid4())
+
+    transaction= TransactionInput(
+        amount=300.0,
+        source_account_id=id,
+        destination_account_id=None 
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post(f'/transaction/deposit/{id}', json=body)
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+def test_transaction_transfer_route(db_session, account_on_db, account_on_db_different_user):
+    transaction = TransactionInput(
+        amount=300,
+        source_account_id=account_on_db.id,
+        destination_account_id=account_on_db_different_user.id
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/transfer', json=body)
+
+    assert response.status_code == status.HTTP_200_OK
+
+    db_session.refresh(account_on_db)
+    db_session.refresh(account_on_db_different_user)
+
+    transaction_on_db = db_session.query(TransactionModel).first()
+
+    assert transaction_on_db is not None
+    assert transaction_on_db.source_account_id == account_on_db.id
+    assert transaction_on_db.destination_account_id == account_on_db_different_user.id
+
+    assert account_on_db.balance == 0
+    assert account_on_db_different_user.balance == 600
+
+def test_transaction_transfer_same_account_route(db_session, account_on_db, another_account_on_db):
+    transaction = TransactionInput(
+        amount=300,
+        source_account_id=account_on_db.id,
+        destination_account_id=another_account_on_db.id
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/transfer', json=body)
+
+    assert response.status_code == status.HTTP_200_OK
+
+    db_session.refresh(account_on_db)
+    db_session.refresh(another_account_on_db)
+
+    transaction_on_db = db_session.query(TransactionModel).first()
+
+    assert transaction_on_db is not None
+    assert transaction_on_db.source_account_id == account_on_db.id
+    assert transaction_on_db.destination_account_id == another_account_on_db.id
+
+    assert account_on_db.balance == 0
+    assert another_account_on_db.balance == 600
+
+def test_transaction_transfer_route_invalid():
+    transaction = TransactionInput(
+        amount=300,
+        source_account_id=uuid.uuid4(),
+        destination_account_id=uuid.uuid4()
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/transfer', json=body)
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+def test_transaction_withdraw_route(db_session, account_on_db):
+    transaction = TransactionInput(
+        amount=300.0,
+        source_account_id=account_on_db.id,
+        destination_account_id=None
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/withdraw', json=body)
+
+    assert response.status_code == status.HTTP_200_OK
+
+    db_session.refresh(account_on_db)
+
+    transaction_on_db = db_session.query(TransactionModel).first()
+
+    assert transaction_on_db is not None 
+    assert transaction_on_db.source_account == account_on_db
+    assert transaction_on_db.source_account.id == account_on_db.id
+    assert account_on_db.balance == 0
+
+def test_transaction_withdraw_route_invalid(account_on_db):
+    transaction = TransactionInput(
+        amount=300.0,
+        source_account_id=uuid.uuid4(),
+        destination_account_id=None
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/withdraw', json=body)
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    transaction = TransactionInput(
+        amount=600.0,
+        source_account_id=account_on_db.id,
+        destination_account_id=None
+    )
+
+    body = transaction.model_dump(mode='json')
+
+    response = client.post('/transaction/withdraw', json=body)
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
