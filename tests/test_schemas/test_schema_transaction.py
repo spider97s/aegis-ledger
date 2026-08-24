@@ -1,7 +1,7 @@
 import pytest
 import uuid 
 
-from app.schemas.transaction import Transaction, TransactionOutput
+from app.schemas.transaction import Transaction, TransactionOutput, TransactionInput
 from app.types.transactionType import TransactionType
 from datetime import datetime
 
@@ -143,3 +143,38 @@ def test_schema_transaction_output_invalid():
             destination_account=uuid.uuid4(),
             date=2
             ) 
+        
+def test_schema_transaction_input():
+    transaction_inp = TransactionInput(
+        amount=300.0,
+        source_account_id=uuid.uuid4(),
+        destination_account_id=uuid.uuid4()
+    )
+
+    assert transaction_inp.model_dump() == {
+        "amount": 300.0,
+        "source_account_id": transaction_inp.source_account_id,
+        "destination_account_id": transaction_inp.destination_account_id
+    }
+
+def test_schema_transaction_input_invalid():
+    with pytest.raises(ValueError):
+        transaction_inp = TransactionInput(
+            amount=0,
+            source_account_id=uuid.uuid4(),
+            destination_account_id=uuid.uuid4()
+    )
+
+    with pytest.raises(ValueError):
+        transaction_inp = TransactionInput(
+            amount=0,
+            source_account_id=None,
+            destination_account_id=uuid.uuid4()
+    )
+    
+    with pytest.raises(ValueError):
+        transaction_inp = TransactionInput(
+            amount=0,
+            source_account_id=uuid.uuid4(),
+            destination_account_id=1
+    )
