@@ -30,3 +30,6 @@ class AccountOutput(BaseModel):
     model_config = {
         "from_attributes": True
     }
+
+class AccountUpdate(BaseModel):
+    name : AccountName

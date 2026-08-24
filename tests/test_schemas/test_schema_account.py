@@ -1,7 +1,7 @@
 import pytest
 import uuid
-from datetime import datetime
-from app.schemas.accounts import Account, AccountCreate, AccountOutput
+
+from app.schemas.accounts import Account, AccountCreate, AccountOutput, AccountUpdate
 
 def test_schema_account_create():
     account = AccountCreate(
@@ -119,3 +119,18 @@ def test_schema_account_output_invalid():
             name='10test',
             balance='100.00'
         )
+
+def test_account_schema_account_update():
+    update = AccountUpdate(
+        name="Testing"
+    )
+
+    assert update.model_dump() == {
+        "name": "Testing"
+    }
+
+def test_account_schema_account_update_invalid():
+    with pytest.raises(ValueError):
+        update = AccountUpdate(
+        name="Testin12g!4"
+    )
