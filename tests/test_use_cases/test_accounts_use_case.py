@@ -65,3 +65,15 @@ def test_account_update_name(db_session, account_on_db):
     assert account_on_db_updated.name == name
     assert account_on_db_updated.balance == account_on_db.balance
     assert account_on_db_updated.id == account_on_db.id
+
+def test_account_update_name_invalid(db_session, account_on_db):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    name = "Updated Name"
+
+    with pytest.raises(HTTPException):
+        account_on_db_updated = uc.update_name(account_id=uuid.uuid4(), name=name)
+
+    with pytest.raises(ValueError):
+        account_on_db_updated = uc.update_name(account_id=account_on_db.id, name="Error12%!Perror")
