@@ -37,7 +37,7 @@ class AccountRepository:
         
     def check_balance(self, account_id):
         
-        account_on_db = self._get_by_id(account_id=account_id)
+        account_on_db = self.get_by_id(account_id=account_id)
 
         if not account_on_db: 
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum conta encontrado com esse id")
@@ -46,7 +46,7 @@ class AccountRepository:
     
     def update_name(self, account_id, name):
 
-        account_on_db = self._get_by_id(account_id=account_id)
+        account_on_db = self.get_by_id(account_id=account_id)
 
         if not account_on_db:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum conta encontrado com esse id")
@@ -55,8 +55,8 @@ class AccountRepository:
         self._save(account=account_on_db)
         
         return account_on_db
-
-    def _get_by_id(self, account_id):
+    
+    def get_by_id(self, account_id):
         # add validação aqui logo
         return (self.db_session.query(AccountModel).filter_by(id=account_id).first())
     
