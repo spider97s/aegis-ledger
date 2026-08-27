@@ -71,18 +71,18 @@ def test_schema_transcation_output():
         id = uuid.uuid4(),
         type=TransactionType.WITHDRAW,
         amount=197.00,
-        source_account= "Testing",
-        destination_account=None,
-        date=today
+        source_account_id= uuid.uuid4(),
+        destination_account_id=None,
+        created_at=today
     ) 
 
     assert transcation.model_dump() == {
         'id' : transcation.id,
         'type': 'withdraw',
         'amount': 197.00,
-        'source_account': 'Testing',
-        'destination_account': None,
-        'date': today
+        'source_account_id': transcation.source_account_id,
+        'destination_account_id': None,
+        'created_at': today
     }
 
 def test_schema_transaction_output_invalid():
@@ -91,8 +91,8 @@ def test_schema_transaction_output_invalid():
             id = 1,
             type=TransactionType.WITHDRAW,
             amount=197.00,
-            source_account=uuid.uuid4(),
-            destination_account=uuid.uuid4(),
+            source_account_id=uuid.uuid4(),
+            destination_account_id=uuid.uuid4(),
             date=datetime.now()
         ) 
     with pytest.raises(ValueError):
@@ -100,8 +100,8 @@ def test_schema_transaction_output_invalid():
             id = uuid.uuid4(),
             type="Sheesh",
             amount=197.00,
-            source_account=uuid.uuid4(),
-            destination_account=uuid.uuid4(),
+            source_account_id=uuid.uuid4(),
+            destination_account_id=uuid.uuid4(),
             date=datetime.now()
         ) 
     with pytest.raises(ValueError):
@@ -109,8 +109,8 @@ def test_schema_transaction_output_invalid():
             id = uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=-100,
-            source_account=uuid.uuid4(),
-            destination_account=uuid.uuid4(),
+            source_account_id=uuid.uuid4(),
+            destination_account_id=uuid.uuid4(),
             date=datetime.now()
             ) 
     
@@ -119,8 +119,8 @@ def test_schema_transaction_output_invalid():
             id = uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
-            source_account=1,
-            destination_account=uuid.uuid4(),
+            source_account_id=1,
+            destination_account_id=uuid.uuid4(),
             date=datetime.now()
             ) 
         
@@ -129,8 +129,8 @@ def test_schema_transaction_output_invalid():
             id = uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
-            source_account=uuid.uuid4(),
-            destination_account=1,
+            source_account_id=uuid.uuid4(),
+            destination_account_id=1,
             date=datetime.now()
             ) 
     
@@ -139,8 +139,8 @@ def test_schema_transaction_output_invalid():
             id = uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
-            source_account=uuid.uuid4(),
-            destination_account=uuid.uuid4(),
+            source_account_id=uuid.uuid4(),
+            destination_account_id=uuid.uuid4(),
             date=2
             ) 
         
