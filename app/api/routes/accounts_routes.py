@@ -1,11 +1,11 @@
 from uuid import UUID
 
-from fastapi import status, Response, Depends, APIRouter
+from fastapi import status, Depends, APIRouter
 
 from sqlalchemy.orm import Session 
 
 from app.api.routes.deps import get_db_session
-from app.schemas.accounts import AccountCreate, Account, AccountOutput, AccountUpdate
+from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
 from app.repository.accounts import AccountRepository
 from app.use_cases.accounts import AccountUseCases
 
