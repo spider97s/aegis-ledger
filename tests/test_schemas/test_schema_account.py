@@ -2,7 +2,6 @@ import pytest
 import uuid
 
 from app.schemas.accounts import Account, AccountCreate, AccountOutput, AccountUpdate
-
 def test_schema_account_create():
     account = AccountCreate(
         name='Conta Teste',
