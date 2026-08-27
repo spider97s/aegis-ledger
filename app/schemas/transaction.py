@@ -27,9 +27,13 @@ class TransactionOutput(BaseModel):
     id : UUID
     type : TransactionType
     amount : Decimal
-    source_account: AccountName | None
-    destination_account: AccountName | None 
-    date : datetime
+    source_account_id: UUID
+    destination_account_id: UUID | None 
+    created_at : datetime
+
+    model_config = {
+        "from_attributes": True
+    }
 
 class TransactionInput(BaseModel):
     amount : Decimal
