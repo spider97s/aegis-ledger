@@ -87,7 +87,7 @@ def test_full_journey_happy_scenario(db_session):
 
     body = transaction_input.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/', json=body) # 6 - realiza saque
+    response = client.post(f'/transaction/withdraw/{account_id}', json=body) # 6 - realiza saque
 
     response = client.get(f'account/balance/{account_id}') # 7 - consulta saldo atualizado
 
