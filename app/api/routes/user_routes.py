@@ -10,7 +10,7 @@ from app.use_cases.user import UserUseCases
 
 router = APIRouter(prefix='/user')
 
-@router.post('/register', response_model=UserOutput)
+@router.post('/register', response_model=UserOutput, status_code=status.HTTP_201_CREATED) 
 def user_register(
     user : UserCreate,
     db_session : Session = Depends(get_db_session)
@@ -18,9 +18,9 @@ def user_register(
    rep = UserRepository(db_session=db_session)
    uc = UserUseCases(repository=rep)
 
-   uc.create(user_base=user)
+   user = uc.create(user_base=user)
 
-   return Response(status_code=status.HTTP_201_CREATED)
+   return user 
 
 @router.post('/login', response_model=UserLoginOutput, status_code=status.HTTP_200_OK) # add token 
 def user_login(
