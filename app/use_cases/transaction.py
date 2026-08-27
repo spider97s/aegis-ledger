@@ -1,5 +1,4 @@
 import uuid
-from decouple import config 
 
 from app.schemas.transaction import Transaction
 
