@@ -1,9 +1,7 @@
-import pytest
-
 from fastapi.testclient import TestClient
 from fastapi import status
 
-from app.schemas.user import User, UserCreate, UserOutput 
+from app.schemas.user import UserCreate 
 from app.db.models import User as UserModel
 from app.api.main import app
 
