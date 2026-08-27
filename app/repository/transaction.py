@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
 
 from app.schemas.transaction import Transaction, TransactionOutput 
 from app.db.models import Transaction as TransactionModel
@@ -38,9 +37,9 @@ class TransactionRepository:
             id=transaction_on_db.id,
             type=transaction_on_db.type,
             amount=transaction_on_db.amount,
-            source_account=transaction_on_db.source_account.name,
-            destination_account=transaction_on_db.destination_account.name,
-            date=transaction_on_db.created_at
+            source_account_id=transaction_on_db.source_account_id,
+            destination_account_id=transaction_on_db.destination_account_id,
+            created_at=transaction_on_db.created_at
         )
     
     def deposit(self, transaction : Transaction):
@@ -62,9 +61,9 @@ class TransactionRepository:
             id=transaction_on_db.id,
             type=transaction_on_db.type,
             amount=transaction_on_db.amount,
-            source_account=transaction_on_db.source_account.name,
-            destination_account=None,
-            date=transaction_on_db.created_at
+            source_account_id=transaction_on_db.source_account_id,
+            destination_account_id=None,
+            created_at=transaction_on_db.created_at
         )
 
     def withdraw(self, transaction: Transaction):
@@ -89,9 +88,9 @@ class TransactionRepository:
             id=transaction_on_db.id,
             type=transaction_on_db.type,
             amount=transaction_on_db.amount,
-            source_account=transaction_on_db.source_account.name,
-            destination_account=None,
-            date=transaction_on_db.created_at
+            source_account_id=transaction.source_account_id,
+            destination_account_id=None,
+            created_at=transaction_on_db.created_at
         )
 
 
