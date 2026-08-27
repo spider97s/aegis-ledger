@@ -1,7 +1,7 @@
 import pytest
 
 import uuid 
-from app.schemas.statement import StatementOutput
+from app.schemas.statement import StatementOutput, StatementInput
 
 def test_account_statmet_output():
     statement = StatementOutput(
@@ -37,3 +37,38 @@ def test_account_statmet_output_invalid():
             current_balance= 300.0,
             transactions=1 
         )
+
+def test_statement_input():
+    statement = StatementInput(
+        account_id=uuid.uuid4(),
+        start_date=None,
+        end_date=None
+    )
+
+    assert statement.model_dump() == {
+        "account_id": statement.account_id,
+        "start_date": None,
+        "end_date": None
+    }
+
+def test_statement_input_invalid():
+    with pytest.raises(ValueError):
+        statement = StatementInput(
+            account_id=1,
+            start_date=None,
+            end_date=None
+    )
+        
+    with pytest.raises(ValueError):
+        statement = StatementInput(
+            account_id=uuid.uuid4(),
+            start_date="Error Perror",
+            end_date=None
+    )
+        
+    with pytest.raises(ValueError):
+        statement = StatementInput(
+            account_id=uuid.uuid4(),
+            start_date=None,
+            end_date="Error Perror"
+    )
