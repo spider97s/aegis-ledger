@@ -2,7 +2,7 @@ import pytest
 import uuid
 from fastapi.exceptions import HTTPException
 from passlib.context import CryptContext
-from app.schemas.user import User, UserCreate 
+from app.schemas.user import UserCreate 
 from app.db.models import User as UserModel
 from app.use_cases.user import UserUseCases
 from app.repository.user import UserRepository
@@ -107,3 +107,21 @@ def test_user_login_invalid_password(db_session):
 
     with pytest.raises(HTTPException):
         uc.login(cpf=user_on_db.cpf, password="asap213!")
+
+def test_user_get_user(db_session, user_on_db):
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+
+    user = uc.get_user(user_id=user_on_db.id)
+
+    assert user is not None 
+    assert user.name == user_on_db.name 
+    assert user.cpf == user_on_db.cpf 
+
+def test_user_get_user_invalid(db_session, user_on_db):
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+
+    with pytest.raises(HTTPException):
+        user = uc.get_user(user_id=uuid.uuid4())
+
