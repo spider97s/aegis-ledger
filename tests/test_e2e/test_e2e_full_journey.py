@@ -25,9 +25,9 @@ def test_full_journey_happy_scenario(db_session):
 
     body = user.model_dump(mode='json')
 
-    response = client.post("/user/register", json=body)
+    response = client.post("/user/register", json=body) # 1 - cria usuário
 
-    assert response.status_code == status.HTTP_201_CREATED # 1 - cria usuário
+    assert response.status_code == status.HTTP_201_CREATED 
 
     user_on_db = db_session.query(UserModel).first()
 
@@ -43,9 +43,9 @@ def test_full_journey_happy_scenario(db_session):
 
     body = account.model_dump(mode='json')
 
-    response = client.post('/account/create', json=body)
+    response = client.post('/account/create', json=body) # 2 - cria conta
 
-    account_on_db = db_session.query(AccountModel).first() # 2 - cria conta
+    account_on_db = db_session.query(AccountModel).first() 
 
     assert account_on_db is not None
     assert account_on_db.balance == 500
