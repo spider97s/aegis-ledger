@@ -39,7 +39,7 @@ class UserRepository:
         user_on_db = self._get_user(cpf=cpf)
 
         if not user_on_db:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Nenhum usuário cadastrado com esse CPF")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum usuário cadastrado com esse CPF")
         
         if not crypt_context.verify(password, user_on_db.password):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha inválida")
@@ -50,7 +50,7 @@ class UserRepository:
         user_on_db = self.db_session.query(UserModel).filter_by(id=user_id).first()
 
         if not user_on_db:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Nenhum usuário com esse id')
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Nenhum usuário com esse id')
 
         return user_on_db
     
