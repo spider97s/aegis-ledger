@@ -1,9 +1,10 @@
-from fastapi import status, Response, Depends, APIRouter
+from fastapi import status, Depends, APIRouter
+from uuid import UUID 
 
 from sqlalchemy.orm import Session 
 
 from app.api.routes.deps import get_db_session
-from app.schemas.user import UserCreate, User, UserOutput, UserLogin, UserLoginOutput
+from app.schemas.user import UserCreate, UserOutput, UserLogin, UserLoginOutput
 from app.repository.user import UserRepository
 from app.use_cases.user import UserUseCases
 
@@ -40,3 +41,15 @@ def user_login(
       message=f"Login realizada com sucesso, seja bem vindo {user.name}",
       user=user 
    )
+
+@router.get('/{user_id}', response_model=UserOutput, status_code=status.HTTP_200_OK)
+def get_user(
+   user_id : UUID,
+   db_session : Session = Depends(get_db_session)
+):
+   rep = UserRepository(db_session=db_session)
+   uc = UserUseCases(repository=rep)
+
+   user = uc.get_user(user_id=user_id)
+
+   return user
