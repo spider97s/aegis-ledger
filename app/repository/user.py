@@ -46,6 +46,14 @@ class UserRepository:
         
         return user_on_db
     
+    def get_user_by_id(self, user_id):
+        user_on_db = self.db_session.query(UserModel).filter_by(id=user_id).first()
+
+        if not user_on_db:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Nenhum usuário com esse id')
+
+        return user_on_db
+    
     def _get_user(self, cpf):
         user_on_db = self.db_session.query(UserModel).filter_by(cpf=cpf).first()
         return user_on_db 
