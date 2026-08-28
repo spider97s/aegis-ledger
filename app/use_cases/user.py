@@ -1,4 +1,5 @@
 import uuid
+from uuid import UUID
 from decouple import config 
 
 from passlib.context import CryptContext
@@ -38,6 +39,25 @@ class UserUseCases:
         if user_on_db.accounts:
             
             return UserOutputDetail(
+                id=user_on_db.id,
+                name=user_on_db.name,
+                cpf=user_on_db.cpf,
+                accounts=[AccountOutput.model_validate(account)
+                          for account in user_on_db.accounts]
+            )
+        
+        return UserOutput(
+            id=user_on_db.id,
+            name=user_on_db.name,
+            cpf=user_on_db.cpf
+        )
+
+    def get_user(self, user_id : UUID):
+        user_on_db = self.repository.get_user_by_id(user_id=user_id)
+
+        if user_on_db.accounts: # otimizar isso aqui
+            
+            return UserOutputDetail( 
                 id=user_on_db.id,
                 name=user_on_db.name,
                 cpf=user_on_db.cpf,
