@@ -62,7 +62,7 @@ def test_transfer_between_accounts(db_session):
 
     user = UserCreate(
         name="Testing Another",
-        cpf="084.395.451-50", # mudar esse cpf
+        cpf="123.456.789-09", # mudar esse cpf
         password="Testing!4"
     )
 

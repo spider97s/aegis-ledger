@@ -38,7 +38,7 @@ def another_user_on_db(db_session):
     user = UserModel(
         id = str(uuid.uuid4()),
         name="Other Another",
-        cpf="723.598.207-20",
+        cpf="123.456.789-09",
         password=crypt_context.hash("Testzing7!"),
         accounts=[]
     )
