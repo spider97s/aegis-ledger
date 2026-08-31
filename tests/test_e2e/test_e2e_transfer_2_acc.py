@@ -111,6 +111,7 @@ def test_transfer_between_accounts(db_session):
 
     statement = StatementInput(
         account_id=account_on_db.id,
+        type=None,
         start_date=None,
         end_date=None
     )

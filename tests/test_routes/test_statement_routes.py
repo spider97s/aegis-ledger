@@ -14,6 +14,7 @@ def test_get_statment(account_on_db):
 
     statement_input = StatementInput(
         account_id=account_on_db.id,
+        type=None,
         start_date=None,
         end_date=None 
     )  
@@ -29,6 +30,7 @@ def test_get_statement_invalid_id():
 
     statement_input = StatementInput(
         account_id=uuid.uuid4(),
+        type=None,
         start_date=None,
         end_date=None 
     ) 

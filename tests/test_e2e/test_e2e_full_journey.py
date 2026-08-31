@@ -95,6 +95,7 @@ def test_full_journey_happy_scenario(db_session):
 
     statement_input = StatementInput(
         account_id=account_on_db.id,
+        type=None,
         start_date=None,
         end_date=None
     )

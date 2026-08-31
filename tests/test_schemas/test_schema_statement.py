@@ -41,12 +41,14 @@ def test_account_statmet_output_invalid():
 def test_statement_input():
     statement = StatementInput(
         account_id=uuid.uuid4(),
+        type=None,
         start_date=None,
         end_date=None
     )
 
     assert statement.model_dump() == {
         "account_id": statement.account_id,
+        "type": None,
         "start_date": None,
         "end_date": None
     }
@@ -55,6 +57,15 @@ def test_statement_input_invalid():
     with pytest.raises(ValueError):
         statement = StatementInput(
             account_id=1,
+            type=None,
+            start_date=None,
+            end_date=None
+    )
+    
+    with pytest.raises(ValueError):
+        statement = StatementInput(
+            account_id=1,
+            type="Error",
             start_date=None,
             end_date=None
     )
@@ -62,6 +73,7 @@ def test_statement_input_invalid():
     with pytest.raises(ValueError):
         statement = StatementInput(
             account_id=uuid.uuid4(),
+            type=None,
             start_date="Error Perror",
             end_date=None
     )
@@ -69,6 +81,7 @@ def test_statement_input_invalid():
     with pytest.raises(ValueError):
         statement = StatementInput(
             account_id=uuid.uuid4(),
+            type=None,
             start_date=None,
             end_date="Error Perror"
     )
