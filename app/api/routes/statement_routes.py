@@ -28,6 +28,7 @@ def get_statement(
 
     statement = uc.get_statment(
         account_id=id,
+        type= data.type,
         start_date=data.start_date,
         end_date=data.end_date
     )
