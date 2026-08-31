@@ -38,7 +38,7 @@ def test_register_user_invalid(user_on_db):
 
     response = client.post('/user/register', json=body)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 def test_login_user(user_on_db):
     body = {
@@ -63,7 +63,7 @@ def test_login_user_invalid():
 
     response = client.post('/user/login', json=body)
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_404_NOT_FOUND
 
 def test_login_user_invalid_password(user_on_db):
     body = {
