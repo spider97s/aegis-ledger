@@ -64,6 +64,15 @@ class AccountRepository:
         
         return account 
     
+    def delete_account(self, account_id):
+        account = self.get_by_id(account_id=account_id)
+
+        if account.balance != 0:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Para exclusão de contas, o saldo deve estar zerados")
+        
+        self.db_session.delete(account)
+        self.db_session.commit()
+    
     def _save(self, account: Account):
         self.db_session.add(account)
         self.db_session.commit()

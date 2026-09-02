@@ -39,6 +39,9 @@ class AccountUseCases:
 
         return self._account_output(account=account)
     
+    def delete_account(self, account_id : uuid):
+        return self.repository.delete_account(account_id=account_id)
+    
     def _account_output(self, account : Account):
         return AccountOutput(
             id=account.id,
