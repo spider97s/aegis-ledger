@@ -34,6 +34,11 @@ class AccountUseCases:
 
         return self.repository.check_balance(account_id=account_id)
     
+    def get_account_id(self, account_id : uuid):
+        account = self.repository.get_by_id(account_id=account_id)
+
+        return self._account_output(account=account)
+    
     def _account_output(self, account : Account):
         return AccountOutput(
             id=account.id,

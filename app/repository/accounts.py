@@ -57,8 +57,12 @@ class AccountRepository:
         return account_on_db
     
     def get_by_id(self, account_id):
-        # add validação aqui logo
-        return (self.db_session.query(AccountModel).filter_by(id=account_id).first())
+        account = self.db_session.query(AccountModel).filter_by(id=account_id).first()
+        
+        if not account:
+          raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhum conta encontrado com esse id")
+        
+        return account 
     
     def _save(self, account: Account):
         self.db_session.add(account)
