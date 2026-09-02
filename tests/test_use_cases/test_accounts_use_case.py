@@ -85,7 +85,7 @@ def test_account_get(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    account = uc.get_account_id(account_id=account_on_db.id)
+    account = uc.get_account(account_id=account_on_db.id)
 
     assert account is not None 
     assert account.id == account_on_db.id
@@ -97,7 +97,7 @@ def test_account_get_invalid(db_session):
     uc = AccountUseCases(repository=rep)
 
     with pytest.raises(HTTPException):
-        account = uc.get_account_id(account_id=uuid.uuid4())
+        account = uc.get_account(account_id=uuid.uuid4())
 
 
 def test_account_delete_acc(db_session, account_on_db):

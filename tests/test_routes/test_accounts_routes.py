@@ -9,6 +9,7 @@ from app.schemas.accounts import AccountCreate
 from app.db.models import Account as AccountModel
 
 from app.schemas.transaction import TransactionInput
+from app.schemas.accounts import AccountOutput
 
 from app.api.main import app
 
@@ -122,5 +123,24 @@ def test_account_delete_route_invalid_id():
     id = jsonable_encoder(uuid.uuid4())
 
     response = client.delete(f'/account/delete/{id}')
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+def test_get_account_route(account_on_db):
+    id = jsonable_encoder(account_on_db.id)
+
+    response = client.get(f'/account/{id}')
+
+    assert response.status_code == status.HTTP_200_OK
+
+    account_out = AccountOutput.model_validate(response.json())
+
+    assert account_out.id == account_on_db.id
+    assert account_out.balance == account_on_db.balance
+
+def test_get_account_route_invalid():
+    id = jsonable_encoder(uuid.uuid4())
+
+    response = client.get(f'/account/{id}')
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
