@@ -47,3 +47,13 @@ def get_balance(
     account_balance = uc.check_balance(account_id=id)
 
     return account_balance
+
+@router.delete('/delete/{id}',description='delete account' ,status_code=status.HTTP_200_OK)
+def get_balance(
+    id : UUID,
+    db_session : Session = Depends(get_db_session)
+):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    uc.delete_account(account_id=id)
