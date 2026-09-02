@@ -2,10 +2,13 @@ import pytest
 import uuid
 from fastapi.exceptions import HTTPException
 
-from app.schemas.accounts import AccountCreate, Account, AccountOutput
+from app.schemas.accounts import AccountCreate
 from app.db.models import Account as AccountModel
 from app.use_cases.accounts import AccountUseCases
 from app.repository.accounts import AccountRepository
+
+from app.use_cases.transaction import TransactionUseCase
+from app.repository.transaction import TransactionRepository
 
 
 def test_create_account(db_session, user_on_db):
@@ -95,3 +98,27 @@ def test_account_get_invalid(db_session):
 
     with pytest.raises(HTTPException):
         account = uc.get_account_id(account_id=uuid.uuid4())
+
+
+def test_account_delete_acc(db_session, account_on_db):
+    trans_rep = TransactionRepository(db_session=db_session)
+    trans_uc = TransactionUseCase(repository=trans_rep)
+
+    trans_uc.withdraw(source_account_id=account_on_db.id, amount=300)
+
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+    
+
+    uc.delete_account(account_id=account_on_db.id)
+
+    acc = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+
+    assert acc is None
+
+def test_account_delete_ac_invalid(db_session, account_on_db):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    with pytest.raises(HTTPException):
+        uc.delete_account(account_id=account_on_db.id)
