@@ -5,8 +5,11 @@ from fastapi.testclient import TestClient
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
-from app.schemas.accounts import Account, AccountCreate, AccountOutput 
+from app.schemas.accounts import AccountCreate
 from app.db.models import Account as AccountModel
+
+from app.schemas.transaction import TransactionInput
+
 from app.api.main import app
 
 client = TestClient(app)
@@ -86,4 +89,38 @@ def test_account_check_balance_route_invalid():
 
     response = client.get(f'/account/balance/{id}')
     
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+def test_account_delete_route(db_session, account_on_db):
+    id = jsonable_encoder(account_on_db.id)
+    
+    withdraw = TransactionInput(
+        amount=300,
+        source_account_id=account_on_db.id,
+        destination_account_id=None
+    )
+    body = withdraw.model_dump(mode='json')
+
+    client.post(f'/transaction/withdraw/{id}', json=body)
+
+    response = client.delete(f'/account/delete/{id}')
+
+    assert response.status_code == status.HTTP_200_OK
+
+    account_db = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+
+    assert account_db is None 
+
+def test_account_delete_route_invalid(account_on_db):
+    id = jsonable_encoder(account_on_db.id)
+
+    response = client.delete(f'/account/delete/{id}')
+
+    assert response.status_code == status.HTTP_409_CONFLICT
+
+def test_account_delete_route_invalid_id():
+    id = jsonable_encoder(uuid.uuid4())
+
+    response = client.delete(f'/account/delete/{id}')
+
     assert response.status_code == status.HTTP_404_NOT_FOUND
