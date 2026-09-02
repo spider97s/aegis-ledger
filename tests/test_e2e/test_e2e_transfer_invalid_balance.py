@@ -1,11 +1,6 @@
 from fastapi.testclient import TestClient
-from fastapi.encoders import jsonable_encoder
 from fastapi import status
 
-from app.db.models import Account as AccountModel
-from app.db.models import User as UserModel 
-
-from app.schemas.user import UserCreate
 from app.schemas.accounts import AccountCreate
 
 from app.schemas.transaction import TransactionInput
