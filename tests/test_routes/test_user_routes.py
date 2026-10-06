@@ -110,3 +110,28 @@ def test_get_user_route_invalid_id():
     response = client.get(f'user/{user_id}')
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+def test_delete_user_route(db_session, user_on_db):
+    user_id = jsonable_encoder(user_on_db.id)
+
+    response = client.delete(f'user/delete/{user_id}')
+
+    assert response.status_code == status.HTTP_200_OK
+
+    user = db_session.query(UserModel).filter_by(id=user_id).first()
+
+    assert user is None 
+
+def test_delete_user_route_invalid(user_on_db, account_on_db):
+    user_id = jsonable_encoder(user_on_db.id)
+
+    response = client.delete(f'user/delete/{user_id}')
+
+    assert response.status_code == status.HTTP_409_CONFLICT
+    
+def test_delete_user_route_invalid_id():
+    user_id = jsonable_encoder(uuid.uuid4())
+
+    response = client.delete(f'user/delete/{user_id}')
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
