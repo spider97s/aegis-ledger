@@ -118,10 +118,33 @@ def test_user_get_user(db_session, user_on_db):
     assert user.name == user_on_db.name 
     assert user.cpf == user_on_db.cpf 
 
-def test_user_get_user_invalid(db_session, user_on_db):
+def test_user_get_user_invalid(db_session):
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
     with pytest.raises(HTTPException):
         user = uc.get_user(user_id=uuid.uuid4())
 
+def test_user_delete_user(db_session, user_on_db):
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+    
+    user_id = user_on_db.id
+
+    uc.delete_user(user_id=user_on_db.id)
+
+    user = db_session.query(UserModel).filter_by(id=user_id).first()
+
+    assert user is None
+
+def test_user_delete_user_invalid(db_session, user_on_db, account_on_db):
+    rep = UserRepository(db_session=db_session)
+    uc = UserUseCases(repository=rep)
+    
+    user_id = user_on_db.id
+
+    with pytest.raises(HTTPException):
+        uc.delete_user(user_id=user_on_db.id)
+
+    with pytest.raises(HTTPException):
+        uc.delete_user(user_id=uuid.uuid4())
