@@ -140,8 +140,6 @@ def test_user_delete_user(db_session, user_on_db):
 def test_user_delete_user_invalid(db_session, user_on_db, account_on_db):
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
-    
-    user_id = user_on_db.id
 
     with pytest.raises(HTTPException):
         uc.delete_user(user_id=user_on_db.id)
