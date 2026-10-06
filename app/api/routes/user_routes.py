@@ -53,3 +53,13 @@ def get_user(
    user = uc.get_user(user_id=user_id)
 
    return user
+
+@router.delete('/delete/{user_id}', description="delete user", status_code=status.HTTP_200_OK)
+def delete_user(
+      user_id: UUID,
+      db_session: Session = Depends(get_db_session)
+):
+   rep = UserRepository(db_session=db_session)
+   uc = UserUseCases(repository=rep)
+
+   uc.delete_user(user_id=user_id)
