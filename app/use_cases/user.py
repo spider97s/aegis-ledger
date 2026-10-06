@@ -70,3 +70,6 @@ class UserUseCases:
             name=user_on_db.name,
             cpf=user_on_db.cpf
         )
+    
+    def delete_user(self, user_id : UUID):
+        return self.repository.delete(id=user_id)

@@ -1,7 +1,9 @@
+from sqlalchemy import select, exists
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from passlib.context import CryptContext
 from app.schemas.user import User 
+from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
 from fastapi import status
 from fastapi.exceptions import HTTPException
@@ -45,6 +47,17 @@ class UserRepository:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha inválida")
         
         return user_on_db
+    
+    def delete(self, id):
+        user_on_db = self.get_user_by_id(user_id=id)
+
+        account_exists = self.db_session.scalar(select(exists().where(AccountModel.user_id == id)))
+
+        if account_exists:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Não é possivel deleter um usuário que contem contas ativas")
+        
+        self.db_session.delete(user_on_db)
+        self.db_session.commit()
     
     def get_user_by_id(self, user_id):
         user_on_db = self.db_session.query(UserModel).filter_by(id=user_id).first()
