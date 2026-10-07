@@ -47,7 +47,7 @@ def transfer(
     return transaction 
 
 @router.post('/withdraw/{source_account_id}', description='withdraw', response_model=TransactionOutput, status_code=status.HTTP_200_OK)
-def transfer(
+def withdraw(
     source_account_id: UUID, 
     data : TransactionInput,
     db_session : Session = Depends(get_db_session)
