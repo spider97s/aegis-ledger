@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 class TokenResponse(BaseModel):
-    acess_token : str
+    access_token : str
     token_type : str = "bearer"
 
 class TokenPayload(BaseModel):
