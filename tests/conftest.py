@@ -5,7 +5,7 @@ from passlib.context import CryptContext
 from app.db.connection import Session, engine
 from app.db.models import User as UserModel
 from app.db.models import Account as AccountModel
-from app.db.models import Transaction as TransactionModel
+from app.auth.jwt import create_access_token
 
 crypt_context = CryptContext(schemes=['sha256_crypt'])
 
@@ -108,3 +108,11 @@ def clean_database():
             """)
         )
         connection.commit()
+
+@pytest.fixture
+def auth_headers(user_on_db):
+    token = create_access_token(user_id=user_on_db.id)
+
+    return {
+        "Authorization" : f"Bearer {token}"
+    }
