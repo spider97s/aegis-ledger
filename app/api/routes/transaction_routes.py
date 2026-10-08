@@ -9,6 +9,9 @@ from app.schemas.transaction import TransactionOutput, TransactionInput
 from app.repository.transaction import TransactionRepository
 from app.use_cases.transaction import TransactionUseCase
 
+from app.auth.deps import get_current_user
+from app.schemas.user import User
+
 router = APIRouter(prefix='/transaction')
 
 
@@ -16,14 +19,16 @@ router = APIRouter(prefix='/transaction')
 def deposit(
     source_account_id : UUID,
     data : TransactionInput, 
-    db_session : Session = Depends(get_db_session)
+    db_session : Session = Depends(get_db_session),
+    current_user : User = Depends(get_current_user)
 ):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
     transaction = uc.deposit(
         source_account_id=source_account_id, 
-        amount=data.amount
+        amount=data.amount,
+        user_id=current_user.id
     )
 
     return transaction
@@ -33,7 +38,8 @@ def deposit(
 def transfer(
     source_account_id : UUID,
     data : TransactionInput,
-    db_session : Session = Depends(get_db_session)
+    db_session : Session = Depends(get_db_session),
+    current_user : User = Depends(get_current_user)
 ):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
@@ -41,7 +47,8 @@ def transfer(
     transaction = uc.transfer(
         source_account_id=source_account_id,
         destination_account_id=data.destination_account_id,
-        amount=data.amount
+        amount=data.amount,
+        user_id=current_user.id
     )
 
     return transaction 
@@ -50,14 +57,16 @@ def transfer(
 def withdraw(
     source_account_id: UUID, 
     data : TransactionInput,
-    db_session : Session = Depends(get_db_session)
+    db_session : Session = Depends(get_db_session),
+    current_user : User = Depends(get_current_user)
 ):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
     transaction = uc.withdraw(
         source_account_id=source_account_id, 
-        amount=data.amount
+        amount=data.amount,
+        user_id=current_user.id
     )
 
     return transaction 

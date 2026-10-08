@@ -8,6 +8,9 @@ from app.schemas.user import UserCreate, UserOutput, UserLogin, UserLoginOutput
 from app.repository.user import UserRepository
 from app.use_cases.user import UserUseCases
 
+from app.auth.schemas import TokenPayload, TokenResponse
+from app.auth.jwt import create_access_token
+
 
 router = APIRouter(prefix='/user')
 
@@ -23,7 +26,7 @@ def user_register(
 
    return user 
 
-@router.post('/login', response_model=UserLoginOutput, status_code=status.HTTP_200_OK) # add token 
+@router.post('/login', response_model=TokenResponse, status_code=status.HTTP_200_OK) # add token 
 def user_login(
    data: UserLogin, 
    db_session : Session = Depends(get_db_session)
@@ -36,10 +39,11 @@ def user_login(
       password=data.password
    )
 
-    # melhorar essa resposta
-   return UserLoginOutput(
-      message=f"Login realizada com sucesso, seja bem vindo {user.name}",
-      user=user 
+   token = create_access_token(user_id=user.id)
+
+   
+   return TokenResponse(
+      access_token=token
    )
 
 @router.get('/{user_id}', response_model=UserOutput, status_code=status.HTTP_200_OK)
