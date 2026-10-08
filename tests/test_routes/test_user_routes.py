@@ -47,13 +47,13 @@ def test_login_user(user_on_db):
     }
 
     response = client.post('/user/login', json=body)
-    data = response.json()
-
+    
     assert response.status_code == status.HTTP_200_OK
 
-    assert data["user"]["id"] == str(user_on_db.id) # melhorar isso aqui
-    assert data["user"]["name"] == user_on_db.name
-    assert data["user"]["cpf"] == user_on_db.cpf 
+    data = response.json()
+    
+    assert 'access_token' in data 
+    assert 'token_type' in data 
 
 def test_login_user_invalid():
     body = {
@@ -82,16 +82,13 @@ def test_login_user_with_account(user_on_db, account_on_db):
     }
 
     response = client.post('/user/login', json=body)
-    data = response.json()
+    
     assert response.status_code == status.HTTP_200_OK
 
-    assert data["user"]["id"] == str(user_on_db.id) 
-    assert data["user"]["name"] == user_on_db.name
-    assert data["user"]["cpf"] == user_on_db.cpf 
-
-    assert data["user"]["accounts"][0]["id"] == str(account_on_db.id)
-    assert data["user"]["accounts"][0]["name"] == account_on_db.name
-    assert data["user"]["accounts"][0]["balance"] == str(account_on_db.balance)
+    data = response.json()
+    
+    assert 'access_token' in data 
+    assert 'token_type' in data 
 
 def test_get_user_route(user_on_db):
     user_id = jsonable_encoder(user_on_db.id)

@@ -13,6 +13,7 @@ from app.schemas.transaction import TransactionInput
 from app.schemas.statement import StatementInput, StatementOutput
 
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -35,6 +36,10 @@ def test_full_journey_happy_scenario(db_session):
     assert user_on_db.name == user.name 
     assert user_on_db.cpf == user.cpf 
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     account = AccountCreate(
         name="Testing Account",
         balance=500,
@@ -43,7 +48,7 @@ def test_full_journey_happy_scenario(db_session):
 
     body = account.model_dump(mode='json')
 
-    response = client.post('/account/create', json=body) # 2 - cria conta
+    response = client.post('/account/create', json=body, headers=headers) # 2 - cria conta
 
     account_on_db = db_session.query(AccountModel).first() 
 
@@ -53,7 +58,7 @@ def test_full_journey_happy_scenario(db_session):
 
     account_id = jsonable_encoder(account_on_db.id)
 
-    response = client.get(f'account/balance/{account_id}') # 3 - consulta saldo inicial
+    response = client.get(f'account/balance/{account_id}', headers=headers) # 3 - consulta saldo inicial
 
     assert response.json() == 500
 
@@ -65,7 +70,7 @@ def test_full_journey_happy_scenario(db_session):
 
     body = transaction_input.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{account_id}', json=body) # 4 - realiza depósito
+    response = client.post(f'/transaction/deposit/{account_id}', json=body, headers=headers) # 4 - realiza depósito
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -75,7 +80,7 @@ def test_full_journey_happy_scenario(db_session):
     assert transaction_on_db.amount == transaction_input.amount
     assert transaction_input.source_account_id == transaction_input.source_account_id
 
-    response = client.get(f'account/balance/{account_id}') # 5 - consulta saldo atualizado
+    response = client.get(f'account/balance/{account_id}', headers=headers) # 5 - consulta saldo atualizado
 
     assert response.json() == 1000
 
@@ -87,9 +92,9 @@ def test_full_journey_happy_scenario(db_session):
 
     body = transaction_input.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{account_id}', json=body) # 6 - realiza saque
+    response = client.post(f'/transaction/withdraw/{account_id}', json=body, headers=headers) # 6 - realiza saque
 
-    response = client.get(f'account/balance/{account_id}') # 7 - consulta saldo atualizado
+    response = client.get(f'account/balance/{account_id}', headers=headers) # 7 - consulta saldo atualizado
 
     assert response.json() == 600
 
@@ -102,7 +107,7 @@ def test_full_journey_happy_scenario(db_session):
 
     body = statement_input.model_dump(mode='json')
 
-    response = client.post(f'statement/{account_id}', json=body) # 8 - consulta histórico de transações
+    response = client.post(f'statement/{account_id}', json=body, headers=headers) # 8 - consulta histórico de transações
     
     statement = StatementOutput.model_validate(response.json())
 

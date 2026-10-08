@@ -11,6 +11,7 @@ from app.schemas.accounts import AccountCreate
 from app.schemas.transaction import TransactionInput
 
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -29,6 +30,10 @@ def test_invalid_balace(db_session):
 
     user_on_db = db_session.query(UserModel).first()
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     account = AccountCreate(
         name="First Account",
         balance=500,
@@ -37,7 +42,7 @@ def test_invalid_balace(db_session):
 
     body = account.model_dump(mode='json')
     
-    response = client.post('/account/create', json=body) # 2 - cria conta 
+    response = client.post('/account/create', json=body, headers=headers) # 2 - cria conta 
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -52,7 +57,7 @@ def test_invalid_balace(db_session):
     account_id = jsonable_encoder(account_on_db.id)
     body = deposit.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{account_id}', json=body) # 3 - deposita um valor
+    response = client.post(f'/transaction/deposit/{account_id}', json=body, headers=headers) # 3 - deposita um valor
 
     assert response.status_code == status.HTTP_200_OK
     
@@ -63,10 +68,10 @@ def test_invalid_balace(db_session):
     )
     body = deposit.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{account_id}', json=body) # 4 - sacar um valor maior que o saldo
+    response = client.post(f'/transaction/withdraw/{account_id}', json=body, headers=headers) # 4 - sacar um valor maior que o saldo
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT # 5 - verificar o erro retornado
 
-    balance = client.get(f'/account/balance/{account_id}')
+    balance = client.get(f'/account/balance/{account_id}', headers=headers)
 
     assert balance.json() == 1000.00 # 6 verifica que o saldo não foi alterado

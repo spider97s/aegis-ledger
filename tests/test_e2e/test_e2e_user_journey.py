@@ -12,6 +12,7 @@ from app.schemas.transaction import TransactionInput
 from app.schemas.statement import StatementInput, StatementOutput
 
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -30,6 +31,10 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     user_on_db = db_session.query(UserModel).filter_by(cpf=user.cpf).first()
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     assert user_on_db is not None 
     assert user_on_db.cpf == user.cpf
 
@@ -41,7 +46,7 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = acc.model_dump(mode="json")
 
-    response = client.post("/account/create",json=body) # 2 - cria conta
+    response = client.post("/account/create",json=body, headers=headers) # 2 - cria conta
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -57,7 +62,7 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = user_login.model_dump(mode="json")
 
-    response = client.post('/user/login', json=body) # 3 - faz login
+    response = client.post('/user/login', json=body, headers=headers) # 3 - faz login
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -71,7 +76,7 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = transaction.model_dump(mode="json")
 
-    response = client.post(f'/transaction/deposit/{account_id}', json=body) # 4 - realiza depósito
+    response = client.post(f'/transaction/deposit/{account_id}', json=body, headers=headers) # 4 - realiza depósito
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -84,12 +89,12 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = transaction.model_dump(mode="json")
 
-    response = client.post(f"/transaction/transfer/{account_id}", json=body) # 5 - realiza transação
+    response = client.post(f"/transaction/transfer/{account_id}", json=body, headers=headers) # 5 - realiza transação
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()['amount'] == body['amount']
 
-    response = client.get(f'account/balance/{account_id}') # 6 - verifica o saldo
+    response = client.get(f'account/balance/{account_id}', headers=headers) # 6 - verifica o saldo
     db_session.refresh(acc_on_db)
 
     assert response.json() == acc_on_db.balance
@@ -102,7 +107,7 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = transaction.model_dump(mode="json")
 
-    response = client.post(f'transaction/withdraw/{account_id}', json=body) # 7 realiza saque
+    response = client.post(f'transaction/withdraw/{account_id}', json=body, headers=headers) # 7 realiza saque
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -115,23 +120,23 @@ def test_user_journey(db_session, account_on_db_different_user):
 
     body = statement.model_dump(mode="json")
 
-    response = client.post(f'/statement/{account_id}', json=body) # 8 - pede o extrato
+    response = client.post(f'/statement/{account_id}', json=body, headers=headers) # 8 - pede o extrato
     statement_out = StatementOutput.model_validate(response.json())
 
     assert response.status_code == status.HTTP_200_OK
     assert len(statement_out.transactions) == 3
 
-    response = client.delete(f'account/delete/{account_id}') # 9 - a conta do usuário é deletada
+    response = client.delete(f'account/delete/{account_id}', headers=headers) # 9 - a conta do usuário é deletada
 
     assert response.status_code == status.HTTP_200_OK
 
-    response = client.get(f'account/{account_id}') # 10 - garante que ela não existe mais
+    response = client.get(f'account/{account_id}', headers=headers) # 10 - garante que ela não existe mais
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
     user_id = jsonable_encoder(user_on_db.id)
 
-    response = client.delete(f'user/delete/{user_id}') # 11 - deleta usuário
+    response = client.delete(f'user/delete/{user_id}', headers=headers) # 11 - deleta usuário
 
     assert response.status_code == status.HTTP_200_OK
 

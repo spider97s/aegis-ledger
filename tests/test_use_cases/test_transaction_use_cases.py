@@ -17,7 +17,8 @@ def test_transaction_transfer(db_session, account_on_db, account_on_db_different
     uc.transfer(
         source_account_id=account_on_db.id,
         destination_account_id=account_on_db_different_user.id,
-        amount=300)
+        amount=300,
+        user_id=account_on_db.user_id)
     
     transfer_on_db = db_session.query(TransactionModel).first()
 
@@ -43,7 +44,8 @@ def test_transaction_transfer_same_user_dif_accounts(db_session, account_on_db, 
     uc.transfer(
         source_account_id=account_on_db.id,
         destination_account_id=another_account_on_db.id,
-        amount=300)
+        amount=300,
+        user_id=account_on_db.user_id)
     
     transfer_on_db = db_session.query(TransactionModel).first()
 
@@ -68,13 +70,15 @@ def test_transaction_transfer_invalid_amount(db_session, account_on_db, account_
         uc.transfer(
             source_account_id=account_on_db.id,
             destination_account_id=account_on_db_different_user.id,
-            amount=-300)
+            amount=-300,
+            user_id=account_on_db.user_id)
     
     with pytest.raises(HTTPException):
         uc.transfer(
             source_account_id=account_on_db.id,
             destination_account_id=account_on_db_different_user.id,
-            amount=1300)
+            amount=1300,
+            user_id=account_on_db.user_id)
 
 def test_transaction_deposit(db_session, account_on_db):
     rep = TransactionRepository(db_session=db_session)
@@ -82,7 +86,8 @@ def test_transaction_deposit(db_session, account_on_db):
 
     uc.deposit(
         source_account_id=account_on_db.id,
-        amount=300
+        amount=300,
+        user_id=account_on_db.user_id
     )
 
     transaction_on_db = db_session.query(TransactionModel).first()
@@ -98,22 +103,25 @@ def test_transaction_deposit_invalid(db_session, account_on_db):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
-    with pytest.raises(HTTPException):
-        uc.deposit(
-            source_account_id=uuid.uuid4(),
-            amount=100
-        )
-
     with pytest.raises(ValueError):
         uc.deposit(
-            source_account_id=1,
-            amount=100
+            source_account_id=uuid.uuid4(),
+            amount=100,
+            user_id=uuid.uuid4()
+        )
+
+    with pytest.raises(PermissionError):
+        uc.deposit(
+            source_account_id=account_on_db.id,
+            amount=100,
+            user_id=uuid.uuid4()
         )
     
     with pytest.raises(ValueError):
         uc.deposit(
             source_account_id=account_on_db.id,
-            amount=-100
+            amount=-100,
+            user_id=account_on_db.user_id
         )
 
 def test_transaction_withdraw(db_session, account_on_db):
@@ -122,7 +130,8 @@ def test_transaction_withdraw(db_session, account_on_db):
 
     uc.withdraw(
         source_account_id=account_on_db.id,
-        amount=300
+        amount=300,
+        user_id=account_on_db.user_id
     )
 
     transaction_on_db = db_session.query(TransactionModel).first()
@@ -138,26 +147,23 @@ def test_transaction_withdraw_invalid(db_session, account_on_db):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(ValueError):
         uc.withdraw(
             source_account_id=uuid.uuid4(),
-            amount=100
-        )
-
-    with pytest.raises(ValueError):
-        uc.withdraw(
-            source_account_id=1,
-            amount=100
+            amount=100,
+            user_id=account_on_db.user_id
         )
     
     with pytest.raises(ValueError):
         uc.withdraw(
             source_account_id=account_on_db.id,
-            amount=-100
+            amount=-100,
+            user_id=account_on_db.user_id
         )
     
-    with pytest.raises(HTTPException):
+    with pytest.raises(PermissionError):
         uc.withdraw(
             source_account_id=account_on_db.id,
-            amount=400
+            amount=400,
+            user_id=uuid.uuid4()
         )

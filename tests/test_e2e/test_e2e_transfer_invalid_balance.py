@@ -6,6 +6,7 @@ from app.schemas.accounts import AccountCreate
 from app.schemas.transaction import TransactionInput
 
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -16,9 +17,13 @@ def test_transfer_invalid_balance(db_session, user_on_db):
         user_id=user_on_db.id 
     )
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     body = account.model_dump(mode='json')
 
-    response = client.post('/account/create', json=body) # 1 - cria a 1 conta
+    response = client.post('/account/create', json=body, headers=headers) # 1 - cria a 1 conta
     account_id = response.json()['id']
 
     assert response.status_code == status.HTTP_201_CREATED
@@ -31,7 +36,7 @@ def test_transfer_invalid_balance(db_session, user_on_db):
     
     body = account_2.model_dump(mode='json')
 
-    response = client.post('/account/create', json=body) # 2 - cria a 2 conta
+    response = client.post('/account/create', json=body, headers=headers) # 2 - cria a 2 conta
     account2_id = response.json()['id']
 
     assert response.status_code == status.HTTP_201_CREATED 
@@ -44,7 +49,7 @@ def test_transfer_invalid_balance(db_session, user_on_db):
 
     body = deposit.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{account_id}', json=body) # 3 - depósito
+    response = client.post(f'/transaction/deposit/{account_id}', json=body, headers=headers) # 3 - depósito
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -55,12 +60,12 @@ def test_transfer_invalid_balance(db_session, user_on_db):
     )
     body = transfer.model_dump(mode='json')
 
-    response = client.post(f'/transaction/transfer/{account_id}', json=body) # 4 - tentativa de transferência de valor inválido
+    response = client.post(f'/transaction/transfer/{account_id}', json=body, headers=headers) # 4 - tentativa de transferência de valor inválido
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
-    balance_account = client.get(f'/account/balance/{account_id}')
-    balance_account2 = client.get(f'/account/balance/{account2_id}')
+    balance_account = client.get(f'/account/balance/{account_id}', headers=headers)
+    balance_account2 = client.get(f'/account/balance/{account2_id}', headers=headers)
 
     # 5 - garatindo que o saldo das contas não foram alterados
     assert balance_account.json() == 600 

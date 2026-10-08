@@ -14,6 +14,7 @@ from app.schemas.statement import StatementInput, StatementOutput
 from app.types.transactionType import TransactionType
 
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -32,6 +33,10 @@ def test_transfer_between_accounts(db_session):
 
     user_on_db = db_session.query(UserModel).first()
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     account = AccountCreate(
         name="First Account",
         balance=500,
@@ -40,7 +45,7 @@ def test_transfer_between_accounts(db_session):
 
     body = account.model_dump(mode='json')
     
-    response = client.post('/account/create', json=body) # 2 - cria conta A
+    response = client.post('/account/create', json=body, headers=headers) # 2 - cria conta A
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -56,13 +61,13 @@ def test_transfer_between_accounts(db_session):
 
     body = deposit.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{id_account_a}', json = body)
+    response = client.post(f'/transaction/deposit/{id_account_a}', json = body, headers=headers) # 3 - depósito
 
     assert response.status_code == status.HTTP_200_OK
 
     user = UserCreate(
         name="Testing Another",
-        cpf="123.456.789-09", # mudar esse cpf
+        cpf="123.456.789-09",
         password="Testing!4"
     )
 
@@ -74,6 +79,10 @@ def test_transfer_between_accounts(db_session):
 
     another_user_on_db = db_session.query(UserModel).filter_by(name=user.name).first()
 
+    token = create_access_token(user_id=another_user_on_db.id)
+    
+    another_headers = {"Authorization" : f"Bearer {token}"}
+
     account = AccountCreate(
         name="First Account",
         balance=500,
@@ -82,7 +91,7 @@ def test_transfer_between_accounts(db_session):
 
     body = account.model_dump(mode='json')
     
-    response = client.post('/account/create', json=body) # 5 - cria conta B
+    response = client.post('/account/create', json=body, headers=another_headers) # 5 - cria conta B
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -99,12 +108,12 @@ def test_transfer_between_accounts(db_session):
 
     body = transfer.model_dump(mode='json')
 
-    response = client.post(f'/transaction/transfer/{id_account_a}', json = body) # 6 - transfere de conta A para conta B
+    response = client.post(f'/transaction/transfer/{id_account_a}', json = body, headers=headers) # 6 - transfere de conta A para conta B
 
     assert response.status_code == status.HTTP_200_OK
 
-    balance_a = client.get(f'/account/balance/{id_account_a}') # 7 - verifica saldo de A
-    balance_b = client.get(f'/account/balance/{id_account_b}') # 8 - verifica saldo de B
+    balance_a = client.get(f'/account/balance/{id_account_a}', headers=headers) # 7 - verifica saldo de A
+    balance_b = client.get(f'/account/balance/{id_account_b}', headers=another_headers) # 8 - verifica saldo de B
 
     assert balance_a.json() == 500.00
     assert balance_b.json() == 1000.00
@@ -118,7 +127,7 @@ def test_transfer_between_accounts(db_session):
 
     body = statement.model_dump(mode='json')
 
-    response = client.post(f'statement/{id_account_a}', json=body) # 9 - verifica a transação 
+    response = client.post(f'statement/{id_account_a}', json=body, headers=headers) # 9 - verifica a transação 
 
     assert response.status_code == status.HTTP_200_OK 
 

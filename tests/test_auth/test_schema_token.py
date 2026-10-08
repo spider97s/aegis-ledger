@@ -3,19 +3,19 @@ from app.auth.schemas import TokenResponse, TokenPayload
 
 def test_token_response():
     token = TokenResponse(
-        acess_token="token qualquer",
+        access_token="token qualquer",
         token_type="bearer",
     )
 
     assert token.model_dump() == {
-        'acess_token': 'token qualquer',
+        'access_token': 'token qualquer',
         'token_type': 'bearer',
     }
 
 def test_token_response_invalid():
     with pytest.raises(ValueError):
         token = TokenResponse(
-        acess_token=291929394989,
+        access_token=291929394989,
         token_type="bearer",
     )
 

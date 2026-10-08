@@ -1,5 +1,4 @@
 from fastapi import status
-from fastapi.exceptions import HTTPException
 from fastapi.encoders import jsonable_encoder
 
 from app.schemas.accounts import AccountCreate
@@ -11,6 +10,7 @@ from app.types.transactionType import TransactionType
 
 from fastapi.testclient import TestClient
 from app.api.main import app
+from app.auth.jwt import create_access_token
 
 client = TestClient(app)
 
@@ -21,9 +21,13 @@ def test_transactions_historic(db_session, user_on_db, account_on_db_different_u
         user_id=user_on_db.id
     )
 
+    token = create_access_token(user_id=user_on_db.id)
+    
+    headers = {"Authorization" : f"Bearer {token}"}
+
     body = account.model_dump(mode='json')
 
-    response = client.post('/account/create', json=body) # 1 - cria conta
+    response = client.post('/account/create', json=body, headers=headers) # 1 - cria conta
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -42,7 +46,7 @@ def test_transactions_historic(db_session, user_on_db, account_on_db_different_u
 
     body = deposit.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{account_id}', json=body) # 2 - realiza depósito 
+    response = client.post(f'/transaction/deposit/{account_id}', json=body, headers=headers) # 2 - realiza depósito 
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -55,7 +59,7 @@ def test_transactions_historic(db_session, user_on_db, account_on_db_different_u
 
     body = withdraw.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{account_id}', json=body) # 3 - realiza saque 
+    response = client.post(f'/transaction/withdraw/{account_id}', json=body, headers=headers) # 3 - realiza saque 
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -67,7 +71,7 @@ def test_transactions_historic(db_session, user_on_db, account_on_db_different_u
 
     body = transfer.model_dump(mode='json')
 
-    response = client.post(f'/transaction/transfer/{account_id}', json=body) # 4 - realiza transferência 
+    response = client.post(f'/transaction/transfer/{account_id}', json=body, headers=headers) # 4 - realiza transferência 
 
     assert response.status_code == status.HTTP_200_OK
 

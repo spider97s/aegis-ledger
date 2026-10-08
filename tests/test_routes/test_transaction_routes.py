@@ -8,20 +8,23 @@ from app.schemas.transaction import TransactionInput
 from app.db.models import Transaction as TransactionModel
 from app.api.main import app
 
+from app.auth.jwt import create_access_token
+
 client = TestClient(app)
 
-def test_transaction_deposit_route(db_session, account_on_db):
+def test_transaction_deposit_route(db_session, account_on_db, auth_headers):
+
     source_account_id  = jsonable_encoder(account_on_db.id)
 
     transaction = TransactionInput(
         amount=300.0,
-        source_account_id=account_on_db.id,
+        source_account_id=account_on_db.id, # remover redudância 
         destination_account_id=None 
     )
 
     body = transaction.model_dump(mode='json')
    
-    response = client.post(f'/transaction/deposit/{source_account_id}', json=body)
+    response = client.post(f'/transaction/deposit/{source_account_id}', json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -37,6 +40,10 @@ def test_transaction_deposit_route(db_session, account_on_db):
 def test_transaction_deposit_route_invalid():
     source_account_id  = jsonable_encoder(uuid.uuid4())
 
+    token = create_access_token(user_id=source_account_id)
+
+    headers = {"Authorization": f"Bearer {token}"}
+
     transaction= TransactionInput(
         amount=300.0,
         source_account_id=source_account_id,
@@ -45,11 +52,11 @@ def test_transaction_deposit_route_invalid():
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/deposit/{source_account_id}', json=body)
+    response = client.post(f'/transaction/deposit/{source_account_id}', json=body, headers=headers)
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_transaction_transfer_route(db_session, account_on_db, account_on_db_different_user):
+def test_transaction_transfer_route(db_session, account_on_db, account_on_db_different_user, auth_headers):
     source_account_id = jsonable_encoder(account_on_db.id)
 
     transaction = TransactionInput(
@@ -60,7 +67,7 @@ def test_transaction_transfer_route(db_session, account_on_db, account_on_db_dif
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/transfer/{source_account_id}', json=body)
+    response = client.post(f'/transaction/transfer/{source_account_id}', json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -76,7 +83,7 @@ def test_transaction_transfer_route(db_session, account_on_db, account_on_db_dif
     assert account_on_db.balance == 0
     assert account_on_db_different_user.balance == 600
 
-def test_transaction_transfer_same_account_route(db_session, account_on_db, another_account_on_db):
+def test_transaction_transfer_same_account_route(db_session, account_on_db, another_account_on_db, auth_headers):
     source_account_id = jsonable_encoder(account_on_db.id)
     
     transaction = TransactionInput(
@@ -87,7 +94,7 @@ def test_transaction_transfer_same_account_route(db_session, account_on_db, anot
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/transfer/{source_account_id}', json=body)
+    response = client.post(f'/transaction/transfer/{source_account_id}', json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -104,6 +111,10 @@ def test_transaction_transfer_same_account_route(db_session, account_on_db, anot
     assert another_account_on_db.balance == 600
 
 def test_transaction_transfer_route_invalid():
+    token = create_access_token(user_id=jsonable_encoder(uuid.uuid4()))
+
+    headers = {"Authorization": f"Bearer {token}"}
+
     transaction = TransactionInput(
         amount=300,
         source_account_id=uuid.uuid4(),
@@ -112,11 +123,12 @@ def test_transaction_transfer_route_invalid():
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post('/transaction/transfer', json=body)
+    response = client.post('/transaction/transfer', json=body, headers=headers)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_transaction_withdraw_route(db_session, account_on_db):
+def test_transaction_withdraw_route(db_session, account_on_db, auth_headers):
+
     source_account_id = jsonable_encoder(account_on_db.id)
     
     transaction = TransactionInput(
@@ -127,7 +139,7 @@ def test_transaction_withdraw_route(db_session, account_on_db):
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body)
+    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -143,6 +155,10 @@ def test_transaction_withdraw_route(db_session, account_on_db):
 def test_transaction_withdraw_route_invalid(account_on_db):
     source_account_id = jsonable_encoder(uuid.uuid4())
 
+    token = create_access_token(user_id=source_account_id)
+
+    headers = {"Authorization": f"Bearer {token}"}
+
     transaction = TransactionInput(
         amount=300.0,
         source_account_id=source_account_id,
@@ -151,10 +167,15 @@ def test_transaction_withdraw_route_invalid(account_on_db):
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body)
+    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body, headers=headers)
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
     source_account_id = jsonable_encoder(account_on_db.id)
+
+    token = create_access_token(user_id=account_on_db.user_id)
+
+    headers = {"Authorization": f"Bearer {token}"}
 
     transaction = TransactionInput(
         amount=600.0,
@@ -164,6 +185,6 @@ def test_transaction_withdraw_route_invalid(account_on_db):
 
     body = transaction.model_dump(mode='json')
 
-    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body)
+    response = client.post(f'/transaction/withdraw/{source_account_id}', json=body, headers=headers)
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
