@@ -20,6 +20,7 @@ services:
 
     depends_on:
       - postgresql
+      - postgresql-test
 
   postgresql:
     image: postgres:17
