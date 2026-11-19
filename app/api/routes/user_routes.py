@@ -67,3 +67,5 @@ def delete_user(
    uc = UserUseCases(repository=rep)
 
    uc.delete_user(user_id=user_id)
+
+   return "usuário deletado com sucesso" # melhorar resposta depois
