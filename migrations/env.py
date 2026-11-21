@@ -8,15 +8,14 @@ from alembic import context
 from decouple import config as config_decouple
 from app.db.models import Base 
 
-TEST_MODE = config_decouple('TEST_MODE', default=False, cast=bool)
-DB_URL = config_decouple('DB_URL_TEST') if TEST_MODE else config_decouple('DB_URL')
+from app.config.settings import settings
 
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option('sqlalchemy.url', DB_URL)
+config.set_main_option('sqlalchemy.url', settings.DATABASE_URL.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

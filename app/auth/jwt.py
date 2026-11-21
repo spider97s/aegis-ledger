@@ -2,9 +2,11 @@ from jose import jwt, JWTError, ExpiredSignatureError
 from decouple import config
 from datetime import datetime, timedelta, timezone
 
-SECRET_KEY = config('SECRET_KEY')
-ALGORITHM = config('ALGORITHM')
-ACCESS_TOKEN_EXPIRE = config('ACCESS_TOKEN_EXPIRE', cast=int)
+from app.config.settings import settings
+
+SECRET_KEY = settings.SECRET_KEY.get_secret_value()
+ALGORITHM = settings.ALGORITHM
+ACCESS_TOKEN_EXPIRE = settings.ACCESS_TOKEN_EXPIRE
 
 def create_access_token(user_id : str):
     exp = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE)
