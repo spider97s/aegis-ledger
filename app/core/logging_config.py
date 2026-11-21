@@ -2,10 +2,22 @@ import json
 import logging
 import sys
 
+from pathlib import Path
 from datetime import datetime, timezone
 from contextvars import ContextVar
 
 from app.config.settings import settings
+
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+LOG_DIR = BASE_DIR / "logs"
+
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+handler = logging.FileHandler(LOG_DIR / "app.log")
+
+logger = logging.getLogger("sistemabanco")
+logger.addHandler(handler)
 
 # identifica request_id atual
 request_id_var = ContextVar("request_id", default=None)
