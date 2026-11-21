@@ -13,9 +13,11 @@ crypt_context = CryptContext(schemes=['sha256_crypt'])
 def db_session():
     session = Session()
 
-    yield session
+    try:
+        yield session
 
-    session.close()
+    finally:
+        session.close()
 
 @pytest.fixture()
 def user_on_db(db_session):
@@ -98,16 +100,15 @@ def account_on_db_different_user(db_session, another_user_on_db):
 def clean_database():
     yield
 
-    with engine.connect() as connection:
+    with engine.begin() as connection:
         connection.execute(
             text("""
                 TRUNCATE TABLE transactions,
-                         accounts,
-                         users
-                CASCADE
+                               accounts,
+                               users
+                RESTART IDENTITY CASCADE
             """)
         )
-        connection.commit()
 
 @pytest.fixture
 def auth_headers(user_on_db):
