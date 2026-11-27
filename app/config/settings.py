@@ -38,6 +38,15 @@ class Settings(BaseSettings):
         "CRITICAL"
     ] = "INFO"
 
+    # Redis
+    REDIS_URL : str 
+    REDIS_MAX_CONNECTIONS: int = 10
+
+    # Rate Limiting
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_REQUESTS: int = 100
+    RATE_LIMIT_WINDOW: int = 60
+
     @property
     def DATABASE_URL(self) -> str:
 
