@@ -8,7 +8,7 @@ from app.api.routes.health_routes import router as router_health
 
 from app.config.settings import settings
 from app.core.logging_config import setup_logging
-from app.api.middleware.logging_middleware import logging_middleware
+from app.middleware.logging_middleware import logging_middleware
 
 setup_logging()
 

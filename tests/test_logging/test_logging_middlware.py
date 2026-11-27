@@ -5,7 +5,7 @@ import io
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.middleware.logging_middleware import logging_middleware
+from app.middleware.logging_middleware import logging_middleware
 from app.core.logging_config import JsonFormatter
 
 def create_test_app():
