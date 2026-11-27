@@ -1,16 +1,11 @@
 from fastapi import status
-from fastapi.testclient import TestClient
 
 from app.db.models import User as UserModel
 from app.schemas.user import UserCreate 
 
-from app.api.main import app
-
-client = TestClient(app)
-
 SAME_PASSWORD = "Testign!7z"
 
-def test_same_password_accs(db_session):
+def test_same_password_accs(db_session, client):
     user = UserCreate(
         name="Spiggas",
         cpf="084.395.451.50",

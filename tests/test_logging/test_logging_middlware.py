@@ -119,7 +119,7 @@ def test_request_id_matches_response_header_and_json_log():
     handler = logging.StreamHandler(log_stream)
     handler.setFormatter(JsonFormatter())
 
-    logger = logging.getLogger("app.api.middleware.logging_middleware")
+    logger = logging.getLogger("app.middleware.logging_middleware")
 
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)

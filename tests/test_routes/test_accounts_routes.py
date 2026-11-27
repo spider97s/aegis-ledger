@@ -1,7 +1,5 @@
-import pytest
 import uuid
 
-from fastapi.testclient import TestClient
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
@@ -13,11 +11,8 @@ from app.schemas.accounts import AccountOutput
 
 from app.auth.jwt import create_access_token
 
-from app.api.main import app
 
-client = TestClient(app)
-
-def test_account_create_route(db_session, user_on_db, auth_headers):
+def test_account_create_route(db_session, user_on_db, auth_headers, client):
     account= AccountCreate(
         name="Testing",
         balance=300.0,
@@ -37,7 +32,7 @@ def test_account_create_route(db_session, user_on_db, auth_headers):
     assert account_on_db.balance == account.balance
     assert account_on_db.user_id == user_on_db.id
 
-def test_account_create_user_route_invalid(db_session):
+def test_account_create_user_route_invalid(db_session, client):
     account= AccountCreate(
         name="Testing",
         balance=300.0,
@@ -56,7 +51,7 @@ def test_account_create_user_route_invalid(db_session):
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert account_on_db is None
 
-def test_account_update_name_route(db_session, account_on_db, auth_headers):
+def test_account_update_name_route(db_session, account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
     body = {
@@ -72,7 +67,7 @@ def test_account_update_name_route(db_session, account_on_db, auth_headers):
 
     assert account_updated_on_db.name == body['name']
 
-def test_account_update_name_route_invalid():
+def test_account_update_name_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
@@ -87,7 +82,7 @@ def test_account_update_name_route_invalid():
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_account_check_balance_route(account_on_db, auth_headers):
+def test_account_check_balance_route(account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
     response = client.get(f'/account/balance/{id}', headers=auth_headers)
@@ -95,7 +90,7 @@ def test_account_check_balance_route(account_on_db, auth_headers):
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == account_on_db.balance 
 
-def test_account_check_balance_route_invalid():
+def test_account_check_balance_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
@@ -106,7 +101,7 @@ def test_account_check_balance_route_invalid():
     
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_account_delete_route(db_session, account_on_db, auth_headers):
+def test_account_delete_route(db_session, account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
     
     withdraw = TransactionInput(
@@ -127,7 +122,7 @@ def test_account_delete_route(db_session, account_on_db, auth_headers):
 
     assert account_db is None 
 
-def test_account_delete_route_invalid(account_on_db):
+def test_account_delete_route_invalid(account_on_db, client):
     id = jsonable_encoder(account_on_db.id)
 
     token = create_access_token(user_id=id)
@@ -138,7 +133,7 @@ def test_account_delete_route_invalid(account_on_db):
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_account_delete_route_invalid_id():
+def test_account_delete_route_invalid_id(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
@@ -149,7 +144,7 @@ def test_account_delete_route_invalid_id():
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_get_account_route(account_on_db, auth_headers):
+def test_get_account_route(account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
     response = client.get(f'/account/{id}', headers=auth_headers)
@@ -161,7 +156,7 @@ def test_get_account_route(account_on_db, auth_headers):
     assert account_out.id == account_on_db.id
     assert account_out.balance == account_on_db.balance
 
-def test_get_account_route_invalid():
+def test_get_account_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)

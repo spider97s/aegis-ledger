@@ -1,16 +1,13 @@
-from fastapi.testclient import TestClient
+
 from fastapi import status
 
 from app.schemas.accounts import AccountCreate
 
 from app.schemas.transaction import TransactionInput
 
-from app.api.main import app
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_transfer_invalid_balance(db_session, user_on_db):
+def test_transfer_invalid_balance(user_on_db, client):
     account = AccountCreate(
         name="Account One",
         balance=500,

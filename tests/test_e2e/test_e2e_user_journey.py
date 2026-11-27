@@ -1,5 +1,4 @@
 from fastapi import status
-from fastapi.testclient import TestClient
 from fastapi.encoders import jsonable_encoder
 
 
@@ -11,12 +10,9 @@ from app.schemas.user import UserCreate, UserLogin
 from app.schemas.transaction import TransactionInput
 from app.schemas.statement import StatementInput, StatementOutput
 
-from app.api.main import app
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_user_journey(db_session, account_on_db_different_user):
+def test_user_journey(db_session, account_on_db_different_user, client):
     user = UserCreate(
         name="Testing",
         cpf="529.982.247-25",

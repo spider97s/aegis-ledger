@@ -1,18 +1,14 @@
 import uuid
 
-from fastapi.testclient import TestClient
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
 from app.schemas.transaction import TransactionInput
 from app.db.models import Transaction as TransactionModel
-from app.api.main import app
 
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_transaction_deposit_route(db_session, account_on_db, auth_headers):
+def test_transaction_deposit_route(db_session, account_on_db, auth_headers, client):
 
     source_account_id  = jsonable_encoder(account_on_db.id)
 
@@ -37,7 +33,7 @@ def test_transaction_deposit_route(db_session, account_on_db, auth_headers):
     assert transaction_on_db.source_account.id == account_on_db.id
     assert account_on_db.balance == 600
 
-def test_transaction_deposit_route_invalid():
+def test_transaction_deposit_route_invalid(client):
     source_account_id  = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=source_account_id)
@@ -56,7 +52,7 @@ def test_transaction_deposit_route_invalid():
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_transaction_transfer_route(db_session, account_on_db, account_on_db_different_user, auth_headers):
+def test_transaction_transfer_route(db_session, account_on_db, account_on_db_different_user, auth_headers, client):
     source_account_id = jsonable_encoder(account_on_db.id)
 
     transaction = TransactionInput(
@@ -83,7 +79,7 @@ def test_transaction_transfer_route(db_session, account_on_db, account_on_db_dif
     assert account_on_db.balance == 0
     assert account_on_db_different_user.balance == 600
 
-def test_transaction_transfer_same_account_route(db_session, account_on_db, another_account_on_db, auth_headers):
+def test_transaction_transfer_same_account_route(db_session, account_on_db, another_account_on_db, auth_headers, client):
     source_account_id = jsonable_encoder(account_on_db.id)
     
     transaction = TransactionInput(
@@ -110,7 +106,7 @@ def test_transaction_transfer_same_account_route(db_session, account_on_db, anot
     assert account_on_db.balance == 0
     assert another_account_on_db.balance == 600
 
-def test_transaction_transfer_route_invalid():
+def test_transaction_transfer_route_invalid(client):
     token = create_access_token(user_id=jsonable_encoder(uuid.uuid4()))
 
     headers = {"Authorization": f"Bearer {token}"}
@@ -127,7 +123,7 @@ def test_transaction_transfer_route_invalid():
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_transaction_withdraw_route(db_session, account_on_db, auth_headers):
+def test_transaction_withdraw_route(db_session, account_on_db, auth_headers, client):
 
     source_account_id = jsonable_encoder(account_on_db.id)
     
@@ -152,7 +148,7 @@ def test_transaction_withdraw_route(db_session, account_on_db, auth_headers):
     assert transaction_on_db.source_account.id == account_on_db.id
     assert account_on_db.balance == 0
 
-def test_transaction_withdraw_route_invalid(account_on_db):
+def test_transaction_withdraw_route_invalid(account_on_db, client):
     source_account_id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=source_account_id)

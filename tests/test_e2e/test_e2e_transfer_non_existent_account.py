@@ -3,18 +3,13 @@ import uuid
 from fastapi import status 
 from fastapi.encoders import jsonable_encoder
 
-from fastapi.testclient import TestClient
-
 from app.schemas.accounts import AccountCreate
 from app.schemas.transaction import TransactionInput
 from app.db.models import Account as AccountModel
 
-from app.api.main import app 
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_transfer_non_exis_acc(db_session, user_on_db): # melhorar esse teste
+def test_transfer_non_exis_acc(db_session, user_on_db, client): # melhorar esse teste
     account = AccountCreate(
         name="Testing Acc",
         balance=500,

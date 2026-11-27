@@ -8,13 +8,9 @@ from app.schemas.statement import StatementInput, StatementOutput
 from app.db.models import Account as AccountModel
 from app.types.transactionType import TransactionType
 
-from fastapi.testclient import TestClient
-from app.api.main import app
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_transactions_historic(db_session, user_on_db, account_on_db_different_user):
+def test_transactions_historic(db_session, user_on_db, account_on_db_different_user, client):
     account = AccountCreate(
         name="Testing",
         balance=500,

@@ -1,15 +1,11 @@
 import uuid
 
-from fastapi.testclient import TestClient
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
 from app.schemas.statement import StatementInput
-from app.api.main import app
 
-client = TestClient(app)
-
-def test_get_statment(account_on_db):
+def test_get_statment(account_on_db, client):
     id = jsonable_encoder(account_on_db.id)
 
     statement_input = StatementInput(
@@ -25,7 +21,7 @@ def test_get_statment(account_on_db):
 
     assert response.status_code == status.HTTP_200_OK
 
-def test_get_statement_invalid_id():
+def test_get_statement_invalid_id(client):
     id = jsonable_encoder(uuid.uuid4())
 
     statement_input = StatementInput(

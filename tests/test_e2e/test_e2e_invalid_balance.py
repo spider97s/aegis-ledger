@@ -1,4 +1,3 @@
-from fastapi.testclient import TestClient
 from fastapi.encoders import jsonable_encoder
 from fastapi import status
 
@@ -10,12 +9,9 @@ from app.schemas.accounts import AccountCreate
 
 from app.schemas.transaction import TransactionInput
 
-from app.api.main import app
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_invalid_balace(db_session):
+def test_invalid_balace(db_session, client):
     user = UserCreate(
         name="Testing Spiggas",
         cpf="529.982.247-25",

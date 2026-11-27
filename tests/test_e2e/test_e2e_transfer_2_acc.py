@@ -1,5 +1,4 @@
 from fastapi import status
-from fastapi.testclient import TestClient
 from fastapi.encoders import jsonable_encoder
 
 from app.db.models import Account as AccountModel
@@ -13,12 +12,9 @@ from app.schemas.statement import StatementInput, StatementOutput
 
 from app.types.transactionType import TransactionType
 
-from app.api.main import app
 from app.auth.jwt import create_access_token
 
-client = TestClient(app)
-
-def test_transfer_between_accounts(db_session):
+def test_transfer_between_accounts(db_session, client):
     user = UserCreate(
         name="Testing Spiggas",
         cpf="529.982.247-25",
