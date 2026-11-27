@@ -46,21 +46,40 @@ async def check_redis(redis_client):
     try:
         start = perf_counter()
 
-        await asyncio.wait_for(
+        response = await asyncio.wait_for(
             redis_client.ping(),
             timeout=3.0
         )
 
         latency = (perf_counter() - start) * 1000
 
+        if response is not True:
+            return {
+                "status": "unhealthy",
+                "message": "redis não respondeu corretamente ao Ping."
+            }
+
         return {
             "status": "healthy",
             "latency_ms": round(latency, 2)
         }
 
-    except (RedisError, asyncio.TimeoutError):
+    except asyncio.TimeoutError:
         return {
-            "status": "unhealthy"
+            "status": "unhealthy",
+            "message": "Timeout ao conectar com Redis."
+        }
+
+    except RedisError:
+        return {
+            "status": "unhealthy",
+            "message": "Não foi possível comunicar com Redis."
+        }
+
+    except Exception:
+        return {
+            "status": "unhealthy",
+            "message": "Erro inesperado ao verificar Redis."
         }
 
 
@@ -68,7 +87,7 @@ async def check_redis(redis_client):
 async def health_check():
     return JSONResponse(
         content={"status": "healthy"},
-        status_code=200
+        status_code=status.HTTP_200_OK
     )
 
 
@@ -101,5 +120,5 @@ async def health_check_detailed(
             "timestamp": datetime.now(UTC).isoformat(),
             "checks": checks
         },
-        status_code=200 if all_healthy else 503
+        status_code=status.HTTP_200_OK if all_healthy else status.HTTP_503_SERVICE_UNAVAILABLE
     )
