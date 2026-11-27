@@ -2,10 +2,15 @@ import pytest
 import uuid
 from sqlalchemy import text
 from passlib.context import CryptContext
+from unittest.mock import AsyncMock
+from fastapi.testclient import TestClient
+
+from app.core.rate_limiter import RateLimiter
 from app.db.connection import Session, engine
 from app.db.models import User as UserModel
 from app.db.models import Account as AccountModel
 from app.auth.jwt import create_access_token
+from app.api.main import app
 
 crypt_context = CryptContext(schemes=['sha256_crypt'])
 
@@ -117,3 +122,22 @@ def auth_headers(user_on_db):
     return {
         "Authorization" : f"Bearer {token}"
     }
+
+@pytest.fixture
+def test_app(monkeypatch):
+    redis_mock = AsyncMock()
+
+    # simula a primeira requisição dentro da janela
+    redis_mock.eval.return_value = [1, 60]
+
+    monkeypatch.setattr(
+        "app.api.main.create_redis_client",
+        lambda: redis_mock
+    )
+
+    return app
+
+@pytest.fixture
+def client(test_app):
+    with TestClient(test_app) as test_client:
+        yield test_client
