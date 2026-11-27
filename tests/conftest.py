@@ -131,7 +131,7 @@ def test_app(monkeypatch):
     redis_mock.eval.return_value = [1, 60]
 
     monkeypatch.setattr(
-        "app.api.main.create_redis_client",
+        "app.core.lifespan.create_redis_client",
         lambda: redis_mock
     )
 
