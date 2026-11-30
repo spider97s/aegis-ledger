@@ -83,6 +83,12 @@ jobs:
       - name: Install dependencies # instala as dependências
         run: poetry install --with dev --no-root --no-interaction --no-ansi
 
+      - name: Lint with Ruff
+        run: poetry run ruff check # detecta problemas
+
+      - name: Check formatting with Ruff
+        run: poetry run ruff format --check # formatação com ruff
+
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head
 
