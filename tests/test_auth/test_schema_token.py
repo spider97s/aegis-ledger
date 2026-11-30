@@ -17,7 +17,7 @@ def test_token_response():
 
 def test_token_response_invalid():
     with pytest.raises(ValueError):
-        token = TokenResponse(
+        TokenResponse(
             access_token=291929394989,
             token_type="bearer",
         )
@@ -31,4 +31,4 @@ def test_token_payload():
 
 def test_token_payload_invalid():
     with pytest.raises(ValueError):
-        token_payload = TokenPayload(sub=19233710120)
+        TokenPayload(sub=19233710120)

@@ -29,14 +29,14 @@ def test_schema_transaction():
 
 def test_schema_transaction_invalid():
     with pytest.raises(ValueError):
-        transcation = Transaction(
+        Transaction(
             id=1,
             type=TransactionType.WITHDRAW,
             amount=197.00,
             source_account_id=uuid.uuid4(),
         )
     with pytest.raises(ValueError):
-        transcation = Transaction(
+        Transaction(
             id=uuid.uuid4(),
             type="Outro",
             amount=197.00,
@@ -44,7 +44,7 @@ def test_schema_transaction_invalid():
             destination_account_id=uuid.uuid4(),
         )
     with pytest.raises(ValueError):
-        transcation = Transaction(
+        Transaction(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=-100,
@@ -52,7 +52,7 @@ def test_schema_transaction_invalid():
             destination_account_id=uuid.uuid4(),
         )
     with pytest.raises(ValueError):
-        transcation = Transaction(
+        Transaction(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=197.00,
@@ -61,7 +61,7 @@ def test_schema_transaction_invalid():
         )
 
     with pytest.raises(ValueError):
-        transcation = Transaction(
+        Transaction(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=197.00,
@@ -92,7 +92,7 @@ def test_schema_transcation_output():
 
 def test_schema_transaction_output_invalid():
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=1,
             type=TransactionType.WITHDRAW,
             amount=197.00,
@@ -101,7 +101,7 @@ def test_schema_transaction_output_invalid():
             date=datetime.now(),
         )
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=uuid.uuid4(),
             type="Sheesh",
             amount=197.00,
@@ -110,7 +110,7 @@ def test_schema_transaction_output_invalid():
             date=datetime.now(),
         )
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=-100,
@@ -120,7 +120,7 @@ def test_schema_transaction_output_invalid():
         )
 
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
@@ -130,7 +130,7 @@ def test_schema_transaction_output_invalid():
         )
 
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
@@ -140,7 +140,7 @@ def test_schema_transaction_output_invalid():
         )
 
     with pytest.raises(ValueError):
-        transcation = TransactionOutput(
+        TransactionOutput(
             id=uuid.uuid4(),
             type=TransactionType.WITHDRAW,
             amount=100,
@@ -166,18 +166,18 @@ def test_schema_transaction_input():
 
 def test_schema_transaction_input_invalid():
     with pytest.raises(ValueError):
-        transaction_inp = TransactionInput(
+        TransactionInput(
             amount=0,
             source_account_id=uuid.uuid4(),
             destination_account_id=uuid.uuid4(),
         )
 
     with pytest.raises(ValueError):
-        transaction_inp = TransactionInput(
+        TransactionInput(
             amount=0, source_account_id=None, destination_account_id=uuid.uuid4()
         )
 
     with pytest.raises(ValueError):
-        transaction_inp = TransactionInput(
+        TransactionInput(
             amount=0, source_account_id=uuid.uuid4(), destination_account_id=1
         )

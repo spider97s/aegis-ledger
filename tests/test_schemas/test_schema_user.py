@@ -28,28 +28,28 @@ def test_schema_user_create():
 
 def test_schema_user_create_invalid():
     with pytest.raises(ValueError):
-        user = UserCreate(
+        UserCreate(
             name="tt",
             cpf="529.982.247-25",
             password="Testing1!",
         )
 
     with pytest.raises(ValueError):
-        user = UserCreate(
+        UserCreate(
             name="tt",
             cpf="00005",
             password="Testing1!",
         )
 
     with pytest.raises(ValueError):
-        user = UserCreate(
+        UserCreate(
             name="tt",
             cpf="00005",
             password="error!",
         )
 
     with pytest.raises(ValueError):
-        user = UserCreate(
+        UserCreate(
             name="tt",
             cpf="529.982.247-25",
             password="Testing1!",
@@ -76,7 +76,7 @@ def test_schema_user():
 
 def test_schema_user_invalid():
     with pytest.raises(ValueError):
-        user = User(
+        User(
             id=1,
             name="Testing",
             cpf="529.982.247-25",
@@ -84,7 +84,7 @@ def test_schema_user_invalid():
             accounts=None,
         )
     with pytest.raises(ValueError):
-        user = User(
+        User(
             id=uuid.uuid4(),
             name="tt",
             cpf="529.982.247-25",
@@ -92,7 +92,7 @@ def test_schema_user_invalid():
             accounts=None,
         )
     with pytest.raises(ValueError):
-        user = User(
+        User(
             id=uuid.uuid4(),
             name="testing",
             cpf="00",
@@ -101,7 +101,7 @@ def test_schema_user_invalid():
         )
 
     with pytest.raises(ValueError):
-        user = User(
+        User(
             id=uuid.uuid4(),
             name="testing",
             cpf="529.982.247-25",
@@ -110,7 +110,7 @@ def test_schema_user_invalid():
         )
 
     with pytest.raises(ValueError):
-        user = User(
+        User(
             id=uuid.uuid4(),
             name="testing",
             cpf="529.982.247-25",
@@ -131,13 +131,13 @@ def test_schema_user_output():
 
 def test_schema_user_output_invalid():
     with pytest.raises(ValueError):
-        user = UserOutput(id=1, name="Testing", cpf="529.982.247-25")
+        UserOutput(id=1, name="Testing", cpf="529.982.247-25")
 
     with pytest.raises(ValueError):
-        user = UserOutput(id=uuid.uuid4(), name="tt", cpf="529.982.247-25")
+        UserOutput(id=uuid.uuid4(), name="tt", cpf="529.982.247-25")
 
     with pytest.raises(ValueError):
-        user = UserOutput(id="testing", name="Testing", cpf="00")
+        UserOutput(id="testing", name="Testing", cpf="00")
 
 
 def test_user_output_detail():
@@ -155,17 +155,17 @@ def test_user_output_detail():
 
 def test_schema_user_output_detail_invalid():
     with pytest.raises(ValueError):
-        user = UserOutputDetail(
+        UserOutputDetail(
             id=1, name="Testing", cpf="529.982.247-25", accounts=None
         )
     with pytest.raises(ValueError):
-        user = UserOutputDetail(
+        UserOutputDetail(
             id=uuid.uuid4(), name="tt", cpf="529.982.247-25", accounts=None
         )
     with pytest.raises(ValueError):
-        user = UserOutputDetail(id="testing", name="Testing", cpf="00", accounts=None)
+        UserOutputDetail(id="testing", name="Testing", cpf="00", accounts=None)
     with pytest.raises(ValueError):
-        user = UserOutputDetail(
+        UserOutputDetail(
             id=uuid.uuid4(), name="Testing", cpf="529.982.247-25", accounts=10
         )
 
@@ -178,10 +178,10 @@ def test_user_login_schema():
 
 def test_user_login_schema_invalid():
     with pytest.raises(ValueError):
-        user = UserLogin(cpf="ErrorPerror", password="Testing1!")
+        UserLogin(cpf="ErrorPerror", password="Testing1!")
 
     with pytest.raises(ValueError):
-        user = UserLogin(cpf="529.982.247-25", password="errr")
+        UserLogin(cpf="529.982.247-25", password="errr")
 
 
 def test_user_login_output_schema(user_on_db):
@@ -190,8 +190,8 @@ def test_user_login_output_schema(user_on_db):
         user=UserOutput(id=user_on_db.id, name=user_on_db.name, cpf=user_on_db.cpf),
     )
 
-    assert type(login_output.message) == str
-    assert type(login_output.user) == UserOutput
+    assert isinstance(login_output.message, str)
+    assert isinstance(login_output.user, UserOutput)
 
     assert login_output.user.id == user_on_db.id
     assert login_output.user.name == user_on_db.name
@@ -199,25 +199,25 @@ def test_user_login_output_schema(user_on_db):
 
 def test_user_login_output_schema_invalid(user_on_db):
     with pytest.raises(ValueError):
-        login_output = UserLoginOutput(
+        UserLoginOutput(
             message=2,
             user=UserOutput(id=user_on_db.id, name=user_on_db.name, cpf=user_on_db.cpf),
         )
 
     with pytest.raises(ValueError):
-        login_output = UserLoginOutput(
+        UserLoginOutput(
             message="String qualquer",
             user=UserOutput(id=2, name=user_on_db.name, cpf=user_on_db.cpf),
         )
 
     with pytest.raises(ValueError):
-        login_output = UserLoginOutput(
+        UserLoginOutput(
             message="String qualquer",
             user=UserOutput(id=user_on_db.id, name="12Invalid", cpf=user_on_db.cpf),
         )
 
     with pytest.raises(ValueError):
-        login_output = UserLoginOutput(
+        UserLoginOutput(
             message="String qualquer",
             user=UserOutput(id=user_on_db.id, name=user_on_db.name, cpf=333),
         )

@@ -124,7 +124,7 @@ def test_user_get_user_invalid(db_session):
     uc = UserUseCases(repository=rep)
 
     with pytest.raises(HTTPException):
-        user = uc.get_user(user_id=uuid.uuid4())
+        uc.get_user(user_id=uuid.uuid4())
 
 
 def test_user_delete_user(db_session, user_on_db):

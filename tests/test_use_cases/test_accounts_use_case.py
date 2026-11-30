@@ -21,7 +21,7 @@ def test_create_account(db_session, user_on_db):
         user_id=user_on_db.id,
     )
 
-    acc = uc.create(account_base=account, user_id=user_on_db.id)
+    uc.create(account_base=account, user_id=user_on_db.id)
 
     account_on_db = db_session.query(AccountModel).first()
 
@@ -81,12 +81,12 @@ def test_account_update_name_invalid(db_session, account_on_db):
     name = "Updated Name"
 
     with pytest.raises(HTTPException):
-        account_on_db_updated = uc.update_name(
+        uc.update_name(
             account_id=uuid.uuid4(), name=name, user_id=uuid.uuid4()
         )
 
     with pytest.raises(ValueError):
-        account_on_db_updated = uc.update_name(
+        uc.update_name(
             account_id=account_on_db.id,
             name="Error12%!Perror",
             user_id=account_on_db.user_id,
@@ -110,7 +110,7 @@ def test_account_get_invalid(db_session):
     uc = AccountUseCases(repository=rep)
 
     with pytest.raises(HTTPException):
-        account = uc.get_account(account_id=uuid.uuid4(), user_id=uuid.uuid4())
+        uc.get_account(account_id=uuid.uuid4(), user_id=uuid.uuid4())
 
 
 def test_account_delete_acc(db_session, account_on_db):
