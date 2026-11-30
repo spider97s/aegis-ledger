@@ -81,7 +81,7 @@ jobs:
         run: poetry config virtualenvs.in-project true
 
       - name: Install dependencies # instala as dependências
-        run: poetry install --with dev --no-interaction --no-ansi
+        run: poetry install --with dev --no-root --no-interaction --no-ansi
 
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head
