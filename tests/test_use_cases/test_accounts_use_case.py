@@ -81,9 +81,7 @@ def test_account_update_name_invalid(db_session, account_on_db):
     name = "Updated Name"
 
     with pytest.raises(HTTPException):
-        uc.update_name(
-            account_id=uuid.uuid4(), name=name, user_id=uuid.uuid4()
-        )
+        uc.update_name(account_id=uuid.uuid4(), name=name, user_id=uuid.uuid4())
 
     with pytest.raises(ValueError):
         uc.update_name(

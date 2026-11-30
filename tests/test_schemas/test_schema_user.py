@@ -155,9 +155,7 @@ def test_user_output_detail():
 
 def test_schema_user_output_detail_invalid():
     with pytest.raises(ValueError):
-        UserOutputDetail(
-            id=1, name="Testing", cpf="529.982.247-25", accounts=None
-        )
+        UserOutputDetail(id=1, name="Testing", cpf="529.982.247-25", accounts=None)
     with pytest.raises(ValueError):
         UserOutputDetail(
             id=uuid.uuid4(), name="tt", cpf="529.982.247-25", accounts=None

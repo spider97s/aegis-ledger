@@ -19,9 +19,7 @@ def test_account_statmet_output():
 
 def test_account_statmet_output_invalid():
     with pytest.raises(ValueError):
-        StatementOutput(
-            account_id=1, current_balance=300.0, transactions=None
-        )
+        StatementOutput(account_id=1, current_balance=300.0, transactions=None)
 
     with pytest.raises(ValueError):
         StatementOutput(
@@ -29,9 +27,7 @@ def test_account_statmet_output_invalid():
         )
 
     with pytest.raises(ValueError):
-        StatementOutput(
-            account_id=uuid.uuid4(), current_balance=300.0, transactions=1
-        )
+        StatementOutput(account_id=uuid.uuid4(), current_balance=300.0, transactions=1)
 
 
 def test_statement_input():
@@ -49,14 +45,10 @@ def test_statement_input():
 
 def test_statement_input_invalid():
     with pytest.raises(ValueError):
-        StatementInput(
-            account_id=1, type=None, start_date=None, end_date=None
-        )
+        StatementInput(account_id=1, type=None, start_date=None, end_date=None)
 
     with pytest.raises(ValueError):
-        StatementInput(
-            account_id=1, type="Error", start_date=None, end_date=None
-        )
+        StatementInput(account_id=1, type="Error", start_date=None, end_date=None)
 
     with pytest.raises(ValueError):
         StatementInput(

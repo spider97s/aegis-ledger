@@ -44,13 +44,9 @@ def test_schema_account_invalid():
         Account(id=1, name="Testing", balance=100.0, user_id=uuid.uuid4())
 
     with pytest.raises(ValueError):
-        Account(
-            id=uuid.uuid4(), name="T12", balance=100.0, user_id=uuid.uuid4()
-        )
+        Account(id=uuid.uuid4(), name="T12", balance=100.0, user_id=uuid.uuid4())
     with pytest.raises(ValueError):
-        Account(
-            id=uuid.uuid4(), name="Testing", balance="not", user_id=uuid.uuid4()
-        )
+        Account(id=uuid.uuid4(), name="Testing", balance="not", user_id=uuid.uuid4())
 
     with pytest.raises(ValueError):
         Account(id=uuid.uuid4(), name="Testing", balance=100.0, user_id=1)
