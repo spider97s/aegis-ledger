@@ -89,7 +89,7 @@ def get_account(
 @router.delete(
     "/delete/{id}", description="delete account", status_code=status.HTTP_200_OK
 )
-def get_balance(
+def delete_account(
     id: UUID,
     db_session: Session = Depends(get_db_session),
     current_user: User = Depends(get_current_user),
