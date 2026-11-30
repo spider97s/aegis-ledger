@@ -43,6 +43,7 @@ jobs:
           --health-retries 5
 
     env:
+      PYTHONPATH: ${{ github.workspace }} # informa ao python que ele deve procurar módulos na raiz do repositório
       ENVIRONMENT: testing
       DEBUG: "False"
 
