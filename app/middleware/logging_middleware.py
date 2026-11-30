@@ -6,7 +6,6 @@ from fastapi import Request
 
 from app.core.logging_config import request_id_var
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -29,8 +28,8 @@ async def logging_middleware(request: Request, call_next):
                 "path": request.url.path,
                 "status_code": response.status_code,
                 "duration_ms": round(duration, 2),
-                "event": "http_request"
-            }
+                "event": "http_request",
+            },
         )
 
         response.headers["X-Request-ID"] = request_id
@@ -38,14 +37,13 @@ async def logging_middleware(request: Request, call_next):
         return response
 
     except Exception:
-
         logger.exception(
             "HTTP request failed",
             extra={
                 "method": request.method,
                 "path": request.url.path,
-                "event": "http_request_failed"
-            }
+                "event": "http_request_failed",
+            },
         )
 
         raise

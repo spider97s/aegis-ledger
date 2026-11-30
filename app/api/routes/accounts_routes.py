@@ -1,24 +1,25 @@
 from uuid import UUID
 
-from fastapi import status, Depends, APIRouter
-
-from sqlalchemy.orm import Session 
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
-from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
+from app.auth.deps import get_current_user
 from app.repository.accounts import AccountRepository
+from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
+from app.schemas.user import User
 from app.use_cases.accounts import AccountUseCases
 
-from app.schemas.user import User 
-from app.auth.deps import get_current_user
+router = APIRouter(prefix="/account")
 
-router = APIRouter(prefix='/account')
 
-@router.post('/create', response_model=AccountOutput, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/create", response_model=AccountOutput, status_code=status.HTTP_201_CREATED
+)
 def create_acount(
-    account : AccountCreate, 
-    db_session : Session = Depends(get_db_session),
-    current_user : User = Depends(get_current_user)
+    account: AccountCreate,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
 ):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
@@ -27,25 +28,36 @@ def create_acount(
 
     return account_created
 
-@router.put('/update-name/{id}', description='update account name', response_model=AccountOutput, status_code=status.HTTP_200_OK)
+
+@router.put(
+    "/update-name/{id}",
+    description="update account name",
+    response_model=AccountOutput,
+    status_code=status.HTTP_200_OK,
+)
 def update_name(
-    id : UUID,
+    id: UUID,
     data: AccountUpdate,
-    db_session : Session = Depends(get_db_session),
-    current_user : User = Depends(get_current_user)
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
 ):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    account_updated = uc.update_name(account_id=id, name=data.name, user_id=current_user.id)
+    account_updated = uc.update_name(
+        account_id=id, name=data.name, user_id=current_user.id
+    )
 
     return account_updated
 
-@router.get('/balance/{id}',description='account balance' ,status_code=status.HTTP_200_OK)
+
+@router.get(
+    "/balance/{id}", description="account balance", status_code=status.HTTP_200_OK
+)
 def get_balance(
-    id : UUID,
-    db_session : Session = Depends(get_db_session),
-    current_user : User = Depends(get_current_user)
+    id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
 ):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
@@ -54,11 +66,17 @@ def get_balance(
 
     return account_balance
 
-@router.get('/{id}', response_model=AccountOutput, description='get account', status_code=status.HTTP_200_OK)
+
+@router.get(
+    "/{id}",
+    response_model=AccountOutput,
+    description="get account",
+    status_code=status.HTTP_200_OK,
+)
 def get_account(
-    id : UUID,
-    db_session : Session = Depends(get_db_session),
-    current_user : User = Depends(get_current_user)
+    id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
 ):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
@@ -67,11 +85,14 @@ def get_account(
 
     return account
 
-@router.delete('/delete/{id}',description='delete account' ,status_code=status.HTTP_200_OK)
+
+@router.delete(
+    "/delete/{id}", description="delete account", status_code=status.HTTP_200_OK
+)
 def get_balance(
-    id : UUID,
-    db_session : Session = Depends(get_db_session),
-    current_user : User = Depends(get_current_user)
+    id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
 ):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)

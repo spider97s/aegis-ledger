@@ -1,13 +1,11 @@
 import json
 import logging
 import sys
-
-from pathlib import Path
-from datetime import datetime, timezone
 from contextvars import ContextVar
+from datetime import datetime, timezone
+from pathlib import Path
 
 from app.config.settings import settings
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 LOG_DIR = BASE_DIR / "logs"
@@ -24,18 +22,16 @@ request_id_var = ContextVar("request_id", default=None)
 
 
 class JsonFormatter(logging.Formatter):
-
     def format(self, record):
 
         log_data = {
             "timestamp": datetime.fromtimestamp(
-                record.created,
-                tz=timezone.utc
+                record.created, tz=timezone.utc
             ).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
-            "request_id": request_id_var.get()
+            "request_id": request_id_var.get(),
         }
 
         allowed_fields = [
@@ -45,7 +41,7 @@ class JsonFormatter(logging.Formatter):
             "path",
             "status_code",
             "duration_ms",
-            "event"
+            "event",
         ]
 
         for field in allowed_fields:
@@ -55,9 +51,7 @@ class JsonFormatter(logging.Formatter):
                 log_data[field] = value
 
         if record.exc_info:
-            log_data["exception"] = self.formatException(
-                record.exc_info
-            )
+            log_data["exception"] = self.formatException(record.exc_info)
 
         return json.dumps(log_data, ensure_ascii=False)
 
@@ -67,8 +61,4 @@ def setup_logging():
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
 
-    logging.basicConfig(
-        level=settings.LOG_LEVEL,
-        handlers=[handler],
-        force=True
-    )
+    logging.basicConfig(level=settings.LOG_LEVEL, handlers=[handler], force=True)

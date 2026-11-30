@@ -12,7 +12,7 @@ def create_log_record(message="Test message", level=logging.INFO, **extra):
         lineno=10,
         msg=message,
         args=(),
-        exc_info=None
+        exc_info=None,
     )
 
     for key, value in extra.items():
@@ -67,7 +67,7 @@ def test_json_formatter_includes_allowed_extra_fields():
         duration_ms=12.5,
         event="http_request",
         user_id="user-123",
-        transaction_type="DEPOSIT"
+        transaction_type="DEPOSIT",
     )
 
     data = json.loads(formatter.format(record))
@@ -84,10 +84,7 @@ def test_json_formatter_includes_allowed_extra_fields():
 def test_json_formatter_ignores_unsupported_extra_fields():
     formatter = JsonFormatter()
 
-    record = create_log_record(
-        password="secret",
-        cpf="529.982.247-25"
-    )
+    record = create_log_record(password="secret", cpf="529.982.247-25")
 
     data = json.loads(formatter.format(record))
 
@@ -108,7 +105,7 @@ def test_json_formatter_includes_exception():
             lineno=50,
             msg="An error occurred",
             args=(),
-            exc_info=__import__("sys").exc_info()
+            exc_info=__import__("sys").exc_info(),
         )
 
     data = json.loads(formatter.format(record))

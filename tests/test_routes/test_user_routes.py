@@ -3,18 +3,19 @@ import uuid
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
-from app.schemas.user import UserCreate 
 from app.db.models import User as UserModel
+from app.schemas.user import UserCreate
+
 
 def test_register_user_route(db_session, client):
     user = UserCreate(
-        name='Testing',
-        cpf='529.982.247-25',
-        password='Testing1!',
+        name="Testing",
+        cpf="529.982.247-25",
+        password="Testing1!",
     )
     body = user.model_dump()
 
-    response = client.post('/user/register', json=body)
+    response = client.post("/user/register", json=body)
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -24,107 +25,105 @@ def test_register_user_route(db_session, client):
     assert user_on_db.name == user.name
     assert user_on_db.cpf == user.cpf
 
+
 def test_register_user_invalid(user_on_db, client):
     user = UserCreate(
         name=user_on_db.name,
-        cpf='529.982.247-25',
-        password='Testing1!',
+        cpf="529.982.247-25",
+        password="Testing1!",
     )
     body = user.model_dump()
 
-    response = client.post('/user/register', json=body)
+    response = client.post("/user/register", json=body)
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-def test_login_user(user_on_db, client):
-    body = {
-        "cpf": user_on_db.cpf,
-        "password": "Testing7!"
-    }
 
-    response = client.post('/user/login', json=body)
-    
+def test_login_user(user_on_db, client):
+    body = {"cpf": user_on_db.cpf, "password": "Testing7!"}
+
+    response = client.post("/user/login", json=body)
+
     assert response.status_code == status.HTTP_200_OK
 
     data = response.json()
-    
-    assert 'access_token' in data 
-    assert 'token_type' in data 
+
+    assert "access_token" in data
+    assert "token_type" in data
+
 
 def test_login_user_invalid(client):
-    body = {
-        "cpf": "529.982.247-25",
-        "password": "Testing7!"
-    }
+    body = {"cpf": "529.982.247-25", "password": "Testing7!"}
 
-    response = client.post('/user/login', json=body)
+    response = client.post("/user/login", json=body)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
-def test_login_user_invalid_password(user_on_db, client):
-    body = {
-        "cpf": user_on_db.cpf,
-        "password": "Testizng7!"
-    }
 
-    response = client.post('/user/login', json=body)
+def test_login_user_invalid_password(user_on_db, client):
+    body = {"cpf": user_on_db.cpf, "password": "Testizng7!"}
+
+    response = client.post("/user/login", json=body)
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-def test_login_user_with_account(user_on_db, client):
-    body = {
-        "cpf": user_on_db.cpf,
-        "password": "Testing7!"
-    }
 
-    response = client.post('/user/login', json=body)
-    
+def test_login_user_with_account(user_on_db, client):
+    body = {"cpf": user_on_db.cpf, "password": "Testing7!"}
+
+    response = client.post("/user/login", json=body)
+
     assert response.status_code == status.HTTP_200_OK
 
     data = response.json()
-    
-    assert 'access_token' in data 
-    assert 'token_type' in data 
+
+    assert "access_token" in data
+    assert "token_type" in data
+
 
 def test_get_user_route(user_on_db, client):
     user_id = jsonable_encoder(user_on_db.id)
 
-    response = client.get(f'user/{user_id}')
+    response = client.get(f"user/{user_id}")
     data = response.json()
 
     assert response.status_code == status.HTTP_200_OK
 
-    assert data["cpf"] == user_on_db.cpf 
-    assert data["name"] == user_on_db.name 
+    assert data["cpf"] == user_on_db.cpf
+    assert data["name"] == user_on_db.name
+
 
 def test_get_user_route_invalid_id(client):
     user_id = jsonable_encoder(uuid.uuid4())
 
-    response = client.get(f'user/{user_id}')
+    response = client.get(f"user/{user_id}")
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_delete_user_route(db_session, user_on_db, client):
     user_id = jsonable_encoder(user_on_db.id)
 
-    response = client.delete(f'user/delete/{user_id}')
+    response = client.delete(f"user/delete/{user_id}")
 
     assert response.status_code == status.HTTP_200_OK
 
     user = db_session.query(UserModel).filter_by(id=user_id).first()
 
-    assert user is None 
+    assert user is None
+
 
 def test_delete_user_route_invalid(user_on_db, account_on_db, client):
     user_id = jsonable_encoder(user_on_db.id)
 
-    response = client.delete(f'user/delete/{user_id}')
+    response = client.delete(f"user/delete/{user_id}")
 
     assert response.status_code == status.HTTP_409_CONFLICT
-    
+
+
 def test_delete_user_route_invalid_id(client):
     user_id = jsonable_encoder(uuid.uuid4())
 
-    response = client.delete(f'user/delete/{user_id}')
+    response = client.delete(f"user/delete/{user_id}")
 
     assert response.status_code == status.HTTP_404_NOT_FOUND

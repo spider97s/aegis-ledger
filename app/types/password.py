@@ -1,6 +1,8 @@
-import re 
+import re
 from typing import Annotated
-from pydantic import Field, AfterValidator 
+
+from pydantic import AfterValidator, Field
+
 
 def validate_password(password: str) -> str:
     if not re.search(r"[a-z]", password):
@@ -17,5 +19,8 @@ def validate_password(password: str) -> str:
 
     return password
 
-Password = Annotated[str, Field(min_length=5, max_length=10), AfterValidator(validate_password)]
+
+Password = Annotated[
+    str, Field(min_length=5, max_length=10), AfterValidator(validate_password)
+]
 PasswordOnDb = Annotated[str, AfterValidator(validate_password)]

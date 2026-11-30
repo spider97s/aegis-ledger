@@ -1,6 +1,6 @@
-import pytest
 from unittest.mock import AsyncMock
 
+import pytest
 from redis.exceptions import RedisError
 
 from app.core.rate_limiter import RateLimiter
@@ -13,11 +13,7 @@ def redis_mock():
 
 @pytest.fixture
 def rate_limiter(redis_mock):
-    return RateLimiter(
-        redis_client=redis_mock,
-        max_requests=5,
-        window_seconds=60
-    )
+    return RateLimiter(redis_client=redis_mock, max_requests=5, window_seconds=60)
 
 
 @pytest.mark.asyncio
@@ -69,10 +65,7 @@ async def test_request_exceeding_limit_is_blocked(rate_limiter, redis_mock):
 
 
 @pytest.mark.asyncio
-async def test_multiple_requests_exceeding_limit_are_blocked(
-    rate_limiter,
-    redis_mock
-):
+async def test_multiple_requests_exceeding_limit_are_blocked(rate_limiter, redis_mock):
     redis_mock.eval.return_value = [10, 15]
 
     result = await rate_limiter.check("127.0.0.1")
@@ -98,35 +91,19 @@ async def test_redis_error_is_propagated(rate_limiter, redis_mock):
 
 def test_zero_max_requests_raises_error(redis_mock):
     with pytest.raises(ValueError):
-        RateLimiter(
-            redis_client=redis_mock,
-            max_requests=0,
-            window_seconds=60
-        )
+        RateLimiter(redis_client=redis_mock, max_requests=0, window_seconds=60)
 
 
 def test_negative_max_requests_raises_error(redis_mock):
     with pytest.raises(ValueError):
-        RateLimiter(
-            redis_client=redis_mock,
-            max_requests=-1,
-            window_seconds=60
-        )
+        RateLimiter(redis_client=redis_mock, max_requests=-1, window_seconds=60)
 
 
 def test_zero_window_raises_error(redis_mock):
     with pytest.raises(ValueError):
-        RateLimiter(
-            redis_client=redis_mock,
-            max_requests=5,
-            window_seconds=0
-        )
+        RateLimiter(redis_client=redis_mock, max_requests=5, window_seconds=0)
 
 
 def test_negative_window_raises_error(redis_mock):
     with pytest.raises(ValueError):
-        RateLimiter(
-            redis_client=redis_mock,
-            max_requests=5,
-            window_seconds=-1
-        )
+        RateLimiter(redis_client=redis_mock, max_requests=5, window_seconds=-1)
