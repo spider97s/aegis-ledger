@@ -1,0 +1,91 @@
+name: SistemaBanco # nome provisório
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  tests:
+    name: Tests and Database Validation
+
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: main_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ENVIRONMENT: testing
+      DEBUG: "False"
+
+      DB_URL: postgresql://postgres:postgres@localhost:5432/main_test
+      DB_URL_TEST: postgresql://postgres:postgres@localhost:5432/main_test
+      TEST_MODE: "True"
+
+      SECRET_KEY: ci-only-secret-key-not-for-production
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE: 30
+
+      REDIS_URL: redis://localhost:6379/0
+      REDIS_MAX_CONNECTIONS: 10
+
+      RATE_LIMIT_ENABLED: "True"
+      RATE_LIMIT_REQUESTS: 100
+      RATE_LIMIT_WINDOW: 60
+      RATE_LIMIT_FAIL_OPEN: "False"
+
+      LOG_LEVEL: INFO
+
+    steps:
+      - name: Checkout repository # baixa o código do github
+        uses: actions/checkout@v4
+
+      - name: Set up Python # configura a V. do python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Poetry # instala o poetry, gererenciador de dependências
+        run: pip install poetry==2.5.1
+
+      - name: Configure Poetry # configura o poetry
+        run: poetry config virtualenvs.in-project true
+
+      - name: Install dependencies # instala as dependências
+        run: poetry install --with dev --no-interaction --no-ansi
+
+      - name: Run database migrations # roda as migrations
+        run: poetry run alembic upgrade head
+
+      - name: Run tests # roda os testes
+        run: poetry run pytest -v
+
+        # usando postgre e redis do actions, não é preciso iniciar o docker-compose completo
