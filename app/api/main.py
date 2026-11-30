@@ -1,26 +1,21 @@
 from fastapi import FastAPI
 
-from app.api.routes.user_routes import router as router_user
 from app.api.routes.accounts_routes import router as router_account
-from app.api.routes.transaction_routes import router as router_transaction
-from app.api.routes.statement_routes import router as router_statement
 from app.api.routes.health_routes import router as router_health
-
+from app.api.routes.statement_routes import router as router_statement
+from app.api.routes.transaction_routes import router as router_transaction
+from app.api.routes.user_routes import router as router_user
 from app.config.settings import settings
+from app.core.lifespan import lifespan
 from app.core.logging_config import setup_logging
 from app.middleware.logging_middleware import logging_middleware
 from app.middleware.rate_limiter import RateLimitMiddleware
-
-from app.core.lifespan import lifespan
 
 setup_logging()
 
 
 app = FastAPI(
-    title="API SistemaBanco",
-    version="1.0.7",
-    debug=settings.DEBUG,
-    lifespan=lifespan
+    title="API SistemaBanco", version="1.0.7", debug=settings.DEBUG, lifespan=lifespan
 )
 
 app.include_router(router_user)

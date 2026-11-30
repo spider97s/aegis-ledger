@@ -2,8 +2,13 @@ import pytest
 from jose import jwt
 from jose.exceptions import ExpiredSignatureError, JWTError
 
-from app.auth.jwt import create_access_token, decode_access_token, get_user_id_from_token
-from app.auth.jwt import SECRET_KEY, ALGORITHM
+from app.auth.jwt import (
+    ALGORITHM,
+    SECRET_KEY,
+    create_access_token,
+    decode_access_token,
+    get_user_id_from_token,
+)
 
 
 def test_create_access_token(user_on_db):

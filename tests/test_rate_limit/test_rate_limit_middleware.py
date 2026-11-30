@@ -1,19 +1,15 @@
-import pytest
-
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import RedisError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
-from redis.exceptions import (
-    RedisError,
-    ConnectionError as RedisConnectionError,
-    TimeoutError as RedisTimeoutError
-)
-
+from app.config.settings import settings
 from app.core.rate_limiter import RateLimiter
 from app.middleware.rate_limiter import RateLimitMiddleware
-from app.config.settings import settings
 
 
 @pytest.fixture
@@ -23,9 +19,7 @@ def app():
     redis_mock = AsyncMock()
 
     app.state.rate_limiter = RateLimiter(
-        redis_client=redis_mock,
-        max_requests=100,
-        window_seconds=60
+        redis_client=redis_mock, max_requests=100, window_seconds=60
     )
 
     app.add_middleware(RateLimitMiddleware)
@@ -43,13 +37,7 @@ def client(app):
         yield test_client
 
 
-def mock_result(
-    allowed=True,
-    limit=100,
-    remaining=99,
-    retry_after=0,
-    reset_after=60
-):
+def mock_result(allowed=True, limit=100, remaining=99, retry_after=0, reset_after=60):
     return type(
         "Result",
         (),
@@ -58,18 +46,13 @@ def mock_result(
             "limit": limit,
             "remaining": remaining,
             "retry_after": retry_after,
-            "reset_after": reset_after
-        }
+            "reset_after": reset_after,
+        },
     )()
 
 
 def test_request_allowed(client):
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         mock_check.return_value = mock_result()
 
         response = client.get("/test")
@@ -83,25 +66,15 @@ def test_request_allowed(client):
 
 
 def test_request_blocked(client):
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         mock_check.return_value = mock_result(
-            allowed=False,
-            remaining=0,
-            retry_after=30,
-            reset_after=30
+            allowed=False, remaining=0, retry_after=30, reset_after=30
         )
 
         response = client.get("/test")
 
     assert response.status_code == 429
-    assert response.json()["detail"] == (
-        "Limite de requisições excedido."
-    )
+    assert response.json()["detail"] == ("Limite de requisições excedido.")
 
     assert response.headers["Retry-After"] == "30"
     assert response.headers["X-RateLimit-Remaining"] == "0"
@@ -110,20 +83,13 @@ def test_request_blocked(client):
 def test_redis_error_fail_closed(client, monkeypatch):
     monkeypatch.setattr(settings, "RATE_LIMIT_FAIL_OPEN", False)
 
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         mock_check.side_effect = RedisError("Redis unavailable")
 
         response = client.get("/test")
 
     assert response.status_code == 503
-    assert response.json()["detail"] == (
-        "Serviço temporariamente indisponível."
-    )
+    assert response.json()["detail"] == ("Serviço temporariamente indisponível.")
 
     assert response.headers["Retry-After"] == "5"
 
@@ -131,12 +97,7 @@ def test_redis_error_fail_closed(client, monkeypatch):
 def test_redis_error_fail_open(client, monkeypatch):
     monkeypatch.setattr(settings, "RATE_LIMIT_FAIL_OPEN", True)
 
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         mock_check.side_effect = RedisError("Redis unavailable")
 
         response = client.get("/test")
@@ -148,12 +109,7 @@ def test_redis_error_fail_open(client, monkeypatch):
 def test_rate_limit_disabled(client, monkeypatch):
     monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", False)
 
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         response = client.get("/test")
 
     assert response.status_code == 200
@@ -166,24 +122,14 @@ def test_rate_limit_disabled(client, monkeypatch):
         RedisError("Redis error"),
         RedisConnectionError("Connection refused"),
         RedisTimeoutError("Connection timeout"),
-    ]
+    ],
 )
-def test_redis_failures_return_503(
-    client,
-    monkeypatch,
-    redis_exception
-):
+def test_redis_failures_return_503(client, monkeypatch, redis_exception):
     monkeypatch.setattr(settings, "RATE_LIMIT_FAIL_OPEN", False)
 
-    with patch.object(
-        RateLimiter,
-        "check",
-        new_callable=AsyncMock
-    ) as mock_check:
-
+    with patch.object(RateLimiter, "check", new_callable=AsyncMock) as mock_check:
         mock_check.side_effect = redis_exception
 
         response = client.get("/test")
 
     assert response.status_code == 503
-

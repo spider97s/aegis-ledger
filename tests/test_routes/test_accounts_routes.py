@@ -3,25 +3,18 @@ import uuid
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
-from app.schemas.accounts import AccountCreate
-from app.db.models import Account as AccountModel
-
-from app.schemas.transaction import TransactionInput
-from app.schemas.accounts import AccountOutput
-
 from app.auth.jwt import create_access_token
+from app.db.models import Account as AccountModel
+from app.schemas.accounts import AccountCreate, AccountOutput
+from app.schemas.transaction import TransactionInput
 
 
 def test_account_create_route(db_session, user_on_db, auth_headers, client):
-    account= AccountCreate(
-        name="Testing",
-        balance=300.0,
-        user_id=user_on_db.id
-    )
+    account = AccountCreate(name="Testing", balance=300.0, user_id=user_on_db.id)
 
-    body = account.model_dump(mode='json') # vai ser o padrão 
+    body = account.model_dump(mode="json")  # vai ser o padrão
 
-    response = client.post('/account/create', json=body, headers=auth_headers)
+    response = client.post("/account/create", json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_201_CREATED
 
@@ -32,122 +25,125 @@ def test_account_create_route(db_session, user_on_db, auth_headers, client):
     assert account_on_db.balance == account.balance
     assert account_on_db.user_id == user_on_db.id
 
+
 def test_account_create_user_route_invalid(db_session, client):
-    account= AccountCreate(
-        name="Testing",
-        balance=300.0,
-        user_id=uuid.uuid4()
-    )
+    account = AccountCreate(name="Testing", balance=300.0, user_id=uuid.uuid4())
 
     token = create_access_token(user_id=account.user_id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    body = account.model_dump(mode='json') 
+    body = account.model_dump(mode="json")
 
-    response = client.post('/account/create', json=body, headers=headers)
+    response = client.post("/account/create", json=body, headers=headers)
     account_on_db = db_session.query(AccountModel).first()
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert account_on_db is None
 
+
 def test_account_update_name_route(db_session, account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
-    body = {
-        "name": "Testing Changes"
-    }
+    body = {"name": "Testing Changes"}
 
-    response = client.put(f'/account/update-name/{id}', json=body, headers=auth_headers)
-    
+    response = client.put(f"/account/update-name/{id}", json=body, headers=auth_headers)
+
     assert response.status_code == status.HTTP_200_OK
 
-    db_session.refresh(account_on_db) # melhorar isso depois, usar mesma sessão do get_db_session da rota
-    account_updated_on_db = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+    db_session.refresh(
+        account_on_db
+    )  # melhorar isso depois, usar mesma sessão do get_db_session da rota
+    account_updated_on_db = (
+        db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+    )
 
-    assert account_updated_on_db.name == body['name']
+    assert account_updated_on_db.name == body["name"]
+
 
 def test_account_update_name_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    body = {
-        "name": "Testing Changes"
-    }
+    body = {"name": "Testing Changes"}
 
-    response = client.put(f'/account/update-name/{id}', json=body, headers=headers)
+    response = client.put(f"/account/update-name/{id}", json=body, headers=headers)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_account_check_balance_route(account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
-    response = client.get(f'/account/balance/{id}', headers=auth_headers)
-    
+    response = client.get(f"/account/balance/{id}", headers=auth_headers)
+
     assert response.status_code == status.HTTP_200_OK
-    assert response.json() == account_on_db.balance 
+    assert response.json() == account_on_db.balance
+
 
 def test_account_check_balance_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    response = client.get(f'/account/balance/{id}', headers=headers)
-    
+    response = client.get(f"/account/balance/{id}", headers=headers)
+
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_account_delete_route(db_session, account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
-    
+
     withdraw = TransactionInput(
-        amount=300,
-        source_account_id=account_on_db.id,
-        destination_account_id=None
+        amount=300, source_account_id=account_on_db.id, destination_account_id=None
     )
 
-    body = withdraw.model_dump(mode='json')
+    body = withdraw.model_dump(mode="json")
 
-    client.post(f'/transaction/withdraw/{id}', json=body, headers=auth_headers)
+    client.post(f"/transaction/withdraw/{id}", json=body, headers=auth_headers)
 
-    response = client.delete(f'/account/delete/{id}', headers=auth_headers)
+    response = client.delete(f"/account/delete/{id}", headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
     account_db = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
 
-    assert account_db is None 
+    assert account_db is None
+
 
 def test_account_delete_route_invalid(account_on_db, client):
     id = jsonable_encoder(account_on_db.id)
 
     token = create_access_token(user_id=id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    response = client.delete(f'/account/delete/{id}', headers=headers)
+    response = client.delete(f"/account/delete/{id}", headers=headers)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_account_delete_route_invalid_id(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    response = client.delete(f'/account/delete/{id}', headers=headers)
+    response = client.delete(f"/account/delete/{id}", headers=headers)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_get_account_route(account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
-    response = client.get(f'/account/{id}', headers=auth_headers)
+    response = client.get(f"/account/{id}", headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -156,13 +152,14 @@ def test_get_account_route(account_on_db, auth_headers, client):
     assert account_out.id == account_on_db.id
     assert account_out.balance == account_on_db.balance
 
+
 def test_get_account_route_invalid(client):
     id = jsonable_encoder(uuid.uuid4())
 
     token = create_access_token(user_id=id)
 
-    headers = {"Authorization" : f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
 
-    response = client.get(f'/account/{id}', headers=headers)
+    response = client.get(f"/account/{id}", headers=headers)
 
     assert response.status_code == status.HTTP_404_NOT_FOUND

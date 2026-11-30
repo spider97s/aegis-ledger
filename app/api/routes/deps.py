@@ -1,7 +1,9 @@
-from app.db.connection import Session
 from decouple import config
 
-TEST_MODE = config('TEST_MODE', default=False, cast=bool)
+from app.db.connection import Session
+
+TEST_MODE = config("TEST_MODE", default=False, cast=bool)
+
 
 def get_db_session():
     try:
