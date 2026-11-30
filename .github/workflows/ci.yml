@@ -43,6 +43,7 @@ jobs:
           --health-retries 5
 
     env:
+      PYTHONPATH: ${{ github.workspace }} # informa ao python que ele deve procurar módulos na raiz do repositório
       ENVIRONMENT: testing
       DEBUG: "False"
 
@@ -80,7 +81,13 @@ jobs:
         run: poetry config virtualenvs.in-project true
 
       - name: Install dependencies # instala as dependências
-        run: poetry install --with dev --no-interaction --no-ansi
+        run: poetry install --with dev --no-root --no-interaction --no-ansi
+
+      - name: Lint with Ruff
+        run: poetry run ruff check # detecta problemas
+
+      - name: Check formatting with Ruff
+        run: poetry run ruff format --check # formatação com ruff
 
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head

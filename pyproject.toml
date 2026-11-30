@@ -34,8 +34,27 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
     "pytest (>=9.1.1,<10.0.0)",
-    "pytest-asyncio (>=1.5.0,<2.0.0)"
+    "pytest-asyncio (>=1.5.0,<2.0.0)",
+    "ruff (>=0.17.6,<0.18.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)"
 ]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E4",  # Erros de importação e sintaxe
+    "E7",  # Erros de estrutura do código
+    "E9",  # Erros de execução
+    "F",   # Pyflakes: variáveis e imports não utilizados
+    "I",   # Organização dos imports
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

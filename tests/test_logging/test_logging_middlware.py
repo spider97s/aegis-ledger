@@ -1,12 +1,13 @@
-import logging
+import io
 import json
-import io 
+import logging
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.middleware.logging_middleware import logging_middleware
 from app.core.logging_config import JsonFormatter
+from app.middleware.logging_middleware import logging_middleware
+
 
 def create_test_app():
     app = FastAPI()
@@ -65,7 +66,8 @@ def test_middleware_logs_successful_request(caplog):
         response = client.get("/test")
 
     records = [
-        record for record in caplog.records
+        record
+        for record in caplog.records
         if record.message == "HTTP request completed"
     ]
 
@@ -94,8 +96,7 @@ def test_middleware_logs_failed_request(caplog):
         response = client.get("/error")
 
     records = [
-        record for record in caplog.records
-        if record.message == "HTTP request failed"
+        record for record in caplog.records if record.message == "HTTP request failed"
     ]
 
     assert response.status_code == 500
@@ -134,9 +135,13 @@ def test_request_id_matches_response_header_and_json_log():
     response_request_id = response.headers["X-Request-ID"]
 
     # pega o json
-    log_entries = [json.loads(line) for line in log_stream.getvalue().splitlines() if line.strip()]
+    log_entries = [
+        json.loads(line) for line in log_stream.getvalue().splitlines() if line.strip()
+    ]
 
-    request_logs = [log for log in log_entries if log.get("message") == "HTTP request completed"]
+    request_logs = [
+        log for log in log_entries if log.get("message") == "HTTP request completed"
+    ]
 
     assert response.status_code == 200
     assert len(request_logs) == 1

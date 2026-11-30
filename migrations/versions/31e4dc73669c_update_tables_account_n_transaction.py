@@ -5,15 +5,12 @@ Revises: f72bd71e1d5d
 Create Date: 2026-08-14 10:39:33.356753
 
 """
+
 from typing import Sequence, Union
 
-from alembic import op
-import sqlalchemy as sa
-
-
 # revision identifiers, used by Alembic.
-revision: str = '31e4dc73669c'
-down_revision: Union[str, Sequence[str], None] = 'f72bd71e1d5d'
+revision: str = "31e4dc73669c"
+down_revision: Union[str, Sequence[str], None] = "f72bd71e1d5d"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

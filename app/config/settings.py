@@ -4,19 +4,13 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-
     # Application
     APP_NAME: str = "SistemaBanco"
-    ENVIRONMENT: Literal[
-        "development",
-        "testing",
-        "production"
-    ] = "development"
+    ENVIRONMENT: Literal["development", "testing", "production"] = "development"
     DEBUG: bool = False
 
     # Database
@@ -30,16 +24,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE: int = 30
 
     # Logging
-    LOG_LEVEL: Literal[
-        "DEBUG",
-        "INFO",
-        "WARNING",
-        "ERROR",
-        "CRITICAL"
-    ] = "INFO"
+    LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     # Redis
-    REDIS_URL : str 
+    REDIS_URL: str
     REDIS_MAX_CONNECTIONS: int = 10
 
     # Rate Limiting
@@ -47,7 +35,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 100
     RATE_LIMIT_WINDOW: int = 60
 
-    RATE_LIMIT_FAIL_OPEN : bool = False
+    RATE_LIMIT_FAIL_OPEN: bool = False
 
     @property
     def DATABASE_URL(self) -> str:
@@ -61,9 +49,7 @@ class Settings(BaseSettings):
         return self.DB_URL
 
     model_config = SettingsConfigDict(
-        env_file=BASE_DIR / ".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
+        env_file=BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
     )
 
 

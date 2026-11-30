@@ -1,22 +1,27 @@
+from fastapi import status
+from fastapi.exceptions import HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.models import Transaction as TransactionModel
 
-from fastapi import status
-from fastapi.exceptions import HTTPException
 
 class StatementRepository:
-    def __init__(self, db_session : Session):
+    def __init__(self, db_session: Session):
         self.db_session = db_session
-    
-    def get_account_transactions(self, account_id, type = None, start_date = None, end_date = None):
-        query = (
-            self.db_session.query(TransactionModel).filter(
-                (TransactionModel.source_account_id == account_id) | (TransactionModel.destination_account_id == account_id))
+
+    def get_account_transactions(
+        self, account_id, type=None, start_date=None, end_date=None
+    ):
+        query = self.db_session.query(TransactionModel).filter(
+            (TransactionModel.source_account_id == account_id)
+            | (TransactionModel.destination_account_id == account_id)
         )
 
         if not query:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Nenhuma transação encontrada")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Nenhuma transação encontrada",
+            )
 
         if start_date:
             query = query.filter(TransactionModel.created_at >= start_date)

@@ -1,6 +1,8 @@
 import re
-from pydantic import AfterValidator
 from typing import Annotated
+
+from pydantic import AfterValidator
+
 
 def is_valid_cpf(cpf: str) -> bool:
     cpf = re.sub(r"\D", "", cpf)
@@ -24,10 +26,12 @@ def is_valid_cpf(cpf: str) -> bool:
 
     return digit == int(cpf[10])
 
+
 def validate_cpf(cpf: str) -> str:
     if not is_valid_cpf(cpf):
         raise ValueError("CPF inválido")
 
     return cpf
+
 
 CPF = Annotated[str, AfterValidator(validate_cpf)]
