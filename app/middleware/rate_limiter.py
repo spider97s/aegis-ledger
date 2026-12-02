@@ -6,22 +6,11 @@ from redis.exceptions import RedisError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config.settings import settings
-from app.core.rate_limiter import RateLimiter
-from app.core.redis import create_redis_client
 
 logger = logging.getLogger(__name__)
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app):
-
-        super().__init__(app)
-
-        self.rate_limiter = RateLimiter(
-            redis_client=create_redis_client(),
-            max_requests=settings.RATE_LIMIT_REQUESTS,
-            window_seconds=settings.RATE_LIMIT_WINDOW,
-        )
 
     async def dispatch(self, request: Request, call_next):
 
