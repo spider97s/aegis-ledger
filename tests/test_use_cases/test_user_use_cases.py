@@ -150,6 +150,7 @@ def test_user_delete_user_invalid(db_session, user_on_db, account_on_db):
     with pytest.raises(HTTPException):
         uc.delete_user(user_id=uuid.uuid4())
 
+
 def test_user_get_user_detailed(user_on_db, account_on_db, db_session):
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
@@ -157,7 +158,7 @@ def test_user_get_user_detailed(user_on_db, account_on_db, db_session):
     user = uc.get_user(user_id=user_on_db.id)
 
     assert user is not None
-    assert user.cpf == user_on_db.cpf 
+    assert user.cpf == user_on_db.cpf
 
     assert user.accounts[0].name == account_on_db.name
     assert user.accounts[0].balance == account_on_db.balance
