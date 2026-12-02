@@ -76,10 +76,14 @@ def test_invalid_token():
         decode_access_token(token)
 
 
-def test_tampered_token(user_on_db):
-    token = create_access_token(user_id=user_on_db.id)
+def test_tampered_token():
+    token = create_access_token("test-user")
 
-    tampered_token = token[:-1] + "x"
+    header, payload, signature = token.split(".")
+
+    tampered_signature = ("A" if signature[0] != "A" else "B") + signature[1:]
+
+    tampered_token = f"{header}.{payload}.{tampered_signature}"
 
     with pytest.raises(JWTError):
         decode_access_token(tampered_token)
