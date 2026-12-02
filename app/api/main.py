@@ -13,11 +13,15 @@ from app.middleware.rate_limiter import RateLimitMiddleware
 
 setup_logging()
 
+
 def create_app() -> FastAPI:
     app = FastAPI(
-    title="API SistemaBanco", version="1.0.7", debug=settings.DEBUG, lifespan=lifespan
-)
-    
+        title="API SistemaBanco",
+        version="1.0.7",
+        debug=settings.DEBUG,
+        lifespan=lifespan,
+    )
+
     app.include_router(router_user)
     app.include_router(router_account)
     app.include_router(router_transaction)
@@ -28,5 +32,6 @@ def create_app() -> FastAPI:
     app.add_middleware(RateLimitMiddleware)
 
     return app
+
 
 app = create_app()

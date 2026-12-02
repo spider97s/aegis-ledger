@@ -11,7 +11,6 @@ logger = logging.getLogger(__name__)
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-
     async def dispatch(self, request: Request, call_next):
 
         if not settings.RATE_LIMIT_ENABLED:

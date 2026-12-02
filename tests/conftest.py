@@ -19,6 +19,7 @@ crypt_context = CryptContext(schemes=["sha256_crypt"])
 # Database fixtures
 # =========================
 
+
 @pytest.fixture()
 def db_session():
     session = Session()
@@ -128,6 +129,7 @@ def clean_database():
 
 # auth
 
+
 @pytest.fixture()
 def auth_headers(user_on_db):
     token = create_access_token(user_id=user_on_db.id)
@@ -136,6 +138,7 @@ def auth_headers(user_on_db):
 
 
 # app fixtures
+
 
 @pytest.fixture()
 def test_app(monkeypatch):
@@ -165,7 +168,9 @@ def client(test_app):
     with TestClient(test_app) as test_client:
         yield test_client
 
+
 # Dependency override fixture
+
 
 @pytest.fixture()
 def override_db(test_app):

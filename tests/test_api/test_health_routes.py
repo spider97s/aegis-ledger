@@ -9,6 +9,7 @@ from app.api.routes.health_routes import check_db, check_redis
 
 # Testes unitários - DB
 
+
 @pytest.mark.asyncio
 async def test_check_db_healthy():
     session = MagicMock()
@@ -31,7 +32,9 @@ async def test_check_db_unhealthy():
     assert result["error"] == "Database unavailable"
     assert "latency_ms" in result
 
+
 # Testes unitários - redis
+
 
 @pytest.mark.asyncio
 async def test_check_redis_healthy():
@@ -98,6 +101,7 @@ async def test_check_redis_unexpected_error():
 
 
 # Testes de integração - Health endpoints
+
 
 def test_health_check(client):
     response = client.get("/health/")
