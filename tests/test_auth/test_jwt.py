@@ -1,8 +1,8 @@
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import pytest
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
-
-from datetime import datetime, timedelta, timezone
 
 from app.auth.jwt import (
     ALGORITHM,
@@ -13,6 +13,7 @@ from app.auth.jwt import (
 )
 
 # CRIAÇÃO DE TOKENS
+
 
 def test_create_access_token(user_on_db):
     token = create_access_token(user_id=user_on_db.id)
@@ -38,7 +39,9 @@ def test_created_token_has_future_expiration(user_on_db):
 
     assert payload["exp"] > datetime.now(timezone.utc).timestamp()
 
+
 # DECODIFICAÇÃO DE TOKENS
+
 
 def test_decode_access_token(user_on_db):
     token = create_access_token(user_id=user_on_db.id)
@@ -78,9 +81,7 @@ def test_decode_tampered_token():
 
     header, payload, signature = token.split(".")
 
-    tampered_signature = (
-        ("A" if signature[0] != "A" else "B") + signature[1:]
-    )
+    tampered_signature = ("A" if signature[0] != "A" else "B") + signature[1:]
 
     tampered_token = f"{header}.{payload}.{tampered_signature}"
 
@@ -122,6 +123,7 @@ def test_decode_token_with_unsupported_algorithm():
 
 # EXTRAÇÃO DO ID DO USUÁRIO
 
+
 def test_get_user_id_from_token(user_on_db):
     token = create_access_token(user_id=user_on_db.id)
 
@@ -158,9 +160,7 @@ def test_get_user_id_from_tampered_token():
 
     header, payload, signature = token.split(".")
 
-    tampered_signature = (
-        ("A" if signature[0] != "A" else "B") + signature[1:]
-    )
+    tampered_signature = ("A" if signature[0] != "A" else "B") + signature[1:]
 
     tampered_token = f"{header}.{payload}.{tampered_signature}"
 
@@ -184,4 +184,3 @@ def test_get_user_id_from_token_without_sub():
         match="Token sem identificador de usuário",
     ):
         get_user_id_from_token(token)
-

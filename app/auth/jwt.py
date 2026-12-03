@@ -1,8 +1,9 @@
+from datetime import datetime, timedelta, timezone
+
 import jwt
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 from app.config.settings import settings
-from datetime import datetime, timedelta, timezone
 
 SECRET_KEY = settings.SECRET_KEY.get_secret_value()
 ALGORITHM = settings.ALGORITHM
@@ -10,9 +11,7 @@ ACCESS_TOKEN_EXPIRE = settings.ACCESS_TOKEN_EXPIRE
 
 
 def create_access_token(user_id: str) -> str:
-    exp = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE
-    )
+    exp = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE)
 
     payload = {
         "sub": str(user_id),
