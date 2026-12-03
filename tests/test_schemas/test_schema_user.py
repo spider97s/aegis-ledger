@@ -219,3 +219,22 @@ def test_user_login_output_schema_invalid(user_on_db):
             message="String qualquer",
             user=UserOutput(id=user_on_db.id, name=user_on_db.name, cpf=333),
         )
+
+
+def test_user_schema_password_invalid():
+    with pytest.raises(ValueError):
+        UserCreate(name="Spiggas", cpf="529.982.247-25", password="SPIGGAS7!")
+
+    with pytest.raises(ValueError):
+        UserCreate(name="Spiggas", cpf="529.982.247-25", password="Spiggas!")
+
+    with pytest.raises(ValueError):
+        UserCreate(name="Spiggas", cpf="529.982.247-25", password="Spiggas7")
+
+
+def test_user_schema_cpf_invalid():
+    with pytest.raises(ValueError):
+        UserCreate(name="Spiggas", cpf="111.111.111-11", password="Spiggas7!")
+
+    with pytest.raises(ValueError):
+        UserCreate(name="Spiggas", cpf="529.982.247-35", password="Spiggas7!")

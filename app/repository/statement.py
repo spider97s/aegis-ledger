@@ -17,12 +17,6 @@ class StatementRepository:
             | (TransactionModel.destination_account_id == account_id)
         )
 
-        if not query:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhuma transação encontrada",
-            )
-
         if start_date:
             query = query.filter(TransactionModel.created_at >= start_date)
 
@@ -32,4 +26,12 @@ class StatementRepository:
         if type:
             query = query.filter(TransactionModel.type == type)
 
-        return query.order_by(TransactionModel.created_at.desc()).all()
+        transactions = query.order_by(TransactionModel.created_at.desc()).all()
+
+        if not transactions:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Nenhuma transação encontrada",
+            )
+
+        return transactions
