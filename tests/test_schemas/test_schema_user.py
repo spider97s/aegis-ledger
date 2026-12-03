@@ -249,3 +249,10 @@ def test_user_schema_cpf_invalid():
             cpf="111.111.111-11",
             password="Spiggas7!"
         )
+    
+    with pytest.raises(ValueError):
+        UserCreate(
+            name="Spiggas",
+            cpf="529.982.247-35",
+            password="Spiggas7!"
+        )
