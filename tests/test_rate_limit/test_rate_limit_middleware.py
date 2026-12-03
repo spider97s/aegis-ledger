@@ -1,6 +1,8 @@
+import pytest
+import logging
+
 from unittest.mock import AsyncMock, patch
 
-import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -133,3 +135,31 @@ def test_redis_failures_return_503(client, monkeypatch, redis_exception):
         response = client.get("/test")
 
     assert response.status_code == 503
+
+
+def test_rate_limit_middleware_without_rate_limiter(
+    monkeypatch,
+    caplog
+):
+    monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", True)
+
+    app = FastAPI()
+    app.add_middleware(RateLimitMiddleware)
+
+    @app.get("/test")
+    async def test_endpoint():
+        return {"message": "success"}
+
+    with caplog.at_level(
+        logging.ERROR,
+        logger="app.api.middleware.rate_limit"
+    ):
+        response = TestClient(app).get("/test")
+
+    assert response.status_code == 503
+
+    assert response.json() == {
+        "detail": "Serviço temporariamente indisponível."
+    }
+
+    assert "Rate limiter não foi inicializado." in caplog.text
