@@ -5,16 +5,120 @@ on:
     branches:
       - main
       - develop
+    paths:
+      - "app/**"
+      - "tests/**"
+      - "alembic/**"
+      - "alembic.ini"
+      - "pyproject.toml"
+      - "poetry.lock"
+      - ".github/workflows/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - ".env.example"
 
   pull_request:
     branches:
       - main
       - develop
+    paths:
+      - "app/**"
+      - "tests/**"
+      - "alembic/**"
+      - "alembic.ini"
+      - "pyproject.toml"
+      - "poetry.lock"
+      - ".github/workflows/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - ".env.example"
+
+# cancela execuções antigas da mesma branch ou pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  # JOB 1 - QUALIDADE DO CÓDIGO
+
+  quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository # baixa o código do github
+        uses: actions/checkout@v4
+
+      - name: Set up Python # configura a V. do python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Poetry # instala o poetry, gererenciador de dependências
+        run: pip install poetry==2.5.1
+
+      - name: Configure Poetry # configura o poetry
+        run: poetry config virtualenvs.in-project true
+
+      - name: Cache Poetry virtualenv # cache do poetry
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-python-3.14-${{ hashFiles('poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-python-3.14-
+
+      - name: Install dependencies # instala as dependências
+        run: poetry install --with dev --no-root --no-interaction --no-ansi
+
+      - name: Lint with Ruff
+        run: poetry run ruff check # detecta problemas
+
+      - name: Check formatting with Ruff
+        run: poetry run ruff format --check # formatação com ruff
+
+  # JOB 2 - SEGURANÇA
+
+  security:
+    name: Security Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository # baixa o código do github
+        uses: actions/checkout@v4
+
+      - name: Set up Python # configura a V. do python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Poetry # instala o poetry, gererenciador de dependências
+        run: pip install poetry==2.5.1
+
+      - name: Configure Poetry # configura o poetry
+        run: poetry config virtualenvs.in-project true
+
+      - name: Cache Poetry virtualenv # cache do poetry
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-python-3.14-${{ hashFiles('poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-python-3.14-
+
+      - name: Install dependencies # instala as dependências
+        run: poetry install --with dev --no-root --no-interaction --no-ansi
+
+      - name: Run security tests with bandit # roda análise de segurança com bandit
+        run: poetry run bandit -r app/
+
+      - name: Run security audit # roda audit, verifica se tem falhas de seguranças nas bibliotecas
+        run: poetry run pip-audit
+
+  # JOB 3 - TESTES E VALIDAÇÃO DO BANCO
+
   tests:
     name: Tests and Database Validation
-
     runs-on: ubuntu-latest
 
     services:
@@ -74,28 +178,22 @@ jobs:
         with:
           python-version: "3.14"
 
-          # ordem lógica
-          # instala poetry, configura, instala dependências, verifica problemas com lint com ruff, formatação com ruff, vulverabilidades com bandit, vulverabilidades nas biblioetcas, migrations - atualiza banco, testes com cobertura
       - name: Install Poetry # instala o poetry, gererenciador de dependências
         run: pip install poetry==2.5.1
 
       - name: Configure Poetry # configura o poetry
         run: poetry config virtualenvs.in-project true
 
+      - name: Cache Poetry virtualenv # cache do poetry
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-python-3.14-${{ hashFiles('poetry.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-python-3.14-
+
       - name: Install dependencies # instala as dependências
         run: poetry install --with dev --no-root --no-interaction --no-ansi
-
-      - name: Lint with Ruff
-        run: poetry run ruff check # detecta problemas
-
-      - name: Check formatting with Ruff
-        run: poetry run ruff format --check # formatação com ruff
-
-      - name: Run security tests with bandit # roda análise de segurança com bandit
-        run: poetry run bandit -r app/
-
-      - name: Run security audit # roda audit, verifica se tem falhas de seguranças nas biblioetecas
-        run: poetry run pip-audit
 
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head
