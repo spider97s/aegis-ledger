@@ -27,6 +27,13 @@ class AccountRepository:
 
         account_on_db = AccountModel(**account.model_dump())
 
+        account_exist = self.db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+
+        if account_exist:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Conta já existe"
+            )
+
         self._save(account_on_db)
 
         try:
@@ -49,7 +56,7 @@ class AccountRepository:
         if not account_on_db:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhum conta encontrado com esse id",
+                detail="Nenhum conta encontrada com esse id",
             )
 
         return account_on_db.balance
@@ -61,11 +68,14 @@ class AccountRepository:
         if not account_on_db:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhum conta encontrado com esse id",
+                detail="Nenhum conta encontrada com esse id",
             )
 
         account_on_db.name = name
         self._save(account=account_on_db)
+
+        self.db_session.commit()
+        self.db_session.refresh(account_on_db)
 
         return account_on_db
 
@@ -94,5 +104,4 @@ class AccountRepository:
 
     def _save(self, account: Account):
         self.db_session.add(account)
-        self.db_session.commit()
-        self.db_session.refresh(account)
+        
