@@ -26,9 +26,7 @@ class StatementRepository:
         if type:
             query = query.filter(TransactionModel.type == type)
 
-        transactions = query.order_by(
-            TransactionModel.created_at.desc()
-        ).all()
+        transactions = query.order_by(TransactionModel.created_at.desc()).all()
 
         if not transactions:
             raise HTTPException(

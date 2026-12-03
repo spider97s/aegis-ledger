@@ -27,7 +27,9 @@ class AccountRepository:
 
         account_on_db = AccountModel(**account.model_dump())
 
-        account_exist = self.db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+        account_exist = (
+            self.db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
+        )
 
         if account_exist:
             raise HTTPException(
@@ -104,4 +106,3 @@ class AccountRepository:
 
     def _save(self, account: Account):
         self.db_session.add(account)
-        

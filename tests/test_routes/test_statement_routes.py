@@ -10,17 +10,16 @@ from app.schemas.transaction import TransactionInput
 def test_get_statement(client, account_on_db, another_account_on_db, auth_headers):
     account_id = jsonable_encoder(account_on_db.id)
 
-
     transaction = TransactionInput(
         amount=100,
         source_account_id=account_on_db.id,
-        destination_account_id= another_account_on_db.id
+        destination_account_id=another_account_on_db.id,
     )
 
     transaction_response = client.post(
         f"/transaction/deposit/{account_id}",
         json=transaction.model_dump(mode="json"),
-        headers=auth_headers
+        headers=auth_headers,
     )
 
     assert transaction_response.status_code == status.HTTP_200_OK
@@ -41,9 +40,9 @@ def test_get_statement(client, account_on_db, another_account_on_db, auth_header
 
     response_data = statement_response.json()
 
-    
-    assert response_data['account_id'] == account_id
-    assert response_data['transactions'][0]['amount'] == '100'
+    assert response_data["account_id"] == account_id
+    assert response_data["transactions"][0]["amount"] == "100"
+
 
 def test_get_statement_invalid_id(client):
     id = jsonable_encoder(uuid.uuid4())

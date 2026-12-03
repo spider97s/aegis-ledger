@@ -41,9 +41,7 @@ def test_get_account_transactions_without_filters(repository):
 
     query.all.return_value = expected
 
-    result = rep.get_account_transactions(
-        account_id=account_id
-    )
+    result = rep.get_account_transactions(account_id=account_id)
 
     assert result == expected
 
@@ -60,44 +58,21 @@ def test_get_account_transactions_without_filters(repository):
 @pytest.mark.parametrize(
     "filters, expected_filter_calls",
     [
+        ({"start_date": datetime(2026, 1, 1, tzinfo=timezone.utc)}, 2),
+        ({"end_date": datetime(2026, 12, 31, tzinfo=timezone.utc)}, 2),
+        ({"type": "DEPOSIT"}, 2),
         (
             {
-                "start_date": datetime(
-                    2026, 1, 1, tzinfo=timezone.utc
-                )
+                "start_date": datetime(2026, 1, 1, tzinfo=timezone.utc),
+                "end_date": datetime(2026, 12, 31, tzinfo=timezone.utc),
+                "type": "DEPOSIT",
             },
-            2
+            4,
         ),
-        (
-            {
-                "end_date": datetime(
-                    2026, 12, 31, tzinfo=timezone.utc
-                )
-            },
-            2
-        ),
-        (
-            {"type": "DEPOSIT"},
-            2
-        ),
-        (
-            {
-                "start_date": datetime(
-                    2026, 1, 1, tzinfo=timezone.utc
-                ),
-                "end_date": datetime(
-                    2026, 12, 31, tzinfo=timezone.utc
-                ),
-                "type": "DEPOSIT"
-            },
-            4
-        ),
-    ]
+    ],
 )
 def test_get_account_transactions_with_filters(
-    repository,
-    filters,
-    expected_filter_calls
+    repository, filters, expected_filter_calls
 ):
     rep, db_session, query = repository
 
@@ -106,10 +81,7 @@ def test_get_account_transactions_with_filters(
 
     query.all.return_value = expected
 
-    result = rep.get_account_transactions(
-        account_id=account_id,
-        **filters
-    )
+    result = rep.get_account_transactions(account_id=account_id, **filters)
 
     assert result == expected
 
@@ -126,9 +98,7 @@ def test_get_account_transactions_not_found(repository):
     query.all.return_value = []
 
     with pytest.raises(HTTPException) as exc:
-        rep.get_account_transactions(
-            account_id=uuid4()
-        )
+        rep.get_account_transactions(account_id=uuid4())
 
     assert exc.value.status_code == status.HTTP_404_NOT_FOUND
 

@@ -20,12 +20,10 @@ def test_get_statement(db_session, account_on_db, another_account_on_db):
         type=TransactionType.DEPOSIT,
         amount=100,
         source_account_id=account_on_db.id,
-        destination_account_id=another_account_on_db.id
+        destination_account_id=another_account_on_db.id,
     )
 
-    transaction_rep.deposit(
-        transaction=trans
-    )
+    transaction_rep.deposit(transaction=trans)
 
     use_case = StatementUseCase(
         account_repository=AccountRepository(db_session=db_session),
@@ -48,20 +46,22 @@ def test_get_statement_invalid_id(db_session):
     with pytest.raises(HTTPException):
         uc.get_statment(account_id=uuid.uuid4())
 
+
 def test_get_statement_account_not_found(monkeypatch):
 
     account_repository = Mock()
     statement_repository = Mock()
 
-    account_repository.get_by_id.return_value = None # simulando o comportamento do repository
+    account_repository.get_by_id.return_value = (
+        None  # simulando o comportamento do repository
+    )
 
     use_case = StatementUseCase(
-        account_repository=account_repository,
-        statment_repository=statement_repository
+        account_repository=account_repository, statment_repository=statement_repository
     )
 
     with pytest.raises(HTTPException) as exc:
-        use_case.get_statment( # corrigir erros de escrita dps
+        use_case.get_statment(  # corrigir erros de escrita dps
             account_id=uuid.uuid4()
         )
 
