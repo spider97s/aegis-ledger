@@ -157,7 +157,7 @@ def test_account_check_balance_diff_id(db_session, account_on_db):
             user_id=uuid.uuid4()
         )
 
-def test_account_get_account_dif_id(db_session, account_on_db):
+def test_account_get_account_diff_id(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
