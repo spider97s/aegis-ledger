@@ -92,11 +92,13 @@ jobs:
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head
 
-      - name: Run tests with coverage # roda os testes com cobertura, falha se não passar de 90%
+      - name: Run tests with coverage # roda os testes com cobertura, falha se não passar de 95%
         run: |
           poetry run pytest -v \
           --cov=app \
           --cov-report=term-missing \
-          --cov-fail-under=90
+          --cov-fail-under=95
 
+      - name: Run security tests with bandit # roda análise de segurança com bandit
+        run: poetry run bandit -r app/
         # usando postgre e redis do actions, não é preciso iniciar o docker-compose completo
