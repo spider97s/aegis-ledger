@@ -99,4 +99,6 @@ jobs:
           --cov-report=term-missing \
           --cov-fail-under=95
 
+      - name: Run security tests with bandit # roda análise de segurança com bandit
+        run: poetry run bandit -r app/
         # usando postgre e redis do actions, não é preciso iniciar o docker-compose completo
