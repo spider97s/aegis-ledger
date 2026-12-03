@@ -1,14 +1,13 @@
-import pytest
-
-from unittest.mock import Mock
 from datetime import datetime, timezone
+from unittest.mock import Mock
 from uuid import uuid4
 
+import pytest
 from fastapi import HTTPException, status
 from sqlalchemy.sql import operators
 
-from app.repository.statement import StatementRepository
 from app.db.models import Transaction as TransactionModel
+from app.repository.statement import StatementRepository
 
 
 @pytest.fixture

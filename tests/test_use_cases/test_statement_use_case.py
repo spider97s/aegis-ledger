@@ -1,15 +1,15 @@
 import uuid
-import pytest
-
 from unittest.mock import Mock
-from fastapi.exceptions import HTTPException
+
+import pytest
 from fastapi import status
+from fastapi.exceptions import HTTPException
 
 from app.repository.accounts import AccountRepository
-from app.use_cases.statement import StatementRepository, StatementUseCase
 from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import Transaction
 from app.types.transactionType import TransactionType
+from app.use_cases.statement import StatementRepository, StatementUseCase
 
 
 def test_get_statement(db_session, account_on_db, another_account_on_db):

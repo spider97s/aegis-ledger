@@ -1,13 +1,14 @@
-import pytest
 import uuid
+from unittest.mock import Mock
 
+import pytest
 from fastapi import status
 from fastapi.exceptions import HTTPException
-from unittest.mock import Mock
 from sqlalchemy.exc import IntegrityError
 
 from app.repository.accounts import AccountRepository
 from app.schemas.accounts import Account
+
 
 def test_repository_accounts_account_already_exist(db_session, account_on_db, user_on_db):
     rep = AccountRepository(db_session=db_session)
