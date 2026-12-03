@@ -1,7 +1,9 @@
 import uuid
-
 import pytest
+
+from unittest.mock import Mock
 from fastapi.exceptions import HTTPException
+from fastapi import status
 
 from app.repository.accounts import AccountRepository
 from app.use_cases.statement import StatementRepository, StatementUseCase
@@ -28,3 +30,25 @@ def test_get_statement_invalid_id(db_session):
 
     with pytest.raises(HTTPException):
         uc.get_statment(account_id=uuid.uuid4())
+
+def test_get_statement_account_not_found(monkeypatch):
+
+    account_repository = Mock()
+    statement_repository = Mock()
+
+    account_repository.get_by_id.return_value = None # simulando o comportamento do repository
+
+    use_case = StatementUseCase(
+        account_repository=account_repository,
+        statment_repository=statement_repository
+    )
+
+    with pytest.raises(HTTPException) as exc:
+        use_case.get_statment( # corrigir erros de escrita dps
+            account_id=uuid.uuid4()
+        )
+
+    assert exc.value.status_code == status.HTTP_404_NOT_FOUND
+
+    account_repository.get_by_id.assert_called_once()
+    statement_repository.get_account_transactions.assert_not_called()
