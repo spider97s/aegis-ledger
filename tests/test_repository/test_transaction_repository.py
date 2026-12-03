@@ -1,11 +1,11 @@
-import pytest
 import uuid
 
+import pytest
 from fastapi import status
 from fastapi.exceptions import HTTPException
 
 from app.repository.transaction import TransactionRepository
-from app.schemas.transaction import Transaction, TransactionInput, TransactionOutput
+from app.schemas.transaction import Transaction
 from app.types.transactionType import TransactionType
 
 
