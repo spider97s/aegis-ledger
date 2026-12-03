@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import ExpiredSignatureError, JWTError, jwt
+import jwt
+from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 from app.config.settings import settings
 
@@ -9,12 +10,19 @@ ALGORITHM = settings.ALGORITHM
 ACCESS_TOKEN_EXPIRE = settings.ACCESS_TOKEN_EXPIRE
 
 
-def create_access_token(user_id: str):
+def create_access_token(user_id: str) -> str:
     exp = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE)
 
-    payload = {"sub": str(user_id), "exp": exp}
+    payload = {
+        "sub": str(user_id),
+        "exp": exp,
+    }
 
-    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    token = jwt.encode(
+        payload,
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
 
     return token
 
@@ -30,10 +38,16 @@ def decode_access_token(token: str) -> dict:
 def get_user_id_from_token(token: str) -> str:
     try:
         payload = decode_access_token(token)
-        return payload["sub"]
 
     except ExpiredSignatureError:
         raise ValueError("Token expirado")
 
-    except JWTError:
+    except InvalidTokenError:
         raise ValueError("Token inválido")
+
+    user_id = payload.get("sub")
+
+    if not isinstance(user_id, str) or not user_id:
+        raise ValueError("Token sem identificador de usuário")
+
+    return user_id

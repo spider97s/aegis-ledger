@@ -135,3 +135,31 @@ def test_account_delete_ac_invalid(db_session, account_on_db):
 
     with pytest.raises(HTTPException):
         uc.delete_account(account_id=account_on_db.id, user_id=uuid.uuid4())
+
+
+def test_account_update_name_diff_id(db_session, account_on_db):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    with pytest.raises(HTTPException):
+        uc.update_name(
+            account_id=account_on_db.id,
+            name="Spiggas Against All",
+            user_id=uuid.uuid4(),
+        )
+
+
+def test_account_check_balance_diff_id(db_session, account_on_db):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    with pytest.raises(HTTPException):
+        uc.check_balance(account_id=account_on_db.id, user_id=uuid.uuid4())
+
+
+def test_account_get_account_diff_id(db_session, account_on_db):
+    rep = AccountRepository(db_session=db_session)
+    uc = AccountUseCases(repository=rep)
+
+    with pytest.raises(HTTPException):
+        uc.get_account(account_id=account_on_db.id, user_id=uuid.uuid4())

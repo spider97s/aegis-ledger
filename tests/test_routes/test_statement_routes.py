@@ -4,20 +4,44 @@ from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
 from app.schemas.statement import StatementInput
+from app.schemas.transaction import TransactionInput
 
 
-def test_get_statment(account_on_db, client):
-    id = jsonable_encoder(account_on_db.id)
+def test_get_statement(client, account_on_db, another_account_on_db, auth_headers):
+    account_id = jsonable_encoder(account_on_db.id)
 
-    statement_input = StatementInput(
-        account_id=account_on_db.id, type=None, start_date=None, end_date=None
+    transaction = TransactionInput(
+        amount=100,
+        source_account_id=account_on_db.id,
+        destination_account_id=another_account_on_db.id,
     )
 
-    body = statement_input.model_dump(mode="json")
+    transaction_response = client.post(
+        f"/transaction/deposit/{account_id}",
+        json=transaction.model_dump(mode="json"),
+        headers=auth_headers,
+    )
 
-    response = client.post(f"/statement/{id}", json=body)
+    assert transaction_response.status_code == status.HTTP_200_OK
 
-    assert response.status_code == status.HTTP_200_OK
+    statement_input = StatementInput(
+        account_id=account_on_db.id,
+        type=None,
+        start_date=None,
+        end_date=None,
+    )
+
+    statement_response = client.post(
+        f"/statement/{account_id}",
+        json=statement_input.model_dump(mode="json"),
+    )
+
+    assert statement_response.status_code == status.HTTP_200_OK
+
+    response_data = statement_response.json()
+
+    assert response_data["account_id"] == account_id
+    assert response_data["transactions"][0]["amount"] == "100"
 
 
 def test_get_statement_invalid_id(client):

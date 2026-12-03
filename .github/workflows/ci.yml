@@ -74,6 +74,8 @@ jobs:
         with:
           python-version: "3.14"
 
+          # ordem lógica
+          # instala poetry, configura, instala dependências, verifica problemas com lint com ruff, formatação com ruff, vulverabilidades com bandit, vulverabilidades nas biblioetcas, migrations - atualiza banco, testes com cobertura
       - name: Install Poetry # instala o poetry, gererenciador de dependências
         run: pip install poetry==2.5.1
 
@@ -89,14 +91,20 @@ jobs:
       - name: Check formatting with Ruff
         run: poetry run ruff format --check # formatação com ruff
 
+      - name: Run security tests with bandit # roda análise de segurança com bandit
+        run: poetry run bandit -r app/
+
+      - name: Run security audit # roda audit, verifica se tem falhas de seguranças nas biblioetecas
+        run: poetry run pip-audit
+
       - name: Run database migrations # roda as migrations
         run: poetry run alembic upgrade head
 
-      - name: Run tests with coverage # roda os testes com cobertura, falha se não passar de 90%
+        # usando postgre e redis do actions, não é preciso iniciar o docker-compose completo
+
+      - name: Run tests with coverage # roda os testes com cobertura, falha se não passar de 95%
         run: |
           poetry run pytest -v \
           --cov=app \
           --cov-report=term-missing \
-          --cov-fail-under=90
-
-        # usando postgre e redis do actions, não é preciso iniciar o docker-compose completo
+          --cov-fail-under=95
