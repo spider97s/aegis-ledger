@@ -137,10 +137,7 @@ def test_redis_failures_return_503(client, monkeypatch, redis_exception):
     assert response.status_code == 503
 
 
-def test_rate_limit_middleware_without_rate_limiter(
-    monkeypatch,
-    caplog
-):
+def test_rate_limit_middleware_without_rate_limiter(monkeypatch, caplog):
     monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", True)
 
     app = FastAPI()
@@ -150,16 +147,11 @@ def test_rate_limit_middleware_without_rate_limiter(
     async def test_endpoint():
         return {"message": "success"}
 
-    with caplog.at_level(
-        logging.ERROR,
-        logger="app.api.middleware.rate_limit"
-    ):
+    with caplog.at_level(logging.ERROR, logger="app.api.middleware.rate_limit"):
         response = TestClient(app).get("/test")
 
     assert response.status_code == 503
 
-    assert response.json() == {
-        "detail": "Serviço temporariamente indisponível."
-    }
+    assert response.json() == {"detail": "Serviço temporariamente indisponível."}
 
     assert "Rate limiter não foi inicializado." in caplog.text

@@ -5,6 +5,7 @@ import redis.asyncio as redis
 from app.config.settings import settings
 from app.core.redis import create_redis_client
 
+
 def test_create_redis_client(monkeypatch):
     mock_from_url = MagicMock()
     monkeypatch.setattr(redis, "from_url", mock_from_url)

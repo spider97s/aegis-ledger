@@ -3,6 +3,7 @@ from pydantic import SecretStr
 
 from app.config.settings import Settings
 
+
 @pytest.fixture
 def settings_config():
     return Settings(
@@ -28,10 +29,7 @@ def test_database_url_test_mode_without_test_url(settings_config):
     settings_config.TEST_MODE = True
     settings_config.DB_URL_TEST = None
 
-    with pytest.raises(
-        ValueError,
-        match="DB_URL_TEST não foi configurada."
-    ):
+    with pytest.raises(ValueError, match="DB_URL_TEST não foi configurada."):
         settings_config.DATABASE_URL
 
 
@@ -39,8 +37,5 @@ def test_database_url_empty_test_url(settings_config):
     settings_config.TEST_MODE = True
     settings_config.DB_URL_TEST = ""
 
-    with pytest.raises(
-        ValueError,
-        match="DB_URL_TEST não foi configurada."
-    ):
+    with pytest.raises(ValueError, match="DB_URL_TEST não foi configurada."):
         settings_config.DATABASE_URL
