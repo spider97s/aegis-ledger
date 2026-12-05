@@ -6,7 +6,6 @@ from app.repository.admin import AdminRepository
 
 
 class AdminUseCases:
-
     def __init__(self, repository: AdminRepository):
         self.repository = repository
 

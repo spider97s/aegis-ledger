@@ -5,13 +5,13 @@ from fastapi.exceptions import HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
+from app.auth.deps import get_current_user
 from app.auth.jwt import create_access_token
 from app.auth.schemas import TokenResponse
+from app.db.models import User
 from app.repository.user import UserRepository
 from app.schemas.user import UserCreate, UserLogin, UserOutput
 from app.use_cases.user import UserUseCases
-from app.auth.deps import get_current_user
-from app.db.models import User
 
 router = APIRouter(prefix="/user")
 

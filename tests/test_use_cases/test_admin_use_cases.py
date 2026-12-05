@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 from unittest.mock import create_autospec
 from uuid import uuid4
@@ -7,8 +6,8 @@ import pytest
 from fastapi import HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.types.user_role import UserRole
 from app.repository.admin import AdminRepository
+from app.types.user_role import UserRole
 from app.use_cases.admin import AdminUseCases
 
 
@@ -23,9 +22,7 @@ def repository_mock():
 
 @pytest.fixture
 def use_case(repository_mock):
-    return AdminUseCases(
-        repository=repository_mock
-    )
+    return AdminUseCases(repository=repository_mock)
 
 
 @pytest.fixture
@@ -51,6 +48,7 @@ def mock_transaction():
         id=uuid4(),
     )
 
+
 # GET USERS
 
 
@@ -59,9 +57,7 @@ def test_get_users(
     repository_mock,
     mock_user,
 ):
-    repository_mock.get_users.return_value = [
-        mock_user
-    ]
+    repository_mock.get_users.return_value = [mock_user]
 
     result = use_case.get_users()
 
@@ -75,24 +71,19 @@ def test_get_users(
 
 # GET USER
 
+
 def test_get_user(
     use_case,
     repository_mock,
     mock_user,
 ):
-    repository_mock.get_user_by_id.return_value = (
-        mock_user
-    )
+    repository_mock.get_user_by_id.return_value = mock_user
 
-    result = use_case.get_user(
-        user_id=mock_user.id
-    )
+    result = use_case.get_user(user_id=mock_user.id)
 
     assert result is mock_user
 
-    repository_mock.get_user_by_id.assert_called_once_with(
-        user_id=mock_user.id
-    )
+    repository_mock.get_user_by_id.assert_called_once_with(user_id=mock_user.id)
 
 
 def test_get_nonexistent_user(
@@ -106,17 +97,11 @@ def test_get_nonexistent_user(
     with pytest.raises(HTTPException) as exc:
         use_case.get_user(user_id=user_id)
 
-    assert exc.value.status_code == (
-        status.HTTP_404_NOT_FOUND
-    )
+    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
 
-    assert exc.value.detail == (
-        "Usuário não encontrado."
-    )
+    assert exc.value.detail == ("Usuário não encontrado.")
 
-    repository_mock.get_user_by_id.assert_called_once_with(
-        user_id=user_id
-    )
+    repository_mock.get_user_by_id.assert_called_once_with(user_id=user_id)
 
 
 # GET ACCOUNTS
@@ -127,9 +112,7 @@ def test_get_accounts(
     repository_mock,
     mock_account,
 ):
-    repository_mock.get_accounts.return_value = [
-        mock_account
-    ]
+    repository_mock.get_accounts.return_value = [mock_account]
 
     result = use_case.get_accounts()
 
@@ -143,18 +126,15 @@ def test_get_accounts(
 
 # GET ACCOUNT
 
+
 def test_get_account(
     use_case,
     repository_mock,
     mock_account,
 ):
-    repository_mock.get_account_by_id.return_value = (
-        mock_account
-    )
+    repository_mock.get_account_by_id.return_value = mock_account
 
-    result = use_case.get_account(
-        account_id=mock_account.id
-    )
+    result = use_case.get_account(account_id=mock_account.id)
 
     assert result is mock_account
 
@@ -172,33 +152,24 @@ def test_get_nonexistent_account(
     repository_mock.get_account_by_id.return_value = None
 
     with pytest.raises(HTTPException) as exc:
-        use_case.get_account(
-            account_id=account_id
-        )
+        use_case.get_account(account_id=account_id)
 
-    assert exc.value.status_code == (
-        status.HTTP_404_NOT_FOUND
-    )
+    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
 
-    assert exc.value.detail == (
-        "Conta não encontrada."
-    )
+    assert exc.value.detail == ("Conta não encontrada.")
 
-    repository_mock.get_account_by_id.assert_called_once_with(
-        account_id=account_id
-    )
+    repository_mock.get_account_by_id.assert_called_once_with(account_id=account_id)
 
 
 # GET TRANSACTIONS
+
 
 def test_get_transactions(
     use_case,
     repository_mock,
     mock_transaction,
 ):
-    repository_mock.get_transactions.return_value = [
-        mock_transaction
-    ]
+    repository_mock.get_transactions.return_value = [mock_transaction]
 
     result = use_case.get_transactions()
 
@@ -209,20 +180,18 @@ def test_get_transactions(
         limit=20,
     )
 
+
 # GET TRANSACTION
+
 
 def test_get_transaction(
     use_case,
     repository_mock,
     mock_transaction,
 ):
-    repository_mock.get_transaction_by_id.return_value = (
-        mock_transaction
-    )
+    repository_mock.get_transaction_by_id.return_value = mock_transaction
 
-    result = use_case.get_transaction(
-        transaction_id=mock_transaction.id
-    )
+    result = use_case.get_transaction(transaction_id=mock_transaction.id)
 
     assert result is mock_transaction
 
@@ -240,17 +209,11 @@ def test_get_nonexistent_transaction(
     repository_mock.get_transaction_by_id.return_value = None
 
     with pytest.raises(HTTPException) as exc:
-        use_case.get_transaction(
-            transaction_id=transaction_id
-        )
+        use_case.get_transaction(transaction_id=transaction_id)
 
-    assert exc.value.status_code == (
-        status.HTTP_404_NOT_FOUND
-    )
+    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
 
-    assert exc.value.detail == (
-        "Transação não encontrada."
-    )
+    assert exc.value.detail == ("Transação não encontrada.")
 
     repository_mock.get_transaction_by_id.assert_called_once_with(
         transaction_id=transaction_id
@@ -258,6 +221,7 @@ def test_get_nonexistent_transaction(
 
 
 # EMPTY RESULTS
+
 
 @pytest.mark.parametrize(
     "method_name",
@@ -293,7 +257,9 @@ def test_empty_list(
         limit=20,
     )
 
+
 # PAGINATION
+
 
 @pytest.mark.parametrize(
     "method_name",
@@ -345,8 +311,8 @@ def test_custom_pagination(
     )
 
 
-
 # DATABASE EXCEPTIONS
+
 
 @pytest.mark.parametrize(
     "method_name",
@@ -366,9 +332,7 @@ def test_list_database_exception_propagates(
         method_name,
     )
 
-    repository_method.side_effect = SQLAlchemyError(
-        "Database unavailable"
-    )
+    repository_method.side_effect = SQLAlchemyError("Database unavailable")
 
     use_case_method = getattr(
         use_case,
@@ -415,9 +379,7 @@ def test_get_by_id_database_exception_propagates(
         repository_method,
     )
 
-    repository_function.side_effect = SQLAlchemyError(
-        "Database unavailable"
-    )
+    repository_function.side_effect = SQLAlchemyError("Database unavailable")
 
     use_case_function = getattr(
         use_case,
@@ -425,10 +387,6 @@ def test_get_by_id_database_exception_propagates(
     )
 
     with pytest.raises(SQLAlchemyError):
-        use_case_function(
-            **{id_field: resource_id}
-        )
+        use_case_function(**{id_field: resource_id})
 
-    repository_function.assert_called_once_with(
-        **{id_field: resource_id}
-    )
+    repository_function.assert_called_once_with(**{id_field: resource_id})

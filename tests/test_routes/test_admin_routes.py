@@ -7,7 +7,6 @@ from fastapi.encoders import jsonable_encoder
 from app.auth.jwt import create_access_token
 from app.types.user_role import UserRole
 
-
 LIST_ENDPOINTS = [
     "/admin/users",
     "/admin/accounts",
@@ -23,6 +22,7 @@ DETAIL_ENDPOINTS = [
 ALL_ENDPOINTS = LIST_ENDPOINTS + DETAIL_ENDPOINTS
 
 # Users
+
 
 def test_admin_get_users_route(client, admin_auth_headers, user_on_db):
     response = client.get(
@@ -71,7 +71,9 @@ def test_admin_get_own_user_route(client, admin_auth_headers, admin_on_db):
     assert data["name"] == admin_on_db.name
     assert data["role"] == UserRole.ADMIN.value
 
+
 # Accounts
+
 
 def test_admin_get_accounts_route(client, admin_auth_headers, account_on_db):
     response = client.get(
@@ -128,9 +130,7 @@ def test_admin_get_transactions_route(
     data = response.json()
 
     assert isinstance(data, list)
-    assert str(admin_test_transaction_id) in [
-        transaction["id"] for transaction in data
-    ]
+    assert str(admin_test_transaction_id) in [transaction["id"] for transaction in data]
 
 
 def test_admin_get_transaction_route(
@@ -149,7 +149,9 @@ def test_admin_get_transaction_route(
 
     assert data["id"] == str(admin_test_transaction_id)
 
+
 # Authentication
+
 
 @pytest.mark.parametrize("endpoint", ALL_ENDPOINTS)
 def test_admin_route_without_authentication(client, endpoint):
@@ -181,7 +183,9 @@ def test_admin_route_with_nonexistent_user_token(client, endpoint):
     assert response.json()["detail"] == "Credenciais inválidas."
     assert response.headers["WWW-Authenticate"] == "Bearer"
 
+
 # Authorization
+
 
 @pytest.mark.parametrize("endpoint", ALL_ENDPOINTS)
 def test_admin_route_without_permission(
@@ -280,7 +284,9 @@ def test_admin_route_after_role_promotion(
         user_on_db.role = UserRole.USER
         db_session.commit()
 
+
 # Resource validation
+
 
 @pytest.mark.parametrize(
     "endpoint, expected_detail",
@@ -318,7 +324,9 @@ def test_admin_get_resource_invalid_id(
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
+
 # Pagination
+
 
 @pytest.mark.parametrize("endpoint", LIST_ENDPOINTS)
 def test_admin_default_pagination(client, admin_auth_headers, endpoint):
@@ -431,7 +439,9 @@ def test_admin_invalid_pagination(
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
+
 # Sensitive data
+
 
 def test_admin_users_route_does_not_expose_sensitive_data(
     client,
@@ -472,7 +482,9 @@ def test_admin_user_route_does_not_expose_sensitive_data(
     assert set(data.keys()) == {"id", "name", "role"}
     assert user_on_db.password not in response.text
 
+
 # HTTP methods
+
 
 @pytest.mark.parametrize("endpoint", ALL_ENDPOINTS)
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])

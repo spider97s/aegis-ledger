@@ -1,6 +1,5 @@
 import uuid
 from unittest.mock import AsyncMock, MagicMock
-from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,6 +17,7 @@ crypt_context = CryptContext(schemes=["sha256_crypt"])
 
 
 # db fixtures
+
 
 @pytest.fixture()
 def db_session():
@@ -180,7 +180,7 @@ def override_db(test_app):
     test_app.dependency_overrides.clear()
 
 
-# admin 
+# admin
 @pytest.fixture
 def admin_on_db(db_session, user_on_db):
     admin = UserModel(
@@ -200,26 +200,20 @@ def admin_on_db(db_session, user_on_db):
     db_session.delete(admin)
     db_session.commit()
 
+
 @pytest.fixture
 def admin_auth_headers(admin_on_db):
-    token = create_access_token(
-        user_id=admin_on_db.id
-    )
+    token = create_access_token(user_id=admin_on_db.id)
 
-    return {
-        "Authorization": f"Bearer {token}"
-    }
+    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def regular_user_auth_headers(user_on_db):
-    token = create_access_token(
-        user_id=user_on_db.id
-    )
+    token = create_access_token(user_id=user_on_db.id)
 
-    return {
-        "Authorization": f"Bearer {token}"
-    }
+    return {"Authorization": f"Bearer {token}"}
+
 
 @pytest.fixture
 def admin_test_transaction_id(

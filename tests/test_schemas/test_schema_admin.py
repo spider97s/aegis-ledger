@@ -4,8 +4,8 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from app.types.user_role import UserRole
 from app.schemas.admin import AdminUserOutput
+from app.types.user_role import UserRole
 
 
 @pytest.fixture
@@ -143,12 +143,14 @@ def test_admin_schema_from_orm(admin_on_db):
 def test_admin_schema_does_not_expose_sensitive_fields(
     valid_admin_data,
 ):
-    valid_admin_data.update({
-        "password": "hashed-password",
-        "cpf": "111.444.777-35",
-        "access_token": "secret-token",
-        "refresh_token": "secret-refresh-token",
-    })
+    valid_admin_data.update(
+        {
+            "password": "hashed-password",
+            "cpf": "111.444.777-35",
+            "access_token": "secret-token",
+            "refresh_token": "secret-refresh-token",
+        }
+    )
 
     schema = AdminUserOutput(**valid_admin_data)
 
@@ -175,7 +177,4 @@ def test_admin_schema_json_serialization(valid_admin_data):
 
 
 def test_admin_schema_has_from_attributes_enabled():
-    assert (
-        AdminUserOutput.model_config["from_attributes"]
-        is True
-    )
+    assert AdminUserOutput.model_config["from_attributes"] is True

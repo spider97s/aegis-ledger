@@ -5,20 +5,17 @@ from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
 from app.auth.permissions import require_role
-from app.types.user_role import UserRole
 from app.repository.admin import AdminRepository
-from app.schemas.admin import AdminUserOutput
 from app.schemas.accounts import AccountOutput
+from app.schemas.admin import AdminUserOutput
 from app.schemas.transaction import TransactionOutput
+from app.types.user_role import UserRole
 from app.use_cases.admin import AdminUseCases
-
 
 router = APIRouter(
     prefix="/admin",
     tags=["Admin"],
-    dependencies=[
-        Depends(require_role(UserRole.ADMIN))
-    ],
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 
 

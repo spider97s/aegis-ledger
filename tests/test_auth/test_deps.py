@@ -136,6 +136,7 @@ def test_get_current_user_repository_initialization_exception(db_session, monkey
     with pytest.raises(RuntimeError, match="Repository initialization failed"):
         deps.get_current_user("valid-token", db_session)
 
+
 def test_get_current_user_repository_http_exception(db_session, monkeypatch):
     user_id = uuid4()
 

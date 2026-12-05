@@ -5,9 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
 from app.auth.deps import get_current_user
+from app.db.models import User
 from app.repository.accounts import AccountRepository
 from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
-from app.db.models import User
 from app.use_cases.accounts import AccountUseCases
 
 router = APIRouter(prefix="/account")

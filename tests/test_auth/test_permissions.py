@@ -1,6 +1,7 @@
+from types import SimpleNamespace
+
 import pytest
 from fastapi import HTTPException, status
-from types import SimpleNamespace
 
 from app.auth.permissions import require_role
 from app.types.user_role import UserRole
