@@ -10,7 +10,7 @@ from app.repository.accounts import AccountRepository
 from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
 from app.use_cases.accounts import AccountUseCases
 
-router = APIRouter(prefix="/account")
+router = APIRouter(prefix="/account", tags=["Account"])
 
 
 @router.post(

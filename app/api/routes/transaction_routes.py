@@ -10,7 +10,7 @@ from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import TransactionInput, TransactionOutput
 from app.use_cases.transaction import TransactionUseCase
 
-router = APIRouter(prefix="/transaction")
+router = APIRouter(prefix="/transaction", tags=["Transaction"])
 
 
 @router.post(

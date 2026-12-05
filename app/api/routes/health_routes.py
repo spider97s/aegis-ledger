@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
 
-router = APIRouter(prefix="/health")
+router = APIRouter(prefix="/health",tags=["Health"])
 
 
 async def check_db(session: Session) -> dict:

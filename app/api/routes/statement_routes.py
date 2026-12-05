@@ -9,7 +9,7 @@ from app.repository.statement import StatementRepository
 from app.schemas.statement import StatementInput, StatementOutput
 from app.use_cases.statement import StatementUseCase
 
-router = APIRouter(prefix="/statement")
+router = APIRouter(prefix="/statement", tags=["Statement"])
 
 
 # post pois envia 'dados complexos'
