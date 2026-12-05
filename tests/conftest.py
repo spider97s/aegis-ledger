@@ -11,13 +11,12 @@ from app.auth.jwt import create_access_token
 from app.db.connection import Session, engine
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
+from app.types.user_role import UserRole
 
 crypt_context = CryptContext(schemes=["sha256_crypt"])
 
 
-# =========================
-# Database fixtures
-# =========================
+# db fixtures
 
 
 @pytest.fixture()
@@ -179,3 +178,61 @@ def override_db(test_app):
     yield
 
     test_app.dependency_overrides.clear()
+
+
+# admin
+@pytest.fixture
+def admin_on_db(db_session, user_on_db):
+    admin = UserModel(
+        id=uuid.uuid4(),
+        name="Admin Testing",
+        cpf="111.444.777-35",
+        password=user_on_db.password,
+        role=UserRole.ADMIN,
+    )
+
+    db_session.add(admin)
+    db_session.commit()
+    db_session.refresh(admin)
+
+    yield admin
+
+    db_session.delete(admin)
+    db_session.commit()
+
+
+@pytest.fixture
+def admin_auth_headers(admin_on_db):
+    token = create_access_token(user_id=admin_on_db.id)
+
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def regular_user_auth_headers(user_on_db):
+    token = create_access_token(user_id=user_on_db.id)
+
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin_test_transaction_id(
+    client,
+    account_on_db,
+    regular_user_auth_headers,
+):
+    account_id = str(account_on_db.id)
+
+    response = client.post(
+        f"/transaction/deposit/{account_id}",
+        json={
+            "source_account_id": account_id,
+            "destination_account_id": account_id,
+            "amount": 100.00,
+        },
+        headers=regular_user_auth_headers,
+    )
+
+    assert response.status_code == 200, response.text
+
+    return response.json()["id"]

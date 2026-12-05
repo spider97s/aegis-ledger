@@ -1,10 +1,12 @@
 import uuid
 
 from sqlalchemy import DECIMAL, Column, DateTime, ForeignKey, String, func
+from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.types.user_role import UserRole
 
 
 class User(Base):
@@ -24,6 +26,13 @@ class User(Base):
     created_at = Column("created_at", DateTime, server_default=func.now())
 
     accounts = relationship("Account", back_populates="user")
+
+    role: Mapped[UserRole] = mapped_column(
+        SQLAlchemyEnum(UserRole, name="userrole"),
+        nullable=False,
+        default=UserRole.USER,
+        server_default=UserRole.USER.value,  # valor padrão no banco
+    )
 
 
 class Account(Base):

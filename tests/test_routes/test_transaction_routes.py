@@ -53,7 +53,7 @@ def test_transaction_deposit_route_invalid(client):
         f"/transaction/deposit/{source_account_id}", json=body, headers=headers
     )
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_transaction_transfer_route(
@@ -179,7 +179,7 @@ def test_transaction_withdraw_route_invalid(account_on_db, client):
         f"/transaction/withdraw/{source_account_id}", json=body, headers=headers
     )
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     source_account_id = jsonable_encoder(account_on_db.id)
 

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.accounts_routes import router as router_account
+from app.api.routes.admin_routes import router as admim_router
 from app.api.routes.health_routes import router as router_health
 from app.api.routes.statement_routes import router as router_statement
 from app.api.routes.transaction_routes import router as router_transaction
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
     app.include_router(router_transaction)
     app.include_router(router_statement)
     app.include_router(router_health)
+    app.include_router(admim_router)
 
     app.middleware("http")(logging_middleware)
     app.add_middleware(RateLimitMiddleware)

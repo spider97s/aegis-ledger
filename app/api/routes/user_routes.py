@@ -1,11 +1,14 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
+from fastapi.exceptions import HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
+from app.auth.deps import get_current_user
 from app.auth.jwt import create_access_token
 from app.auth.schemas import TokenResponse
+from app.db.models import User
 from app.repository.user import UserRepository
 from app.schemas.user import UserCreate, UserLogin, UserOutput
 from app.use_cases.user import UserUseCases
@@ -40,7 +43,18 @@ def user_login(data: UserLogin, db_session: Session = Depends(get_db_session)):
 
 
 @router.get("/{user_id}", response_model=UserOutput, status_code=status.HTTP_200_OK)
-def get_user(user_id: UUID, db_session: Session = Depends(get_db_session)):
+def get_user(
+    user_id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+):
+
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você não tem permissão para acessar este usuário.",
+        )
+
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
@@ -52,7 +66,18 @@ def get_user(user_id: UUID, db_session: Session = Depends(get_db_session)):
 @router.delete(
     "/delete/{user_id}", description="delete user", status_code=status.HTTP_200_OK
 )
-def delete_user(user_id: UUID, db_session: Session = Depends(get_db_session)):
+def delete_user(
+    user_id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+):
+
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você não tem permissão para excluir este usuário.",
+        )
+
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
