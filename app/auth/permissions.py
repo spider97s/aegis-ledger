@@ -4,6 +4,7 @@ from app.auth.deps import get_current_user
 from app.schemas.user import User
 from app.types.user_role import UserRole
 
+
 def require_role(*allowed_roles: UserRole):
 
     def role_checker(
@@ -19,6 +20,7 @@ def require_role(*allowed_roles: UserRole):
         return current_user
 
     return role_checker
+
 
 require_authenticated = get_current_user
 

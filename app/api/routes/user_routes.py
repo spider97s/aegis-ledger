@@ -43,17 +43,18 @@ def user_login(data: UserLogin, db_session: Session = Depends(get_db_session)):
 
 
 @router.get("/{user_id}", response_model=UserOutput, status_code=status.HTTP_200_OK)
-def get_user(user_id: UUID, 
-             db_session: Session = Depends(get_db_session),
-             current_user : User = Depends(get_current_user),
-             ):
-    
+def get_user(
+    user_id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+):
+
     if current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Você não tem permissão para acessar este usuário.",
         )
-    
+
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
@@ -65,15 +66,18 @@ def get_user(user_id: UUID,
 @router.delete(
     "/delete/{user_id}", description="delete user", status_code=status.HTTP_200_OK
 )
-def delete_user(user_id: UUID, db_session: Session = Depends(get_db_session),
-                current_user: User = Depends(get_current_user)):
-    
+def delete_user(
+    user_id: UUID,
+    db_session: Session = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+):
+
     if current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Você não tem permissão para excluir este usuário.",
         )
-    
+
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 

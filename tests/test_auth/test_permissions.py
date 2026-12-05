@@ -1,4 +1,3 @@
-
 import pytest
 from fastapi import HTTPException, status
 from types import SimpleNamespace
@@ -46,9 +45,7 @@ def test_require_role_denies_user_with_unpermitted_role(user):
         role_checker(current_user=user)
 
     assert exc.value.status_code == status.HTTP_403_FORBIDDEN
-    assert exc.value.detail == (
-        "Você não possui permissão para executar esta ação."
-    )
+    assert exc.value.detail == ("Você não possui permissão para executar esta ação.")
 
 
 def test_require_role_denies_admin_with_unpermitted_role(admin):

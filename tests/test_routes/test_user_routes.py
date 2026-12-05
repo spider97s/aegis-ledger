@@ -1,4 +1,3 @@
-
 import uuid
 
 from fastapi import status
@@ -81,7 +80,9 @@ def test_register_user_invalid(user_on_db, client):
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
+
 # login
+
 
 def test_login_user(user_on_db, client):
     body = {
@@ -136,7 +137,9 @@ def test_login_user_with_account(user_on_db, client):
     assert "access_token" in data
     assert "token_type" in data
 
+
 # get user
+
 
 def test_get_user_route(user_on_db, client):
     user_id = jsonable_encoder(user_on_db.id)
@@ -189,7 +192,9 @@ def test_get_user_route_invalid_id(user_on_db, client):
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
+
 # Delete
+
 
 def test_delete_user_route(db_session, user_on_db, client):
     user_id = jsonable_encoder(user_on_db.id)
@@ -203,11 +208,7 @@ def test_delete_user_route(db_session, user_on_db, client):
 
     assert response.status_code == status.HTTP_200_OK
 
-    user = (
-        db_session.query(UserModel)
-        .filter_by(id=user_on_db.id)
-        .first()
-    )
+    user = db_session.query(UserModel).filter_by(id=user_on_db.id).first()
 
     assert user is None
 
@@ -237,11 +238,7 @@ def test_delete_user_route_access_another_user(
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
     # Garante que o usuário não foi excluído.
-    user = (
-        db_session.query(UserModel)
-        .filter_by(id=another_user["id"])
-        .first()
-    )
+    user = db_session.query(UserModel).filter_by(id=another_user["id"]).first()
 
     assert user is not None
 

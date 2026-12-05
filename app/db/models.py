@@ -27,11 +27,11 @@ class User(Base):
 
     accounts = relationship("Account", back_populates="user")
 
-    role : Mapped[UserRole] = mapped_column(
+    role: Mapped[UserRole] = mapped_column(
         SQLAlchemyEnum(UserRole, name="userrole"),
         nullable=False,
         default=UserRole.USER,
-        server_default=UserRole.USER.value, # valor padrão no banco
+        server_default=UserRole.USER.value,  # valor padrão no banco
     )
 
 

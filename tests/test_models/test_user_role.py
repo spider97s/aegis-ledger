@@ -1,4 +1,3 @@
-
 import pytest
 
 from app.types.user_role import UserRole
