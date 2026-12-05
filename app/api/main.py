@@ -10,6 +10,7 @@ from app.core.lifespan import lifespan
 from app.core.logging_config import setup_logging
 from app.middleware.logging_middleware import logging_middleware
 from app.middleware.rate_limiter import RateLimitMiddleware
+from app.api.routes.admin_routes import router as admim_router
 
 setup_logging()
 
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
     app.include_router(router_transaction)
     app.include_router(router_statement)
     app.include_router(router_health)
+    app.include_router(admim_router)
 
     app.middleware("http")(logging_middleware)
     app.add_middleware(RateLimitMiddleware)
