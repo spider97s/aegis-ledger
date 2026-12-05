@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
 from app.schemas.user import User
+from app.types.user_role import UserRole
 
 crypt_context = CryptContext(schemes=["sha256_crypt"])
 
@@ -23,6 +24,7 @@ class UserRepository:
             cpf=user.cpf,
             password=user.password,
             accounts=user.accounts,
+            role=UserRole.USER,
         )
 
         self.db_session.add(user_on_db)
