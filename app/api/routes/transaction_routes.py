@@ -7,7 +7,7 @@ from app.api.routes.deps import get_db_session
 from app.auth.deps import get_current_user
 from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import TransactionInput, TransactionOutput
-from app.schemas.user import User
+from app.db.models import User
 from app.use_cases.transaction import TransactionUseCase
 
 router = APIRouter(prefix="/transaction")
