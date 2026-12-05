@@ -38,7 +38,7 @@ def test_account_create_user_route_invalid(db_session, client):
     response = client.post("/account/create", json=body, headers=headers)
     account_on_db = db_session.query(AccountModel).first()
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert account_on_db is None
 
 
@@ -72,7 +72,7 @@ def test_account_update_name_route_invalid(client):
 
     response = client.put(f"/account/update-name/{id}", json=body, headers=headers)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_account_check_balance_route(account_on_db, auth_headers, client):
@@ -93,7 +93,7 @@ def test_account_check_balance_route_invalid(client):
 
     response = client.get(f"/account/balance/{id}", headers=headers)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_account_delete_route(db_session, account_on_db, auth_headers, client):
@@ -125,7 +125,7 @@ def test_account_delete_route_invalid(account_on_db, client):
 
     response = client.delete(f"/account/delete/{id}", headers=headers)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_account_delete_route_invalid_id(client):
@@ -137,7 +137,7 @@ def test_account_delete_route_invalid_id(client):
 
     response = client.delete(f"/account/delete/{id}", headers=headers)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_get_account_route(account_on_db, auth_headers, client):
@@ -162,4 +162,4 @@ def test_get_account_route_invalid(client):
 
     response = client.get(f"/account/{id}", headers=headers)
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
