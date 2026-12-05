@@ -1,4 +1,5 @@
 from unittest.mock import MagicMock
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import HTTPException, status
@@ -18,7 +19,9 @@ def test_get_current_user_success(db_session, user_on_db, monkeypatch):
 
     assert result == user_on_db
     mock_decode.assert_called_once_with("valid-token")
-    mock_repository.get_user_by_id.assert_called_once_with(str(user_on_db.id))
+    mock_repository.get_user_by_id.assert_called_once_with(
+        user_id=UUID(str(user_on_db.id))
+    )
 
 
 def test_get_current_user_without_sub(db_session, monkeypatch):
@@ -28,7 +31,8 @@ def test_get_current_user_without_sub(db_session, monkeypatch):
         deps.get_current_user("valid-token", db_session)
 
     assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "Token inválido"
+    assert exc.value.detail == "Credenciais inválidas."
+    assert exc.value.headers == {"WWW-Authenticate": "Bearer"}
 
 
 def test_get_current_user_with_empty_sub(db_session, monkeypatch):
@@ -40,15 +44,23 @@ def test_get_current_user_with_empty_sub(db_session, monkeypatch):
         deps.get_current_user("valid-token", db_session)
 
     assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "Token inválido"
+    assert exc.value.detail == "Credenciais inválidas."
+    assert exc.value.headers == {"WWW-Authenticate": "Bearer"}
 
 
 def test_get_current_user_not_found(db_session, monkeypatch):
+    user_id = uuid4()
+
     mock_repository = MagicMock()
-    mock_repository.get_user_by_id.return_value = None
+    mock_repository.get_user_by_id.side_effect = HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Nenhum usuário com esse id",
+    )
 
     monkeypatch.setattr(
-        deps, "decode_access_token", MagicMock(return_value={"sub": "user-id"})
+        deps,
+        "decode_access_token",
+        MagicMock(return_value={"sub": str(user_id)}),
     )
     monkeypatch.setattr(deps, "UserRepository", lambda db_session: mock_repository)
 
@@ -56,12 +68,16 @@ def test_get_current_user_not_found(db_session, monkeypatch):
         deps.get_current_user("valid-token", db_session)
 
     assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "User not found"
+    assert exc.value.detail == "Credenciais inválidas."
+    assert exc.value.headers == {"WWW-Authenticate": "Bearer"}
+
+    mock_repository.get_user_by_id.assert_called_once_with(user_id=user_id)
 
 
 def test_get_current_user_http_exception(db_session, monkeypatch):
     expected_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido"
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Token inválido",
     )
 
     monkeypatch.setattr(
@@ -81,40 +97,72 @@ def test_get_current_user_unexpected_exception(db_session, monkeypatch):
         MagicMock(side_effect=RuntimeError("Unexpected error")),
     )
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(RuntimeError, match="Unexpected error"):
         deps.get_current_user("invalid-token", db_session)
-
-    assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "Token inválido"
 
 
 def test_get_current_user_repository_exception(db_session, monkeypatch):
+    user_id = uuid4()
+
     mock_repository = MagicMock()
     mock_repository.get_user_by_id.side_effect = RuntimeError("Database error")
 
     monkeypatch.setattr(
-        deps, "decode_access_token", MagicMock(return_value={"sub": "user-id"})
+        deps,
+        "decode_access_token",
+        MagicMock(return_value={"sub": str(user_id)}),
     )
     monkeypatch.setattr(deps, "UserRepository", lambda db_session: mock_repository)
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(RuntimeError, match="Database error"):
         deps.get_current_user("valid-token", db_session)
 
-    assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "Token inválido"
+    mock_repository.get_user_by_id.assert_called_once_with(user_id=user_id)
 
 
 def test_get_current_user_repository_initialization_exception(db_session, monkeypatch):
+    user_id = uuid4()
+
     def raise_exception(db_session):
         raise RuntimeError("Repository initialization failed")
 
     monkeypatch.setattr(
-        deps, "decode_access_token", MagicMock(return_value={"sub": "user-id"})
+        deps,
+        "decode_access_token",
+        MagicMock(return_value={"sub": str(user_id)}),
     )
     monkeypatch.setattr(deps, "UserRepository", raise_exception)
+
+    with pytest.raises(RuntimeError, match="Repository initialization failed"):
+        deps.get_current_user("valid-token", db_session)
+
+def test_get_current_user_repository_http_exception(db_session, monkeypatch):
+    user_id = uuid4()
+
+    expected_exception = HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Service unavailable",
+    )
+
+    mock_repository = MagicMock()
+    mock_repository.get_user_by_id.side_effect = expected_exception
+
+    monkeypatch.setattr(
+        deps,
+        "decode_access_token",
+        MagicMock(return_value={"sub": str(user_id)}),
+    )
+    monkeypatch.setattr(
+        deps,
+        "UserRepository",
+        lambda db_session: mock_repository,
+    )
 
     with pytest.raises(HTTPException) as exc:
         deps.get_current_user("valid-token", db_session)
 
-    assert exc.value.status_code == status.HTTP_401_UNAUTHORIZED
-    assert exc.value.detail == "Token inválido"
+    assert exc.value is expected_exception
+    assert exc.value.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert exc.value.detail == "Service unavailable"
+
+    mock_repository.get_user_by_id.assert_called_once_with(user_id=user_id)
