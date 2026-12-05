@@ -19,3 +19,12 @@ def require_role(*allowed_roles: UserRole):
         return current_user
 
     return role_checker
+
+require_authenticated = get_current_user
+
+require_admin = require_role(UserRole.ADMIN)
+
+require_user = require_role(
+    UserRole.USER,
+    UserRole.ADMIN,
+)
