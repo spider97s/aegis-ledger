@@ -1,8 +1,17 @@
 import uuid
 
-from sqlalchemy import DECIMAL, Column, DateTime, ForeignKey, String, func
+from sqlalchemy import (
+    DECIMAL,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy import Enum as SQLAlchemyEnum
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -105,4 +114,62 @@ class Transaction(Base):
         "Account",
         foreign_keys=[destination_account_id],
         back_populates="incoming_transactions",
+    )
+
+
+class IdempotencyKey(Base):
+    __tablename__ = "idempotency_keys"
+
+    __table_args__ = (
+        UniqueConstraint(  # garante a unicidade da combinação dos 3 atributos, mesmo quando existe múltiplas instâncias do app em simultâneo
+            "user_id", "operation", "key", name="uq_idempotency_user_operation_key"
+        ),
+    )
+
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    key = Column(
+        UUID(as_uuid=True),
+        nullable=False,
+    )
+
+    user_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=False,
+    )
+
+    operation = Column(
+        String(50),
+        nullable=False,
+    )
+
+    request_hash = Column(
+        String(64),
+        nullable=False,
+    )
+
+    response_body = Column(
+        JSONB,
+        nullable=True,
+    )
+
+    status_code = Column(
+        Integer,
+        nullable=True,
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    completed_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
     )
