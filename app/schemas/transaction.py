@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field
 
 from app.types.transactionType import TransactionType
 
@@ -10,16 +10,9 @@ from app.types.transactionType import TransactionType
 class Transaction(BaseModel):
     id: UUID
     type: TransactionType
-    amount: Decimal
+    amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2, allow_inf_nan=False)
     source_account_id: UUID | None
     destination_account_id: UUID | None
-
-    @field_validator("amount")
-    def validate_amount(cls, value):
-        if value <= 0:
-            raise ValueError("Valor inválido")
-
-        return value
 
 
 class TransactionOutput(BaseModel):
@@ -34,13 +27,6 @@ class TransactionOutput(BaseModel):
 
 
 class TransactionInput(BaseModel):
-    amount: Decimal
+    amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2, allow_inf_nan=False)
     source_account_id: UUID
     destination_account_id: UUID | None
-
-    @field_validator("amount")
-    def validate_amount(cls, value):
-        if value <= 0:
-            raise ValueError("Valor inválido")
-
-        return value

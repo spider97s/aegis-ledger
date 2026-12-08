@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
@@ -46,7 +48,9 @@ def test_invalid_balace(db_session, client):
     body = deposit.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{account_id}", json=body, headers=headers
+        f"/transaction/deposit/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 3 - deposita um valor
 
     assert response.status_code == status.HTTP_200_OK
@@ -57,12 +61,16 @@ def test_invalid_balace(db_session, client):
     body = deposit.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/withdraw/{account_id}", json=body, headers=headers
+        f"/transaction/withdraw/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 4 - sacar um valor maior que o saldo
 
     assert (
         response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     )  # 5 - verificar o erro retornado
+
+    assert response.json()["detail"] == "Saldo indisponível"
 
     balance = client.get(f"/account/balance/{account_id}", headers=headers)
 

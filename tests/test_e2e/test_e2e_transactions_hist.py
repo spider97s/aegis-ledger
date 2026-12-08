@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
@@ -42,7 +44,9 @@ def test_transactions_historic(
     body = deposit.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{account_id}", json=body, headers=headers
+        f"/transaction/deposit/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 2 - realiza depósito
 
     assert response.status_code == status.HTTP_200_OK
@@ -54,7 +58,9 @@ def test_transactions_historic(
     body = withdraw.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/withdraw/{account_id}", json=body, headers=headers
+        f"/transaction/withdraw/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 3 - realiza saque
 
     assert response.status_code == status.HTTP_200_OK
@@ -68,7 +74,9 @@ def test_transactions_historic(
     body = transfer.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/transfer/{account_id}", json=body, headers=headers
+        f"/transaction/transfer/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 4 - realiza transferência
 
     assert response.status_code == status.HTTP_200_OK
@@ -84,7 +92,7 @@ def test_transactions_historic(
 
     body = deposit_statement.model_dump(mode="json")
 
-    response = client.post(f"/statement/{account_id}", json=body)
+    response = client.post(f"/statement/{account_id}", json=body, headers=headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -102,7 +110,7 @@ def test_transactions_historic(
 
     body = withdraw_statement.model_dump(mode="json")
 
-    response = client.post(f"/statement/{account_id}", json=body)
+    response = client.post(f"/statement/{account_id}", json=body, headers=headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -120,7 +128,7 @@ def test_transactions_historic(
 
     body = transfer_statement.model_dump(mode="json")
 
-    response = client.post(f"/statement/{account_id}", json=body)
+    response = client.post(f"/statement/{account_id}", json=body, headers=headers)
 
     assert response.status_code == status.HTTP_200_OK
 

@@ -1,7 +1,8 @@
 import uuid
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, status
+from pydantic import ValidationError
 
 from app.db.models import Account as AccountModel
 from app.db.models import Transaction as TransactionModel
@@ -18,6 +19,7 @@ def test_transaction_transfer(db_session, account_on_db, account_on_db_different
         destination_account_id=account_on_db_different_user.id,
         amount=300,
         user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
     )
 
     transfer_on_db = db_session.query(TransactionModel).first()
@@ -55,6 +57,7 @@ def test_transaction_transfer_same_user_dif_accounts(
         destination_account_id=another_account_on_db.id,
         amount=300,
         user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
     )
 
     transfer_on_db = db_session.query(TransactionModel).first()
@@ -83,21 +86,24 @@ def test_transaction_transfer_invalid_amount(
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         uc.transfer(
             source_account_id=account_on_db.id,
             destination_account_id=account_on_db_different_user.id,
             amount=-300,
             user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
         )
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(HTTPException) as exc:
         uc.transfer(
             source_account_id=account_on_db.id,
             destination_account_id=account_on_db_different_user.id,
             amount=1300,
             user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
         )
+    assert exc.value.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_transaction_deposit(db_session, account_on_db):
@@ -105,7 +111,10 @@ def test_transaction_deposit(db_session, account_on_db):
     uc = TransactionUseCase(repository=rep)
 
     uc.deposit(
-        source_account_id=account_on_db.id, amount=300, user_id=account_on_db.user_id
+        source_account_id=account_on_db.id,
+        amount=300,
+        user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
     )
 
     transaction_on_db = db_session.query(TransactionModel).first()
@@ -120,21 +129,36 @@ def test_transaction_deposit(db_session, account_on_db):
     assert source_account.balance == 600
 
 
-def test_transaction_deposit_invalid(db_session, account_on_db):
+def test_transaction_deposit_invalid(
+    db_session, account_on_db, account_on_db_different_user
+):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
     with pytest.raises(ValueError):
-        uc.deposit(source_account_id=uuid.uuid4(), amount=100, user_id=uuid.uuid4())
+        uc.deposit(
+            source_account_id=uuid.uuid4(),
+            amount=100,
+            user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
+        )
+
+    assert account_on_db_different_user.user_id != account_on_db.user_id
 
     with pytest.raises(PermissionError):
-        uc.deposit(source_account_id=account_on_db.id, amount=100, user_id=uuid.uuid4())
+        uc.deposit(
+            source_account_id=account_on_db.id,
+            amount=100,
+            user_id=account_on_db_different_user.user_id,
+            idempotency_key=uuid.uuid4(),
+        )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         uc.deposit(
             source_account_id=account_on_db.id,
             amount=-100,
             user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
         )
 
 
@@ -143,7 +167,10 @@ def test_transaction_withdraw(db_session, account_on_db):
     uc = TransactionUseCase(repository=rep)
 
     uc.withdraw(
-        source_account_id=account_on_db.id, amount=300, user_id=account_on_db.user_id
+        source_account_id=account_on_db.id,
+        amount=300,
+        user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
     )
 
     transaction_on_db = db_session.query(TransactionModel).first()
@@ -158,23 +185,34 @@ def test_transaction_withdraw(db_session, account_on_db):
     assert source_account.balance == 0
 
 
-def test_transaction_withdraw_invalid(db_session, account_on_db):
+def test_transaction_withdraw_invalid(
+    db_session, account_on_db, account_on_db_different_user
+):
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
     with pytest.raises(ValueError):
         uc.withdraw(
-            source_account_id=uuid.uuid4(), amount=100, user_id=account_on_db.user_id
+            source_account_id=uuid.uuid4(),
+            amount=100,
+            user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
         )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         uc.withdraw(
             source_account_id=account_on_db.id,
             amount=-100,
             user_id=account_on_db.user_id,
+            idempotency_key=uuid.uuid4(),
         )
+
+    assert account_on_db_different_user.user_id != account_on_db.user_id
 
     with pytest.raises(PermissionError):
         uc.withdraw(
-            source_account_id=account_on_db.id, amount=400, user_id=uuid.uuid4()
+            source_account_id=account_on_db.id,
+            amount=400,
+            user_id=account_on_db_different_user.user_id,
+            idempotency_key=uuid.uuid4(),
         )

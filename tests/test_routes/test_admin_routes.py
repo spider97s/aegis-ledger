@@ -1,11 +1,14 @@
 import uuid
+from decimal import Decimal
 
 import pytest
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
 from app.auth.jwt import create_access_token
+from app.repository.transaction import TransactionRepository
 from app.types.user_role import UserRole
+from app.use_cases.transaction import TransactionUseCase
 
 LIST_ENDPOINTS = [
     "/admin/users",
@@ -20,6 +23,20 @@ DETAIL_ENDPOINTS = [
 ]
 
 ALL_ENDPOINTS = LIST_ENDPOINTS + DETAIL_ENDPOINTS
+
+
+@pytest.fixture
+def admin_test_transaction_id(db_session, account_on_db):
+    """Cria uma movimentação real com a nova assinatura do Use Case."""
+    uc = TransactionUseCase(repository=TransactionRepository(db_session=db_session))
+    transaction = uc.deposit(
+        source_account_id=account_on_db.id,
+        amount=Decimal("10.00"),
+        user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
+    )
+    return transaction.id
+
 
 # Users
 

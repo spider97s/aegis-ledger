@@ -13,13 +13,16 @@ def test_get_statement(client, account_on_db, another_account_on_db, auth_header
     transaction = TransactionInput(
         amount=100,
         source_account_id=account_on_db.id,
-        destination_account_id=another_account_on_db.id,
+        destination_account_id=None,
     )
 
     transaction_response = client.post(
         f"/transaction/deposit/{account_id}",
         json=transaction.model_dump(mode="json"),
-        headers=auth_headers,
+        headers={
+            **auth_headers,
+            "Idempotency-Key": str(uuid.uuid4()),
+        },
     )
 
     assert transaction_response.status_code == status.HTTP_200_OK

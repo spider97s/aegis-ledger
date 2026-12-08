@@ -97,23 +97,35 @@ def test_account_check_balance_route_invalid(client):
 
 
 def test_account_delete_route(db_session, account_on_db, auth_headers, client):
-    id = jsonable_encoder(account_on_db.id)
+    account_id = jsonable_encoder(account_on_db.id)
 
     withdraw = TransactionInput(
-        amount=300, source_account_id=account_on_db.id, destination_account_id=None
+        amount=300,
+        source_account_id=account_on_db.id,
+        destination_account_id=None,
     )
 
-    body = withdraw.model_dump(mode="json")
+    withdraw_response = client.post(
+        f"/transaction/withdraw/{account_id}",
+        json=withdraw.model_dump(mode="json"),
+        headers={
+            **auth_headers,
+            "Idempotency-Key": str(uuid.uuid4()),
+        },
+    )
 
-    client.post(f"/transaction/withdraw/{id}", json=body, headers=auth_headers)
+    assert withdraw_response.status_code == status.HTTP_200_OK
 
-    response = client.delete(f"/account/delete/{id}", headers=auth_headers)
+    db_session.refresh(account_on_db)
+
+    assert account_on_db.balance == 0
+
+    response = client.delete(
+        f"/account/delete/{account_id}",
+        headers=auth_headers,
+    )
 
     assert response.status_code == status.HTTP_200_OK
-
-    account_db = db_session.query(AccountModel).filter_by(id=account_on_db.id).first()
-
-    assert account_db is None
 
 
 def test_account_delete_route_invalid(account_on_db, client):

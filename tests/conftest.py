@@ -20,7 +20,7 @@ crypt_context = CryptContext(schemes=["sha256_crypt"])
 
 
 @pytest.fixture()
-def db_session():
+def db_session(clean_database):
     session = Session()
 
     try:
@@ -32,7 +32,7 @@ def db_session():
 @pytest.fixture()
 def user_on_db(db_session):
     user = UserModel(
-        id=str(uuid.uuid4()),
+        id=uuid.uuid4(),
         name="Testing",
         cpf="529.982.247-25",
         password=crypt_context.hash("Testing7!"),
@@ -49,7 +49,7 @@ def user_on_db(db_session):
 @pytest.fixture()
 def another_user_on_db(db_session):
     user = UserModel(
-        id=str(uuid.uuid4()),
+        id=uuid.uuid4(),
         name="Other Another",
         cpf="123.456.789-09",
         password=crypt_context.hash("Testzing7!"),
@@ -83,7 +83,7 @@ def account_on_db(db_session, user_on_db):
 def another_account_on_db(db_session, user_on_db):
     account = AccountModel(
         id=uuid.uuid4(),
-        name="Antoher Testing",
+        name="Another Testing",
         balance=300.00,
         user_id=user_on_db.id,
     )
@@ -118,7 +118,8 @@ def clean_database():
     with engine.begin() as connection:
         connection.execute(
             text("""
-                TRUNCATE TABLE transactions,
+                TRUNCATE TABLE idempotency_keys,
+                               transactions,
                                accounts,
                                users
                 RESTART IDENTITY CASCADE
@@ -134,6 +135,14 @@ def auth_headers(user_on_db):
     token = create_access_token(user_id=user_on_db.id)
 
     return {"Authorization": f"Bearer {token}"}
+
+
+# idempotency
+
+
+@pytest.fixture()
+def idempotency_headers():
+    return {"Idempotency-Key": str(uuid.uuid4())}
 
 
 # app fixtures
@@ -181,6 +190,8 @@ def override_db(test_app):
 
 
 # admin
+
+
 @pytest.fixture
 def admin_on_db(db_session, user_on_db):
     admin = UserModel(
@@ -197,8 +208,7 @@ def admin_on_db(db_session, user_on_db):
 
     yield admin
 
-    db_session.delete(admin)
-    db_session.commit()
+    # A limpeza é realizada pela fixture clean_database.
 
 
 @pytest.fixture
@@ -220,6 +230,7 @@ def admin_test_transaction_id(
     client,
     account_on_db,
     regular_user_auth_headers,
+    idempotency_headers,
 ):
     account_id = str(account_on_db.id)
 
@@ -227,10 +238,13 @@ def admin_test_transaction_id(
         f"/transaction/deposit/{account_id}",
         json={
             "source_account_id": account_id,
-            "destination_account_id": account_id,
-            "amount": 100.00,
+            "destination_account_id": None,
+            "amount": "100.00",
         },
-        headers=regular_user_auth_headers,
+        headers={
+            **regular_user_auth_headers,
+            **idempotency_headers,
+        },
     )
 
     assert response.status_code == 200, response.text
