@@ -12,10 +12,9 @@ from app.auth.jwt import create_access_token
 from app.db.connection import Session, engine
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
-from app.types.user_role import UserRole
-
-from app.repository.transaction import TransactionRepository
 from app.repository.idempotency import IdempotencyRepository
+from app.repository.transaction import TransactionRepository
+from app.types.user_role import UserRole
 from app.use_cases.transaction import TransactionUseCase
 
 crypt_context = CryptContext(schemes=["sha256_crypt"])
@@ -256,18 +255,15 @@ def admin_test_transaction_id(
 
     return response.json()["id"]
 
+
 @pytest.fixture
 def mocked_transaction_use_case():
     session = MagicMock(spec=SQLAlchemySession)
 
-    transaction_repository = MagicMock(
-        spec=TransactionRepository
-    )
+    transaction_repository = MagicMock(spec=TransactionRepository)
     transaction_repository.db_session = session
 
-    idempotency_repository = MagicMock(
-        spec=IdempotencyRepository
-    )
+    idempotency_repository = MagicMock(spec=IdempotencyRepository)
     idempotency_repository.db_session = session
 
     use_case = TransactionUseCase(

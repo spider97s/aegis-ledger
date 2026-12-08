@@ -1,23 +1,20 @@
 import uuid
-
-import pytest
-from fastapi import HTTPException, status
-from pydantic import ValidationError
-
-from app.db.models import Account as AccountModel
-from app.db.models import Transaction as TransactionModel
-from app.repository.transaction import TransactionRepository
-from app.use_cases.transaction import TransactionUseCase
-
 from datetime import UTC, datetime
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
+from fastapi import HTTPException, status
+from pydantic import ValidationError
 from sqlalchemy.orm import Session as SQLAlchemySession
 
 from app.core.idempotency import generate_transaction_hash
+from app.db.models import Account as AccountModel
+from app.db.models import Transaction as TransactionModel
 from app.repository.idempotency import IdempotencyRepository
+from app.repository.transaction import TransactionRepository
+from app.use_cases.transaction import TransactionUseCase
 
 
 def test_transaction_transfer(db_session, account_on_db, account_on_db_different_user):
@@ -229,19 +226,11 @@ def test_transaction_withdraw_invalid(
 
 
 def test_transaction_use_case_different_sessions():
-    transaction_repository = MagicMock(
-        spec=TransactionRepository
-    )
-    transaction_repository.db_session = MagicMock(
-        spec=SQLAlchemySession
-    )
+    transaction_repository = MagicMock(spec=TransactionRepository)
+    transaction_repository.db_session = MagicMock(spec=SQLAlchemySession)
 
-    idempotency_repository = MagicMock(
-        spec=IdempotencyRepository
-    )
-    idempotency_repository.db_session = MagicMock(
-        spec=SQLAlchemySession
-    )
+    idempotency_repository = MagicMock(spec=IdempotencyRepository)
+    idempotency_repository.db_session = MagicMock(spec=SQLAlchemySession)
 
     with pytest.raises(
         ValueError,
@@ -252,12 +241,11 @@ def test_transaction_use_case_different_sessions():
             idempotency_repository=idempotency_repository,
         )
 
+
 def test_transfer_without_destination(
     mocked_transaction_use_case,
 ):
-    uc, session, transaction_rep, idempotency_rep = (
-        mocked_transaction_use_case
-    )
+    uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
 
     with pytest.raises(HTTPException) as exc:
         uc.transfer(
@@ -279,12 +267,11 @@ def test_transfer_without_destination(
 
     assert uc.replayed is False
 
+
 def test_idempotency_record_not_found(
     mocked_transaction_use_case,
 ):
-    uc, session, transaction_rep, idempotency_rep = (
-        mocked_transaction_use_case
-    )
+    uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
 
     idempotency_rep.reserve.return_value = True
     idempotency_rep.get.return_value = None
@@ -312,6 +299,7 @@ def test_idempotency_record_not_found(
 
     assert uc.replayed is False
 
+
 @pytest.mark.parametrize(
     "completed_at, response_body, status_code",
     [
@@ -333,9 +321,7 @@ def test_inconsistent_idempotency_record(
     response_body,
     status_code,
 ):
-    uc, session, transaction_rep, idempotency_rep = (
-        mocked_transaction_use_case
-    )
+    uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
 
     user_id = uuid.uuid4()
     account_id = uuid.uuid4()
@@ -380,9 +366,7 @@ def test_inconsistent_idempotency_record(
     idempotency_rep.reserve.assert_called_once()
     idempotency_rep.get.assert_called_once()
 
-    transaction_rep._get_acc_by_id.assert_called_once_with(
-        id=account_id
-    )
+    transaction_rep._get_acc_by_id.assert_called_once_with(id=account_id)
 
     transaction_rep.deposit.assert_not_called()
     transaction_rep.lock_accounts.assert_not_called()

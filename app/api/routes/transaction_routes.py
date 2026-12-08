@@ -67,7 +67,10 @@ def transfer(
     current_user: User = Depends(get_current_user),
 ):
     if data.destination_account_id is None:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Conta de destino obrigatória")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Conta de destino obrigatória",
+        )
 
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
