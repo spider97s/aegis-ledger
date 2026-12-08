@@ -8,14 +8,10 @@ from uuid import UUID
 
 
 def generate_request_hash(payload: dict) -> str:
-    serialized_payload = json.dumps(
-        payload,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
+    serialized = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
-
-    return hashlib.sha256(serialized_payload.encode("utf-8")).hexdigest()
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
 def generate_transaction_hash(
@@ -25,15 +21,14 @@ def generate_transaction_hash(
     amount: Decimal,
     destination_account_id: UUID | None = None,
 ) -> str:
-    payload = {
-        "operation": operation,
-        "source_account_id": str(source_account_id),
-        "destination_account_id": (
-            str(destination_account_id) if destination_account_id is not None else None
-        ),
-        "amount": format(
-            amount.normalize(), "f"
-        ),  # normalizar para evitar gerar hashes diferentes para operações equivlantes (100.00, 100.0, 100, são financeiramente equivalentes)
-    }
-
-    return generate_request_hash(payload)
+    # O schema valida precisão e escala antes desta chamada.
+    return generate_request_hash(
+        {
+            "operation": operation,
+            "source_account_id": str(source_account_id),
+            "destination_account_id": (
+                str(destination_account_id) if destination_account_id else None
+            ),
+            "amount": format(amount, ".2f"),
+        }
+    )
