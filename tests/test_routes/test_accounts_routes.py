@@ -45,9 +45,9 @@ def test_account_create_user_route_invalid(db_session, client):
 def test_account_update_name_route(db_session, account_on_db, auth_headers, client):
     id = jsonable_encoder(account_on_db.id)
 
-    body = {"name": "Testing Changes"}
+    body = {"id": id, "name": "Testing Changes"}
 
-    response = client.put(f"/account/update-name/{id}", json=body, headers=auth_headers)
+    response = client.put("/account/update-name", json=body, headers=auth_headers)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -68,9 +68,9 @@ def test_account_update_name_route_invalid(client):
 
     headers = {"Authorization": f"Bearer {token}"}
 
-    body = {"name": "Testing Changes"}
+    body = {"id": id, "name": "Testing Changes"}
 
-    response = client.put(f"/account/update-name/{id}", json=body, headers=headers)
+    response = client.put("/account/update-name", json=body, headers=headers)
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

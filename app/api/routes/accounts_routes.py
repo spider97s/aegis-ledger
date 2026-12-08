@@ -10,7 +10,7 @@ from app.repository.accounts import AccountRepository
 from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
 from app.use_cases.accounts import AccountUseCases
 
-router = APIRouter(prefix="/account")
+router = APIRouter(prefix="/account", tags=["Account"])
 
 
 @router.post(
@@ -30,13 +30,12 @@ def create_acount(
 
 
 @router.put(
-    "/update-name/{id}",
+    "/update-name",
     description="update account name",
     response_model=AccountOutput,
     status_code=status.HTTP_200_OK,
 )
 def update_name(
-    id: UUID,
     data: AccountUpdate,
     db_session: Session = Depends(get_db_session),
     current_user: User = Depends(get_current_user),
@@ -45,7 +44,7 @@ def update_name(
     uc = AccountUseCases(repository=rep)
 
     account_updated = uc.update_name(
-        account_id=id, name=data.name, user_id=current_user.id
+        account_id=data.id, name=data.name, user_id=current_user.id
     )
 
     return account_updated

@@ -13,7 +13,7 @@ from app.repository.user import UserRepository
 from app.schemas.user import UserCreate, UserLogin, UserOutput
 from app.use_cases.user import UserUseCases
 
-router = APIRouter(prefix="/user")
+router = APIRouter(prefix="/user", tags=["User"])
 
 
 @router.post(
