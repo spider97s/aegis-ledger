@@ -116,8 +116,15 @@ def test_account_delete_acc(db_session, account_on_db):
     trans_uc = TransactionUseCase(repository=trans_rep)
 
     trans_uc.withdraw(
-        source_account_id=account_on_db.id, amount=300, user_id=account_on_db.user_id
+        source_account_id=account_on_db.id,
+        amount=300,
+        user_id=account_on_db.user_id,
+        idempotency_key=uuid.uuid4(),
     )
+
+    db_session.refresh(account_on_db)
+
+    assert account_on_db.balance == 0
 
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)

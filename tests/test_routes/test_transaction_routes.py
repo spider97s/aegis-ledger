@@ -21,7 +21,9 @@ def test_transaction_deposit_route(db_session, account_on_db, auth_headers, clie
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{source_account_id}", json=body, headers=auth_headers
+        f"/transaction/deposit/{source_account_id}",
+        json=body,
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -50,7 +52,9 @@ def test_transaction_deposit_route_invalid(client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{source_account_id}", json=body, headers=headers
+        f"/transaction/deposit/{source_account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -70,7 +74,9 @@ def test_transaction_transfer_route(
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/transfer/{source_account_id}", json=body, headers=auth_headers
+        f"/transaction/transfer/{source_account_id}",
+        json=body,
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -102,7 +108,9 @@ def test_transaction_transfer_same_account_route(
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/transfer/{source_account_id}", json=body, headers=auth_headers
+        f"/transaction/transfer/{source_account_id}",
+        json=body,
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -131,7 +139,11 @@ def test_transaction_transfer_route_invalid(client):
 
     body = transaction.model_dump(mode="json")
 
-    response = client.post("/transaction/transfer", json=body, headers=headers)
+    response = client.post(
+        "/transaction/transfer",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
+    )
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
@@ -147,7 +159,9 @@ def test_transaction_withdraw_route(db_session, account_on_db, auth_headers, cli
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/withdraw/{source_account_id}", json=body, headers=auth_headers
+        f"/transaction/withdraw/{source_account_id}",
+        json=body,
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -176,7 +190,9 @@ def test_transaction_withdraw_route_invalid(account_on_db, client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/withdraw/{source_account_id}", json=body, headers=headers
+        f"/transaction/withdraw/{source_account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -194,7 +210,10 @@ def test_transaction_withdraw_route_invalid(account_on_db, client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/withdraw/{source_account_id}", json=body, headers=headers
+        f"/transaction/withdraw/{source_account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert response.json()["detail"] == "Saldo indisponível"

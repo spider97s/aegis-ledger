@@ -37,7 +37,9 @@ def test_transfer_non_exis_acc(db_session, user_on_db, client):  # melhorar esse
     body = deposit.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{account_id}", json=body, headers=headers
+        f"/transaction/deposit/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 2 - realiza depósito
     balance = client.get(f"/account/balance/{account_id}", headers=headers)
 
@@ -53,7 +55,9 @@ def test_transfer_non_exis_acc(db_session, user_on_db, client):  # melhorar esse
     body = transfer.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/transfer/{account_id}", json=body, headers=headers
+        f"/transaction/transfer/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 3 - transferência para conta inexistente
 
     assert response.status_code == status.HTTP_404_NOT_FOUND  # 4 - verifica o erro

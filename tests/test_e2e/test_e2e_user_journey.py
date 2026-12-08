@@ -1,3 +1,6 @@
+import uuid
+from decimal import Decimal
+
 from fastapi import status
 from fastapi.encoders import jsonable_encoder
 
@@ -62,7 +65,9 @@ def test_user_journey(db_session, account_on_db_different_user, client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/deposit/{account_id}", json=body, headers=headers
+        f"/transaction/deposit/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 4 - realiza depósito
 
     assert response.status_code == status.HTTP_200_OK
@@ -76,11 +81,13 @@ def test_user_journey(db_session, account_on_db_different_user, client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"/transaction/transfer/{account_id}", json=body, headers=headers
+        f"/transaction/transfer/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 5 - realiza transação
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.json()["amount"] == body["amount"]
+    assert Decimal(str(response.json()["amount"])) == transaction.amount
 
     response = client.get(
         f"account/balance/{account_id}", headers=headers
@@ -98,7 +105,9 @@ def test_user_journey(db_session, account_on_db_different_user, client):
     body = transaction.model_dump(mode="json")
 
     response = client.post(
-        f"transaction/withdraw/{account_id}", json=body, headers=headers
+        f"/transaction/withdraw/{account_id}",
+        json=body,
+        headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
     )  # 7 realiza saque
 
     assert response.status_code == status.HTTP_200_OK
