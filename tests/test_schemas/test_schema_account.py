@@ -74,11 +74,11 @@ def test_schema_account_output_invalid():
 
 
 def test_account_schema_account_update():
-    update = AccountUpdate(name="Testing")
+    update = AccountUpdate(id=uuid.uuid4(), name="Testing")
 
-    assert update.model_dump() == {"name": "Testing"}
+    assert update.model_dump() == {"id": update.id, "name": "Testing"}
 
 
 def test_account_schema_account_update_invalid():
     with pytest.raises(ValueError):
-        AccountUpdate(name="Testin12g!4")
+        AccountUpdate(id=1, name="Testin12g!4")

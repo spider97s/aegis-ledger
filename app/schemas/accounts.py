@@ -35,4 +35,5 @@ class AccountOutput(BaseModel):
 
 
 class AccountUpdate(BaseModel):
+    id: UUID
     name: AccountName
