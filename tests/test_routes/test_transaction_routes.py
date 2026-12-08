@@ -217,3 +217,22 @@ def test_transaction_withdraw_route_invalid(account_on_db, client):
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert response.json()["detail"] == "Saldo indisponível"
+
+
+def test_transaction_non_destinantion_id(account_on_db, auth_headers, client):
+    source_account_id = jsonable_encoder(account_on_db.id)
+
+    transaction = TransactionInput(
+        amount=100.0, source_account_id=account_on_db.id, destination_account_id=None
+    )
+
+    body = transaction.model_dump(mode="json")
+
+    response = client.post(
+        f"/transaction/transfer/{source_account_id}",
+        json=body,
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
+    )
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert response.json()["detail"] == "Conta de destino obrigatória"

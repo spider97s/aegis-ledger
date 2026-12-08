@@ -5,13 +5,17 @@ import pytest
 from fastapi.testclient import TestClient
 from passlib.context import CryptContext
 from sqlalchemy import text
+from sqlalchemy.orm import Session as SQLAlchemySession
 
 from app.api.main import create_app
 from app.auth.jwt import create_access_token
 from app.db.connection import Session, engine
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
+from app.repository.idempotency import IdempotencyRepository
+from app.repository.transaction import TransactionRepository
 from app.types.user_role import UserRole
+from app.use_cases.transaction import TransactionUseCase
 
 crypt_context = CryptContext(schemes=["sha256_crypt"])
 
@@ -250,3 +254,26 @@ def admin_test_transaction_id(
     assert response.status_code == 200, response.text
 
     return response.json()["id"]
+
+
+@pytest.fixture
+def mocked_transaction_use_case():
+    session = MagicMock(spec=SQLAlchemySession)
+
+    transaction_repository = MagicMock(spec=TransactionRepository)
+    transaction_repository.db_session = session
+
+    idempotency_repository = MagicMock(spec=IdempotencyRepository)
+    idempotency_repository.db_session = session
+
+    use_case = TransactionUseCase(
+        repository=transaction_repository,
+        idempotency_repository=idempotency_repository,
+    )
+
+    return (
+        use_case,
+        session,
+        transaction_repository,
+        idempotency_repository,
+    )
