@@ -9,13 +9,12 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
 
+from app.config.settings import settings
 from app.db.base import Base
 from app.db.models import Account, IdempotencyKey, Transaction, User
 from app.repository.idempotency import IdempotencyRepository
 from app.repository.transaction import TransactionRepository
 from app.use_cases.transaction import TransactionUseCase
-
-from app.config.settings import settings
 
 # apenas em camada de testes (PostgreSQL de testes)
 
@@ -23,16 +22,14 @@ from app.config.settings import settings
 @pytest.fixture
 def isolated_bank():
     if not settings.TEST_MODE:
-        pytest.fail(
-            "Os testes de idempotência exigem TEST_MODE=True"
-        )
+        pytest.fail("Os testes de idempotência exigem TEST_MODE=True")
 
     url = str(settings.DB_URL_TEST)
 
     engine = create_engine(
         url,
         isolation_level="READ COMMITTED",
-)
+    )
     schema = f"idem_test_{uuid4().hex}"
     try:
         with engine.begin() as conn:
