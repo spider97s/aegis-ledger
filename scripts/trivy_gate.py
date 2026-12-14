@@ -1,4 +1,5 @@
 """Evaluate unfiltered Trivy JSON reports without suppressing findings."""
+
 import argparse
 import json
 import sys
@@ -36,12 +37,16 @@ def load_policy(policy, today):
         decision = "pending review"
         if state == "approved":
             require(nonempty(entry.get("approved_by")), f"{cve}: missing reviewer")
-            require(nonempty(entry.get("justification")), f"{cve}: missing justification")
+            require(
+                nonempty(entry.get("justification")), f"{cve}: missing justification"
+            )
             approved_on = date.fromisoformat(entry["approved_on"])
             expires_on = date.fromisoformat(entry["expires_on"])
             require(approved_on <= today, f"{cve}: future approval")
-            require(0 < (expires_on - approved_on).days <= 30,
-                    f"{cve}: validity must be between 1 and 30 days")
+            require(
+                0 < (expires_on - approved_on).days <= 30,
+                f"{cve}: validity must be between 1 and 30 days",
+            )
             decision = "approved" if today < expires_on else "expired"
         packages = entry.get("packages")
         require(isinstance(packages, list) and packages, f"{cve}: missing packages")
@@ -50,9 +55,12 @@ def load_policy(policy, today):
             name = package.get("package")
             version = package.get("installed_version")
             status = package.get("status")
-            require(nonempty(name) and nonempty(version)
-                    and status in ("affected", "fix_deferred"),
-                    f"{cve}: invalid package scope")
+            require(
+                nonempty(name)
+                and nonempty(version)
+                and status in ("affected", "fix_deferred"),
+                f"{cve}: invalid package scope",
+            )
             key = (kind, cve, name, version, status)
             require(key not in decisions, f"{cve}: duplicate exception")
             decisions[key] = decision
@@ -72,8 +80,10 @@ def evaluate(report, decisions, label):
     results = report.get("Results")
     require(isinstance(results, list) and results, f"{label}: missing scan results")
     require(all(isinstance(result, dict) for result in results), "Invalid result")
-    require(any(r.get("Class") == "os-pkgs" and r.get("Type") == "debian"
-                for r in results), f"{label}: missing Debian OS scan result")
+    require(
+        any(r.get("Class") == "os-pkgs" and r.get("Type") == "debian" for r in results),
+        f"{label}: missing Debian OS scan result",
+    )
     blocked = allowed = 0
     for result in results:
         kind = result.get("Type")
@@ -85,14 +95,20 @@ def evaluate(report, decisions, label):
         for vuln in collection(result, "Vulnerabilities"):
             require(isinstance(vuln, dict), "Invalid vulnerability record")
             severity = vuln.get("Severity")
-            require(severity in ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"),
-                    "Missing or invalid severity")
+            require(
+                severity in ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"),
+                "Missing or invalid severity",
+            )
             if severity not in ("HIGH", "CRITICAL"):
                 continue
-            cve, name, version = (vuln.get(field) for field in
-                                  ("VulnerabilityID", "PkgName", "InstalledVersion"))
-            require(all(nonempty(v) for v in (cve, name, version)),
-                    "Incomplete vulnerability record")
+            cve, name, version = (
+                vuln.get(field)
+                for field in ("VulnerabilityID", "PkgName", "InstalledVersion")
+            )
+            require(
+                all(nonempty(v) for v in (cve, name, version)),
+                "Incomplete vulnerability record",
+            )
             fixed = vuln.get("FixedVersion") or ""
             require(isinstance(fixed, str), "Invalid FixedVersion")
             status = vuln.get("Status")
@@ -124,8 +140,9 @@ def main():
     try:
         today = datetime.now(timezone.utc).date()
         decisions = load_policy(load_json(args.policy), today)
-        blocked = sum(evaluate(load_json(path), decisions, path)
-                      for path in args.reports)
+        blocked = sum(
+            evaluate(load_json(path), decisions, path) for path in args.reports
+        )
         return int(blocked > 0)
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"Security gate error: {error}", file=sys.stderr)

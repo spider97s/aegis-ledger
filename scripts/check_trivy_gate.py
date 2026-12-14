@@ -11,27 +11,41 @@ class GateTests(unittest.TestCase):
 
     def setUp(self):
         self.finding = {
-            "Severity": "HIGH", "Status": "affected",
-            "VulnerabilityID": "CVE-test", "PkgName": "example",
-            "InstalledVersion": "1.0", "FixedVersion": "",
+            "Severity": "HIGH",
+            "Status": "affected",
+            "VulnerabilityID": "CVE-test",
+            "PkgName": "example",
+            "InstalledVersion": "1.0",
+            "FixedVersion": "",
         }
         self.entry = {
-            "type": "debian", "vulnerability_id": "CVE-test",
-            "packages": [{"package": "example", "installed_version": "1.0",
-                          "status": "affected"}],
-            "review_status": "approved", "approved_by": "reviewer",
+            "type": "debian",
+            "vulnerability_id": "CVE-test",
+            "packages": [
+                {"package": "example", "installed_version": "1.0", "status": "affected"}
+            ],
+            "review_status": "approved",
+            "approved_by": "reviewer",
             "justification": "Example used only in the unit test.",
-            "approved_on": "2026-12-01", "expires_on": "2026-12-31",
+            "approved_on": "2026-12-01",
+            "expires_on": "2026-12-31",
         }
 
     def evaluate(self, vulnerabilities=None, secrets=None):
-        decisions = load_policy({"schema_version": 1, "exceptions": [self.entry]},
-                                self.today)
-        report = {"SchemaVersion": 2, "Results": [
-            {"Type": "debian", "Class": "os-pkgs",
-             "Vulnerabilities": vulnerabilities or []},
-            {"Class": "secret", "Secrets": secrets or []},
-        ]}
+        decisions = load_policy(
+            {"schema_version": 1, "exceptions": [self.entry]}, self.today
+        )
+        report = {
+            "SchemaVersion": 2,
+            "Results": [
+                {
+                    "Type": "debian",
+                    "Class": "os-pkgs",
+                    "Vulnerabilities": vulnerabilities or [],
+                },
+                {"Class": "secret", "Secrets": secrets or []},
+            ],
+        }
         with contextlib.redirect_stdout(io.StringIO()):
             return evaluate(report, decisions, "test")
 
