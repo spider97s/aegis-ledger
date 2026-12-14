@@ -1,0 +1,43 @@
+# Git
+.git
+.github
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Testes
+tests/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Qualidade de código
+.ruff_cache/
+.mypy_cache/
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Documentação
+README.md
+docs/
+
+# Docker Compose
+docker-compose*.yml
