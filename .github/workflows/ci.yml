@@ -15,6 +15,9 @@ on:
       - ".github/workflows/**"
       - "Dockerfile"
       - "docker-compose.yml"
+      - "docker-compose.smoke.yml"
+      - "scripts/smoke_test.sh"
+      - ".dockerignore"
       - ".env.example"
 
   pull_request:
@@ -31,6 +34,9 @@ on:
       - ".github/workflows/**"
       - "Dockerfile"
       - "docker-compose.yml"
+      - "docker-compose.smoke.yml"
+      - "scripts/smoke_test.sh"
+      - ".dockerignore"
       - ".env.example"
 
 # cancela execuções antigas da mesma branch ou pull request
@@ -200,9 +206,13 @@ jobs:
             --cov=app \
             --cov-report=term-missing \
             --cov-fail-under=95
+
+  # JOB 3 - ENTREGA CONTÍNUA
+
   delivery:
     name: Continuous Delivery
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     needs:
       - quality-security
@@ -222,6 +232,21 @@ jobs:
         id: image
         run: |
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      # habilita o armazenamento local de imagens multi-arquitetura e atestações
+      - name: Set up Docker with containerd
+        uses: docker/setup-docker-action@v5
+        with:
+          daemon-config: |
+            {
+              "features": {
+                "containerd-snapshotter": true
+              }
+            }
+
+      - name: Set up Docker Compose
+        uses: docker/setup-compose-action@v2
 
       # configurações para build multi-arquitetura
       - name: Set up QEMU
@@ -230,6 +255,84 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      # constrói uma única vez e carrega a imagem localmente, sem publicar
+      - name: Build image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.image.outputs.ref }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          provenance: mode=min
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # valida o CMD, as migrations, o PostgreSQL e o Redis da imagem
+      - name: Smoke test (AMD64)
+        env:
+          SMOKE_IMAGE: ${{ steps.image.outputs.ref }}
+          SMOKE_PLATFORM: linux/amd64
+        run: bash scripts/smoke_test.sh
+
+      - name: Smoke test (ARM64)
+        env:
+          SMOKE_IMAGE: ${{ steps.image.outputs.ref }}
+          SMOKE_PLATFORM: linux/arm64
+        run: bash scripts/smoke_test.sh
+
+      # exporta cada arquitetura separadamente para que o Trivy não analise
+      # somente a arquitetura nativa do runner
+      - name: Export images for security scan
+        id: export
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          docker image save --platform linux/amd64 -o "$RUNNER_TEMP/sistema-amd64.tar" "$IMAGE"
+          docker image save --platform linux/arm64 -o "$RUNNER_TEMP/sistema-arm64.tar" "$IMAGE"
+
+      # bloqueia vulnerabilidades HIGH e CRITICAL, inclusive sem correção disponível
+      - name: Trivy scan (AMD64)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          input: ${{ runner.temp }}/sistema-amd64.tar
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "1"
+          format: table
+          output: ${{ runner.temp }}/trivy-amd64.txt
+
+      - name: Trivy scan (ARM64)
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          input: ${{ runner.temp }}/sistema-arm64.tar
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "1"
+          format: table
+          output: ${{ runner.temp }}/trivy-arm64.txt
+          skip-setup-trivy: true
+
+      # disponibiliza os relatórios mesmo quando algum scan falha
+      - name: Upload Trivy reports
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports
+          path: |
+            ${{ runner.temp }}/trivy-amd64.txt
+            ${{ runner.temp }}/trivy-arm64.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      # a autenticação e publicação só ocorrem após todos os testes e scans
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
         with:
@@ -237,25 +340,40 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }} # disponibilizdo automaticamente pelo github, não precisa criar
 
-      - name: Build and publish image
-        id: build
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          platforms: linux/amd64,linux/arm64
-          tags: |
-            ${{ steps.image.outputs.name }}:${{ github.sha }}
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      # publica a MESMA imagem validada, sem reconstruir e sem filtrar plataforma
+      - name: Publish validated image
+        id: publish
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          docker push "$IMAGE"
+          # consulta o digest real da imagem publicada no registry
+          manifest="$(docker buildx imagetools inspect "$IMAGE")"
+          printf '%s\n' "$manifest"
+          # confirma que o índice publicado contém as duas plataformas
+          docker buildx imagetools inspect --raw "$IMAGE" | jq -e '
+            [.manifests[] | select(.platform.os == "linux") | .platform.architecture] as $arch
+            | ($arch | index("amd64")) != null and ($arch | index("arm64")) != null
+          ' > /dev/null
+          digest="$(awk '$1 == "Digest:" {print $2; exit}' <<< "$manifest")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
       - name: Delivery summary
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
         run: |
-          echo "## Image published" >> "$GITHUB_STEP_SUMMARY"
-          echo '${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Image published"
+            echo "- Tag: \`$IMAGE_REF\`"
+            echo "- Digest: \`$IMAGE_NAME@$IMAGE_DIGEST\`"
+            echo "- Platforms: linux/amd64, linux/arm64"
+            echo "- Smoke tests: passed"
+            echo "- Trivy: passed"
+          } >> "$GITHUB_STEP_SUMMARY"
 
         # a imagem será publicada utilizando SHA do commit como tag
-        # ex: ghcr.io/usuario/sistemabanco@sha256:1234567890abcdef...
+        # ex: ghcr.io/usuario/sistemabanco:1234567890abcdef...
         # cada build também possui um digest: ghcr.io/usuario/sistemabanco@sha256:abcdef1234567890...
