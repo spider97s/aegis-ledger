@@ -46,3 +46,7 @@ logs/*
 # Arquivos pessoais
 xt.txt
 req.txt
+
+# Relatórios locais de segurança
+trivy-local.json
+sbom-local.json

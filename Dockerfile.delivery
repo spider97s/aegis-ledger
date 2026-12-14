@@ -1,0 +1,69 @@
+# syntax=docker/dockerfile:1
+
+# Base atualizada, compartilhada entre builder e runtime.
+FROM python:3.14-slim-trixie AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Instala as atualizações disponíveis na distribuição, sem misturar releases.
+# O job de Delivery usa pull: true e no-cache-filters: base.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
+# Poetry existe apenas durante a construção.
+FROM base AS builder
+
+ARG POETRY_VERSION=2.5.1
+WORKDIR /app
+
+RUN python -m venv /opt/poetry \
+    && /opt/poetry/bin/python -m pip install --no-cache-dir "poetry==${POETRY_VERSION}" \
+    && python -m venv /opt/venv
+
+# O ambiente ativo de runtime é separado do ambiente do Poetry.
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:$PATH" \
+    POETRY_VIRTUALENVS_CREATE=false \
+    POETRY_NO_INTERACTION=1
+
+COPY pyproject.toml poetry.lock ./
+
+# Respeita o lockfile e exclui dependências de desenvolvimento.
+RUN /opt/poetry/bin/poetry install --only main --no-root --no-ansi \
+    && python -m pip check \
+    && command -v uvicorn \
+    && command -v alembic
+
+# Imagem distribuída: sem Poetry, sem código de testes e sem root.
+FROM base AS runtime
+
+WORKDIR /app
+
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:$PATH" \
+    HOME=/home/sistemabanco
+
+COPY --from=builder /opt/venv /opt/venv
+
+COPY app/ ./app/
+COPY migrations/ ./migrations/
+COPY alembic.ini ./
+
+# A aplicação só precisa escrever no diretório de logs.
+RUN groupadd --system --gid 10001 sistemabanco \
+    && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/sistemabanco sistemabanco \
+    && mkdir -p /app/logs \
+    && chown 10001:10001 /app/logs
+
+# Remove gerenciadores de pacotes desnecessários no runtime
+RUN /opt/venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip
+
+USER 10001:10001
+EXPOSE 8000
+
+CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
