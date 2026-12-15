@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "exceptions": [
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2025-69720",
+      "packages": [
+        {
+          "package": "libncursesw6",
+          "installed_version": "6.5+20250216-2",
+          "status": "affected"
+        },
+        {
+          "package": "libtinfo6",
+          "installed_version": "6.5+20250216-2",
+          "status": "affected"
+        },
+        {
+          "package": "ncurses-base",
+          "installed_version": "6.5+20250216-2",
+          "status": "affected"
+        },
+        {
+          "package": "ncurses-bin",
+          "installed_version": "6.5+20250216-2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-119373",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-119374",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-119379",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-16742",
+      "packages": [
+        {
+          "package": "libsystemd0",
+          "installed_version": "257.13-1~deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libudev1",
+          "installed_version": "257.13-1~deb13u1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-54369",
+      "packages": [
+        {
+          "package": "libacl1",
+          "installed_version": "2.3.2-2+b1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-76642",
+      "packages": [
+        {
+          "package": "bsdutils",
+          "installed_version": "1:2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libblkid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "liblastlog2-2",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libmount1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libsmartcols1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libuuid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "login",
+          "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "mount",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "util-linux",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-78408",
+      "packages": [
+        {
+          "package": "bsdutils",
+          "installed_version": "1:2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libblkid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "liblastlog2-2",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libmount1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libsmartcols1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libuuid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "login",
+          "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "mount",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "util-linux",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-78409",
+      "packages": [
+        {
+          "package": "bsdutils",
+          "installed_version": "1:2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libblkid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "liblastlog2-2",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libmount1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libsmartcols1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libuuid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "login",
+          "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "mount",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "util-linux",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-78410",
+      "packages": [
+        {
+          "package": "bsdutils",
+          "installed_version": "1:2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libblkid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "liblastlog2-2",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libmount1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libsmartcols1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "libuuid1",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "login",
+          "installed_version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "mount",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        },
+        {
+          "package": "util-linux",
+          "installed_version": "2.41.5-0+deb13u1",
+          "status": "affected"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-9538",
+      "packages": [
+        {
+          "package": "perl-base",
+          "installed_version": "5.40.1-6+deb13u1",
+          "status": "fix_deferred"
+        }
+      ],
+      "review_status": "pending",
+      "approved_by": null,
+      "justification": null,
+      "approved_on": null,
+      "expires_on": null
+    }
+  ]
+}

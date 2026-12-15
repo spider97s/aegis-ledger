@@ -1,0 +1,76 @@
+# FRAGMENTO: substitua os passos Trivy scan e Upload Trivy reports
+# do job delivery existente, não crie um workflow independente.
+      - name: Trivy scan (AMD64)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IGNOREFILE: /dev/null
+        with:
+          version: v0.77.0
+          scan-type: image
+          input: ${{ runner.temp }}/sistema-amd64.tar
+          scanners: vuln,secret
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "0"
+          format: json
+          output: ${{ runner.temp }}/trivy-amd64.json
+
+      - name: Trivy scan (ARM64)
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IGNOREFILE: /dev/null
+        with:
+          version: v0.77.0
+          scan-type: image
+          input: ${{ runner.temp }}/sistema-arm64.tar
+          scanners: vuln,secret
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "0"
+          format: json
+          output: ${{ runner.temp }}/trivy-arm64.json
+          skip-setup-trivy: true
+
+      - name: Security gate (AMD64 and ARM64)
+        run: |
+          python3 scripts/check_trivy_gate.py
+          python3 scripts/trivy_gate.py --policy security/trivy-policy.json \
+            "$RUNNER_TEMP/trivy-amd64.json" "$RUNNER_TEMP/trivy-arm64.json"
+
+      # Remove potential secret contents from artifacts, keeping vulnerability data.
+      - name: Prepare Trivy reports for upload
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          for arch in ("amd64", "arm64"):
+              source = root / f"trivy-{arch}.json"
+              if not source.is_file():
+                  continue
+              report = json.loads(source.read_text())
+              for result in report.get("Results") or []:
+                  if "Secrets" in result:
+                      result["Secrets"] = [
+                          {"RuleID": s.get("RuleID"), "Severity": s.get("Severity")}
+                          for s in result["Secrets"] or []
+                      ]
+              (root / f"trivy-{arch}-artifact.json").write_text(
+                  json.dumps(report, indent=2)
+              )
+          PY
+
+      - name: Upload Trivy reports
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports
+          path: |
+            ${{ runner.temp }}/trivy-amd64-artifact.json
+            ${{ runner.temp }}/trivy-arm64-artifact.json
+          if-no-files-found: warn
+          retention-days: 14
