@@ -307,60 +307,52 @@ jobs:
           docker image save --platform linux/arm64 -o "$RUNNER_TEMP/sistema-arm64.tar" "$IMAGE"
 
       # bloqueia vulnerabilidades HIGH e CRITICAL, inclusive sem correção disponível
-      - name: Trivy scan (AMD64)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          input: ${{ runner.temp }}/sistema-amd64.tar
-          severity: HIGH,CRITICAL
-          ignore-unfixed: false
-          exit-code: "1"
-          format: table
-          output: ${{ runner.temp }}/trivy-amd64.txt
-
-      - name: Trivy scan (AMD64)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        env:
-          TRIVY_IGNOREFILE: /dev/null
+      # Instala uma versão específica do Trivy
+      - name: Setup Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
           version: v0.77.0
-          scan-type: image
-          input: ${{ runner.temp }}/sistema-amd64.tar
-          scanners: vuln,secret
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          ignore-unfixed: false
-          exit-code: "0"
-          format: json
-          output: ${{ runner.temp }}/trivy-amd64.json
+          cache: true
 
-      - name: Trivy scan (ARM64)
-        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        env:
-          TRIVY_IGNOREFILE: /dev/null
-        with:
-          version: v0.77.0
-          scan-type: image
-          input: ${{ runner.temp }}/sistema-arm64.tar
-          scanners: vuln,secret
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          ignore-unfixed: false
-          exit-code: "0"
-          format: json
-          output: ${{ runner.temp }}/trivy-arm64.json
-          skip-setup-trivy: true
-
-      - name: Validate Trivy reports # valida reports
+      # Confirma a versão instalada
+      - name: Validate Trivy version
         run: |
           trivy --version
-          test -s "$RUNNER_TEMP/trivy-amd64.json"
-          test -s "$RUNNER_TEMP/trivy-arm64.json"
+          trivy --version | grep -Fx 'Version: 0.77.0'
+
+      # Analisa as imagens exportadas
+      - name: Trivy scan (Multiarch)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for arch in amd64 arm64; do
+            echo "Scanning linux/$arch"
+
+            trivy image \
+              --input "$RUNNER_TEMP/sistema-$arch.tar" \
+              --scanners vuln,secret \
+              --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
+              --ignore-unfixed=false \
+              --ignorefile /dev/null \
+              --exit-code 0 \
+              --format json \
+              --output "$RUNNER_TEMP/trivy-$arch.json"
+
+            test -s "$RUNNER_TEMP/trivy-$arch.json"
+          done
 
       - name: Security gate (AMD64 and ARM64)
         run: |
           python3 scripts/check_trivy_gate.py
           python3 scripts/trivy_gate.py --policy security/trivy-policy.json \
             "$RUNNER_TEMP/trivy-amd64.json" "$RUNNER_TEMP/trivy-arm64.json"
+
+      - name: Validate Trivy reports # valida reports
+        run: |
+          trivy --version
+          test -s "$RUNNER_TEMP/trivy-amd64.json"
+          test -s "$RUNNER_TEMP/trivy-arm64.json"
 
       # Remove potential secret contents from artifacts, keeping vulnerability data.
       - name: Prepare Trivy reports for upload
