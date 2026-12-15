@@ -8,7 +8,11 @@ services:
       POSTGRES_PASSWORD: smoke-only-password
       POSTGRES_DB: main_smoke
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB",
+        ]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -56,3 +60,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
