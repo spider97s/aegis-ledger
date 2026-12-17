@@ -50,3 +50,7 @@ req.txt
 # Relatórios locais de segurança
 trivy-local.json
 sbom-local.json
+
+# Software Bill of Materials (SBOM)
+sbom/*
+!sbom/.gitkeep
