@@ -11,7 +11,10 @@ ENV PYTHONUNBUFFERED=1 \
 # Instala as atualizações disponíveis na distribuição, sem misturar releases.
 # O job de Delivery usa pull: true e no-cache-filters: base.
 RUN apt-get update \
-    && apt-get upgrade -y \
+    && apt-get dist-upgrade -y --no-remove \
+    && apt-get install -y --only-upgrade --no-install-recommends \
+        dpkg libsqlite3-0 login.defs passwd \
+    && dpkg-query -W dpkg libsqlite3-0 login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 # Poetry existe apenas durante a construção.

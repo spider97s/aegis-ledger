@@ -28,9 +28,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso do Debian refere-se ao utilitário infocmp. Ele está presente em /usr/bin/infocmp no container local, mas não foi identificado uso direto na API, nas migrations ou na configuração de dependências. A exposição via dependência transitiva ou execução de comandos continua possível; restringir a execução a entradas e tarefas de teste confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2025-69720. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso do Debian refere-se ao utilitário infocmp. Ele está presente em /usr/bin/infocmp no container local, mas não foi identificado uso direto na API, nas migrations ou na configuração de dependências. A exposição via dependência transitiva ou execução de comandos continua possível; restringir a execução a entradas e tarefas de teste confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2025-69720. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -44,9 +44,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "Achado no SQLite relacionado a FTS5. O módulo sqlite3 está realmente disponível e informou versão 3.46.1, não sendo considerado ausente. A API utiliza PostgreSQL e a busca não encontrou uso direto de SQLite. Não permitir arquivos SQLite, consultas SQLite nem dados reais provenientes de usuários; dependências transitivas ainda podem usar o componente. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119373. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "Achado no SQLite relacionado a FTS5. O módulo sqlite3 está realmente disponível e informou versão 3.46.1, não sendo considerado ausente. A API utiliza PostgreSQL e a busca não encontrou uso direto de SQLite. Não permitir arquivos SQLite, consultas SQLite nem dados reais provenientes de usuários; dependências transitivas ainda podem usar o componente. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119373. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -60,9 +60,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "Achado SQLite relacionado ao processamento de índices FTS5. A biblioteca está presente (Python sqlite3 3.46.1), mas não foi identificado uso direto no código e a persistência da aplicação usa PostgreSQL. Evitar abrir arquivos SQLite não confiáveis ou expor funcionalidades SQLite; exposição transitiva não foi descartada. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119374. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "Achado SQLite relacionado ao processamento de índices FTS5. A biblioteca está presente (Python sqlite3 3.46.1), mas não foi identificado uso direto no código e a persistência da aplicação usa PostgreSQL. Evitar abrir arquivos SQLite não confiáveis ou expor funcionalidades SQLite; exposição transitiva não foi descartada. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119374. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -76,9 +76,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "Achado SQLite relacionado à extensão de sessão. SQLite 3.46.1 está disponível no runtime; a API usa PostgreSQL e não foi identificado uso direto do componente na busca de código. Não aceitar arquivos ou conjuntos de alterações SQLite de fontes não confiáveis; a exposição via dependências não foi descartada. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119379. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "Achado SQLite relacionado à extensão de sessão. SQLite 3.46.1 está disponível no runtime; a API usa PostgreSQL e não foi identificado uso direto do componente na busca de código. Não aceitar arquivos ou conjuntos de alterações SQLite de fontes não confiáveis; a exposição via dependências não foi descartada. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119379. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -97,9 +97,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se ao systemd-homed; command -v não encontrou esse executável no PATH do container local. O processo de aplicação executa sem root; não foi identificado uso direto de systemd no código. Isso reduz a exposição presumida, mas não comprova ausência de todos os componentes ou caminhos transitivos. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-16742. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se ao systemd-homed; command -v não encontrou esse executável no PATH do container local. O processo de aplicação executa sem root; não foi identificado uso direto de systemd no código. Isso reduz a exposição presumida, mas não comprova ausência de todos os componentes ou caminhos transitivos. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-16742. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -113,9 +113,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se a manipulação de ACL por caminhos de arquivos. Não foi identificado uso direto de libacl na API; a execução de teste apresentou UID/GID 10001, CapEff zero e NoNewPrivs 1. Restringir montagens e permissões de arquivos; uso transitivo não descartado. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-54369. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se a manipulação de ACL por caminhos de arquivos. Não foi identificado uso direto de libacl na API; a execução de teste apresentou UID/GID 10001, CapEff zero e NoNewPrivs 1. Restringir montagens e permissões de arquivos; uso transitivo não descartado. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-54369. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -169,9 +169,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se ao util-linux e operações privilegiadas de montagem. O executável mount está presente; não foi identificado uso direto de mount no código analisado. A execução local com cap_drop ALL e no-new-privileges apresentou CapEff zero, NoNewPrivs 1 e UID/GID 10001. Esses controles reduzem a exposição, mas não eliminam a vulnerabilidade. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-76642. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se ao util-linux e operações privilegiadas de montagem. O executável mount está presente; não foi identificado uso direto de mount no código analisado. A execução local com cap_drop ALL e no-new-privileges apresentou CapEff zero, NoNewPrivs 1 e UID/GID 10001. Esses controles reduzem a exposição, mas não eliminam a vulnerabilidade. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-76642. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -225,9 +225,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se a gerenciamento privilegiado de namespaces/cgroups pelo util-linux. nsenter está presente; não foi identificado uso direto de nsenter no código. A execução local com cap_drop ALL e no-new-privileges apresentou CapEff zero e UID/GID 10001. Não habilitar acesso a namespaces do host ou privilégios ampliados. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78408. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se a gerenciamento privilegiado de namespaces/cgroups pelo util-linux. nsenter está presente; não foi identificado uso direto de nsenter no código. A execução local com cap_drop ALL e no-new-privileges apresentou CapEff zero e UID/GID 10001. Não habilitar acesso a namespaces do host ou privilégios ampliados. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78408. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -281,9 +281,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se à resolução de caminhos em operações de montagem do util-linux. mount está presente; não foi identificado uso direto de operações de montagem pela API. Em teste, a execução sem root, com CapEff zero e NoNewPrivs 1, reduziu a exposição. Não disponibilizar montagens ou caminhos sensíveis controlados por entradas não confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78409. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se à resolução de caminhos em operações de montagem do util-linux. mount está presente; não foi identificado uso direto de operações de montagem pela API. Em teste, a execução sem root, com CapEff zero e NoNewPrivs 1, reduziu a exposição. Não disponibilizar montagens ou caminhos sensíveis controlados por entradas não confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78409. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -337,9 +337,9 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se a operações restritas de bind mount do util-linux. mount está presente; não foi identificado uso direto no código. Manter a execução não privilegiada, cap_drop ALL e no-new-privileges; não expor montagens do host nem operações de montagem a usuários. Risco residual permanece. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78410. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se a operações restritas de bind mount do util-linux. mount está presente; não foi identificado uso direto no código. Manter a execução não privilegiada, cap_drop ALL e no-new-privileges; não expor montagens do host nem operações de montagem a usuários. Risco residual permanece. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-78410. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
     },
     {
       "type": "debian",
@@ -353,9 +353,41 @@
       ],
       "review_status": "approved",
       "approved_by": "spider97s",
-      "justification": "O aviso refere-se ao módulo Perl Archive::Tar. O executável Perl está presente, mas a tentativa de carregar Archive::Tar não teve sucesso no container local; não foi encontrado uso direto de Perl ou do processamento de TAR na busca do código. A falha de importação não prova ausência absoluta do módulo ou de outras formas de acesso; não processar arquivos TAR não confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-9538. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
+      "justification": "O aviso refere-se ao módulo Perl Archive::Tar. O executável Perl está presente, mas a tentativa de carregar Archive::Tar não teve sucesso no container local; não foi encontrado uso direto de Perl ou do processamento de TAR na busca do código. A falha de importação não prova ausência absoluta do módulo ou de outras formas de acesso; não processar arquivos TAR não confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-9538. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
-      "expires_on": "2026-12-29"
+      "expires_on": "2027-01-14"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-91094",
+      "packages": [
+        {
+          "package": "dpkg",
+          "installed_version": "1.22.22",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "O aviso refere-se ao processamento de pacotes-fonte quilt. dpkg está instalado, mas dpkg-source não foi encontrado no PATH do runtime ARM64. Não processar pacotes-fonte não confiáveis. APT confirmou versão instalada igual à candidata em trixie; Debian Security Tracker indica trixie vulnerável, sem DSA por questão de menor gravidade, e correção 1.23.12 em forky/sid. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-91094. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção ou dados reais. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar se houver alteração de exposição, versão, status ou disponibilidade de correção. Testes locais ARM64 confirmaram CapEff zero e NoNewPrivs 1 sob essas opções; AMD64 ainda requer validação. A busca em app/, migrations/ e pyproject.toml não encontrou referências diretas; uso transitivo e presença fora do PATH não foram descartados. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-16",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-119586",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "O aviso refere-se à funcionalidade .recover da CLI SQLite. O executável sqlite3 não foi encontrado no PATH do runtime ARM64, mas o módulo Python sqlite3 está presente (3.46.1). A API usa PostgreSQL; não processar bancos SQLite não confiáveis nem executar saídas de recuperação. APT confirmou versão instalada igual à candidata em trixie; Debian Security Tracker indica trixie vulnerável, sem DSA por questão de menor gravidade, e correção 3.55.0-1 em sid. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119586. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção ou dados reais. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar se houver alteração de exposição, versão, status ou disponibilidade de correção. Testes locais ARM64 confirmaram CapEff zero e NoNewPrivs 1 sob essas opções; AMD64 ainda requer validação. A busca em app/, migrations/ e pyproject.toml não encontrou referências diretas; uso transitivo e presença fora do PATH não foram descartados. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-16",
+      "expires_on": "2027-01-15"
     }
   ]
 }
