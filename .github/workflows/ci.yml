@@ -22,6 +22,7 @@ on:
       - "Dockerfile.delivery"
       - "scripts/trivy_gate.py"
       - "scripts/check_trivy_gate.py"
+      - "scripts/validate_sbom.py"
       - "security/**"
 
   pull_request:
@@ -45,6 +46,7 @@ on:
       - "Dockerfile.delivery"
       - "scripts/trivy_gate.py"
       - "scripts/check_trivy_gate.py"
+      - "scripts/validate_sbom.py"
       - "security/**"
 
 # cancela execuções antigas da mesma branch ou pull request
@@ -92,13 +94,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
 
       - name: Install dependencies # instala somente se necessário
         if: steps.poetry-cache.outputs.cache-hit != 'true'
         run: |
           poetry install \
-            --with dev \
+            --with dev,security \
             --no-root \
             --no-interaction \
             --no-ansi
@@ -191,13 +193,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
 
       - name: Install dependencies # instala somente se necessário
         if: steps.poetry-cache.outputs.cache-hit != 'true'
         run: |
           poetry install \
-            --with dev \
+            --with dev,security \
             --no-root \
             --no-interaction \
             --no-ansi
@@ -214,3 +216,13 @@ jobs:
             --cov=app \
             --cov-report=term-missing \
             --cov-fail-under=95
+
+      # exige cobertura completa de linhas e branches do validador SBOM
+      - name: Run SBOM validator tests with coverage
+        run: |
+          poetry run pytest -q \
+            tests/test_security/test_validate_sbom.py \
+            --cov=scripts.validate_sbom \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-fail-under=100

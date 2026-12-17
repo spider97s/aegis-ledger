@@ -155,7 +155,40 @@ jobs:
             echo "linux/$arch: $(jq '.components | length' "$RUNNER_TEMP/sbom-$arch.cdx.json") components"
           done
 
-      # Analisa as imagens exportadas
+      # Usa a versão Python exigida pelos marcadores do lockfile exportado.
+      - name: Set up Python for SBOM validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # Configura um ambiente isolado com dependências fixadas e verificadas.
+      - name: Setup SBOM validator
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m venv "$RUNNER_TEMP/sbom-validator"
+
+          "$RUNNER_TEMP/sbom-validator/bin/python" -m pip install \
+              --disable-pip-version-check \
+              --require-hashes \
+              --no-deps \
+              -r security/requirements-sbom.txt
+
+          "$RUNNER_TEMP/sbom-validator/bin/python" -m pip check
+          "$RUNNER_TEMP/sbom-validator/bin/python" -c 'from jsonschema import FormatChecker; from referencing import Registry; assert {"date-time", "uri"} <= FormatChecker().checkers.keys()'
+
+      # Valida os inventários AMD64 e ARM64 contra o schema oficial CycloneDX.
+      - name: Validate CycloneDX Schema (Multiarch)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          "$RUNNER_TEMP/sbom-validator/bin/python" \
+              scripts/validate_sbom.py \
+              "$RUNNER_TEMP/sbom-amd64.cdx.json" \
+              "$RUNNER_TEMP/sbom-arm64.cdx.json"
+
       - name: Trivy scan (Multiarch)
         shell: bash
         run: |
@@ -278,7 +311,9 @@ jobs:
           echo "- Platforms: linux/amd64, linux/arm64"
           echo "- Smoke tests: passed"
           echo "- Trivy: passed"
-          echo "- SBOM: CycloneDX JSON (AMD64 and ARM64)"
+          echo "- SBOM: CycloneDX 1.7 JSON (AMD64 and ARM64)"
+          echo "- SBOM structural validation: passed"
+          echo "- SBOM schema validation: passed"
           echo "- SBOM artifact: sbom-$VALIDATED_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
 
