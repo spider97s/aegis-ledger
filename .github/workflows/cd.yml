@@ -119,6 +119,42 @@ jobs:
           trivy --version
           trivy --version | grep -Fx 'Version: 0.77.0'
 
+      # Gera um inventário CycloneDX para cada imagem exportada, sem reconstruir.
+      - name: Generate SBOM (Multiarch)
+        id: sbom
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for arch in amd64 arm64; do
+            trivy image \
+              --input "$RUNNER_TEMP/sistema-$arch.tar" \
+              --format cyclonedx \
+              --output "$RUNNER_TEMP/sbom-$arch.cdx.json"
+            test -s "$RUNNER_TEMP/sbom-$arch.cdx.json"
+          done
+
+      # Valida a estrutura básica do inventário e a arquitetura identificada.
+      - name: Validate SBOM (Multiarch)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for arch in amd64 arm64; do
+            jq -e --arg arch "$arch" '
+              .bomFormat == "CycloneDX" and
+              (.specVersion | type == "string") and
+              (.metadata.component.type == "container") and
+              (.components | type == "array") and
+              (.components | length > 0) and
+              ([.components[] | .purl // "" | select(startswith("pkg:deb/"))
+                | select(test("[?&]arch=" + $arch + "(&|$)"))] | length > 0) and
+              ([.components[] | .purl // "" | select(startswith("pkg:deb/"))
+                | select(test("[?&]arch=" + (if $arch == "amd64" then "arm64" else "amd64" end) + "(&|$)"))] | length == 0)
+            ' "$RUNNER_TEMP/sbom-$arch.cdx.json" > /dev/null
+            echo "linux/$arch: $(jq '.components | length' "$RUNNER_TEMP/sbom-$arch.cdx.json") components"
+          done
+
       # Analisa as imagens exportadas
       - name: Trivy scan (Multiarch)
         shell: bash
@@ -190,6 +226,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Preserva os inventários disponíveis mesmo se o Security Gate bloquear a entrega.
+      - name: Upload SBOM reports
+        if: ${{ !cancelled() && steps.sbom.outcome != 'skipped' && steps.export.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ env.VALIDATED_SHA }}
+          path: |
+            ${{ runner.temp }}/sbom-amd64.cdx.json
+            ${{ runner.temp }}/sbom-arm64.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+
       # a autenticação e publicação só ocorrem após todos os testes e scans
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -230,6 +278,8 @@ jobs:
           echo "- Platforms: linux/amd64, linux/arm64"
           echo "- Smoke tests: passed"
           echo "- Trivy: passed"
+          echo "- SBOM: CycloneDX JSON (AMD64 and ARM64)"
+          echo "- SBOM artifact: sbom-$VALIDATED_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # a imagem será publicada utilizando SHA do commit como tag
