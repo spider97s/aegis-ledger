@@ -356,6 +356,59 @@
       "justification": "O aviso refere-se ao módulo Perl Archive::Tar. O executável Perl está presente, mas a tentativa de carregar Archive::Tar não teve sucesso no container local; não foi encontrado uso direto de Perl ou do processamento de TAR na busca do código. A falha de importação não prova ausência absoluta do módulo ou de outras formas de acesso; não processar arquivos TAR não confiáveis. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-9538. Risco residual aceito explicitamente por spider97s por 14 dias, exclusivamente para imagem de desenvolvimento/validação sem deploy, dados reais ou uso produtivo. Manter execução UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagem sensível; restringir acesso à imagem e reavaliar se houver mudança de exposição, versão, status ou correção. Não é certificação de ausência de risco. A análise de código versionado (app/, migrations/, pyproject.toml) não encontrou referências diretas aos componentes pesquisados; não foi comprovada ausência de uso transitivo. Smoke test ARM64 passou; o scan AMD64 e ARM64 anterior bloqueou os mesmos candidatos.",
       "approved_on": "2026-12-15",
       "expires_on": "2026-12-29"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-91094",
+      "packages": [
+        {
+          "package": "dpkg",
+          "installed_version": "1.22.22",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "O aviso refere-se ao processamento de pacotes-fonte quilt. dpkg está instalado, mas dpkg-source não foi encontrado no PATH do runtime ARM64. Não processar pacotes-fonte não confiáveis. APT confirmou versão instalada igual à candidata em trixie; Debian Security Tracker indica trixie vulnerável, sem DSA por questão de menor gravidade, e correção 1.23.12 em forky/sid. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-91094. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção ou dados reais. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar se houver alteração de exposição, versão, status ou disponibilidade de correção. Testes locais ARM64 confirmaram CapEff zero e NoNewPrivs 1 sob essas opções; AMD64 ainda requer validação. A busca em app/, migrations/ e pyproject.toml não encontrou referências diretas; uso transitivo e presença fora do PATH não foram descartados. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-16",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-119586",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "O aviso refere-se à funcionalidade .recover da CLI SQLite. O executável sqlite3 não foi encontrado no PATH do runtime ARM64, mas o módulo Python sqlite3 está presente (3.46.1). A API usa PostgreSQL; não processar bancos SQLite não confiáveis nem executar saídas de recuperação. APT confirmou versão instalada igual à candidata em trixie; Debian Security Tracker indica trixie vulnerável, sem DSA por questão de menor gravidade, e correção 3.55.0-1 em sid. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-119586. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção ou dados reais. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar se houver alteração de exposição, versão, status ou disponibilidade de correção. Testes locais ARM64 confirmaram CapEff zero e NoNewPrivs 1 sob essas opções; AMD64 ainda requer validação. A busca em app/, migrations/ e pyproject.toml não encontrou referências diretas; uso transitivo e presença fora do PATH não foram descartados. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-16",
+      "expires_on": "2027-01-15"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-146838",
+      "packages": [
+        {
+          "package": "libc-bin",
+          "installed_version": "2.41-12+deb13u6",
+          "status": "affected"
+        },
+        {
+          "package": "libc6",
+          "installed_version": "2.41-12+deb13u6",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "O aviso refere-se a um erro de dimensionamento de buffer em conversões de caracteres CP1255 e CP1258 na glibc. O Debian Security Tracker registra trixie (security) 2.41-12+deb13u6 como vulnerável, sem DSA por questão de menor gravidade; a correção consta para unstable. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-146838. Em 18/12/2026, o rebuild ARM64 com --pull e --no-cache confirmou libc-bin e libc6 na versão 2.41-12+deb13u6; o Trivy com banco atualizado indicou HIGH, Status affected e FixedVersion null para ambos. O runtime ARM64 utiliza C.UTF-8; locale -a retornou C, C.utf8 e POSIX, sem yi_US. A busca em app/ e pyproject.toml não encontrou referências diretas às codificações afetadas ou aos mecanismos de conversão pesquisados; a exposição por dependências transitivas ou conversões indiretas não foi descartada. O processo executa com UID/GID 10001; isso não elimina o risco de corrupção de memória. A confirmação dos achados específicos em AMD64 permanece pendente. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção, dados reais ou deploy produtivo. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem e evitar processamento de conteúdo não confiável nas codificações afetadas. Reavaliar em 28/12/2026 ou antes se houver alteração de exposição, versão, status ou disponibilidade de correção. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-18",
+      "expires_on": "2027-01-17"
     }
   ]
 }
