@@ -54,3 +54,8 @@ sbom-local.json
 # Software Bill of Materials (SBOM)
 sbom/*
 !sbom/.gitkeep
+
+# Cosign - chaves privadas de assinatura
+cosign.key
+cosign-*.key
+*.private.key
