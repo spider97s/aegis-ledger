@@ -25,6 +25,8 @@ on:
       - "scripts/validate_sbom.py"
       - "scripts/validate_provenance.py"
       - "scripts/check_provenance.py"
+      - "scripts/verify_release.py"
+      - "scripts/check_release_verification.py"
       - "security/**"
 
   pull_request:
@@ -51,6 +53,8 @@ on:
       - "scripts/validate_sbom.py"
       - "scripts/validate_provenance.py"
       - "scripts/check_provenance.py"
+      - "scripts/verify_release.py"
+      - "scripts/check_release_verification.py"
       - "security/**"
 
 # cancela execuções antigas da mesma branch ou pull request
@@ -118,6 +122,10 @@ jobs:
       # Valida a lógica de provenance sem acessar o GHCR.
       - name: Run provenance validator tests
         run: poetry run python scripts/check_provenance.py
+
+      # Testa a política de verificação sem acessar o registry ou usar secrets.
+      - name: Run release verification tests
+        run: poetry run python scripts/check_release_verification.py
 
       - name: Run security tests with Bandit # análise estática de segurança
         run: poetry run bandit -r app/
