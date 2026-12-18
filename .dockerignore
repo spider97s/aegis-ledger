@@ -41,5 +41,11 @@ docs/
 
 # Docker Compose
 docker-compose*.yml
+
 # Smoke tests (executados fora da imagem)
 scripts/smoke_test.sh
+
+# Cosign - chaves privadas de assinatura
+cosign.key
+cosign-*.key
+*.private.key
