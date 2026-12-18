@@ -744,6 +744,37 @@ jobs:
           echo "- Build provenance artifact: build-provenance-$VALIDATED_SHA-${GITHUB_RUN_ATTEMPT}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Exporta os metadados exatos da release já validada e assinada.
+      # O digest imutável e o commit são do build, não do HEAD do runner.
+      - name: Generate release verification metadata
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$VALIDATED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          jq -n \
+            --arg digest "$IMAGE_DIGEST" \
+            --arg commit "$VALIDATED_SHA" \
+            --arg run "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            '{
+              image_digest: $digest,
+              commit_sha: $commit,
+              cd_run_id: $run,
+              cd_run_attempt: $attempt
+            }' > "$RUNNER_TEMP/release-metadata.json"
+
+      # Cada tentativa possui um artefato próprio, inclusive em reruns.
+      - name: Upload release verification metadata
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-metadata-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-metadata.json
+          if-no-files-found: error
+          retention-days: 90
+
       # a imagem será publicada utilizando SHA do commit como tag
       # ex: ghcr.io/usuario/sistemabanco:1234567890abcdef...
       # cada build também possui um digest: ghcr.io/usuario/sistemabanco@sha256:abcdef1234567890...
