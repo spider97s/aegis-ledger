@@ -1,8 +1,8 @@
-name: SistemaBanco CD # nome provisório
+name: Continuous Delivery (CD) # nome provisório
 
 on:
   workflow_run:
-    workflows: ["SistemaBanco CI"]
+    workflows: ["Continuous Integration"]
     types:
       - completed
     branches:
@@ -278,7 +278,7 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v3.1.7'
+          cosign-release: "v3.1.7"
 
       # Confirma a versão e impede o uso de serviços públicos na assinatura.
       - name: Validate Cosign configuration
