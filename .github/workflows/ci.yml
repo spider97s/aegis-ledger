@@ -1,4 +1,4 @@
-name: Continuous Integration # nome provisório
+name: Continuous Integration (CI) # nome provisório
 
 on:
   push:
@@ -23,6 +23,8 @@ on:
       - "scripts/trivy_gate.py"
       - "scripts/check_trivy_gate.py"
       - "scripts/validate_sbom.py"
+      - "scripts/validate_provenance.py"
+      - "scripts/check_provenance.py"
       - "security/**"
 
   pull_request:
@@ -47,6 +49,8 @@ on:
       - "scripts/trivy_gate.py"
       - "scripts/check_trivy_gate.py"
       - "scripts/validate_sbom.py"
+      - "scripts/validate_provenance.py"
+      - "scripts/check_provenance.py"
       - "security/**"
 
 # cancela execuções antigas da mesma branch ou pull request
@@ -110,6 +114,10 @@ jobs:
 
       - name: Check formatting with Ruff # formatação com ruff
         run: poetry run ruff format --check
+
+      # Valida a lógica de provenance sem acessar o GHCR.
+      - name: Run provenance validator tests
+        run: poetry run python scripts/check_provenance.py
 
       - name: Run security tests with Bandit # análise estática de segurança
         run: poetry run bandit -r app/
