@@ -1,4 +1,4 @@
-name: SistemaBanco CI # nome provisório
+name: Continuous Integration # nome provisório
 
 on:
   push:
