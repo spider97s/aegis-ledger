@@ -1,8 +1,8 @@
-name: Continuous Delivery (CD) # nome provisório
+name: SistemaBanco CD # nome provisório
 
 on:
   workflow_run:
-    workflows: ["Continuous Integration"]
+    workflows: ["SistemaBanco CI"]
     types:
       - completed
     branches:
@@ -278,7 +278,7 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v3.1.7"
+          cosign-release: 'v3.1.7'
 
       # Confirma a versão e impede o uso de serviços públicos na assinatura.
       - name: Validate Cosign configuration
@@ -537,6 +537,123 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # Assina o índice multiarch e cada manifesto após a verificação dos SBOMs.
+      # Usa os digests já publicados e validados, nunca uma tag mutável.
+      - name: Sign container images (Multiarch)
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+          AMD64_DIGEST: ${{ steps.platform-digests.outputs.amd64 }}
+          ARM64_DIGEST: ${{ steps.platform-digests.outputs.arm64 }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          test -n "$COSIGN_PRIVATE_KEY"
+          test -n "$COSIGN_PASSWORD"
+
+          umask 077
+          key_dir="$(mktemp -d "$RUNNER_TEMP/cosign-sign-key.XXXXXX")"
+          trap 'rm -rf -- "$key_dir"' EXIT
+          printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key_dir/cosign.key"
+          unset COSIGN_PRIVATE_KEY
+
+          # Confirma a identidade da chave antes de assinar qualquer imagem.
+          cosign public-key --key "$key_dir/cosign.key" > "$key_dir/derived.pub"
+          cmp "$key_dir/derived.pub" security/cosign/cosign.pub
+
+          declare -A digests=(
+            [index]="$IMAGE_DIGEST"
+            [amd64]="$AMD64_DIGEST"
+            [arm64]="$ARM64_DIGEST"
+          )
+
+          for target in index amd64 arm64; do
+            digest="${digests[$target]}"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          done
+
+          for target in index amd64 arm64; do
+            digest="${digests[$target]}"
+            bundle="$RUNNER_TEMP/image-signature-$target.bundle.json"
+
+            cosign sign \
+              --key "$key_dir/cosign.key" \
+              --signing-config security/cosign/signing-config.json \
+              --bundle "$bundle" \
+              --upload=true \
+              --yes \
+              "$IMAGE_NAME@$digest"
+
+            # Confere o tipo do bundle, o digest assinado e a política sem Rekor/TSA.
+            jq -e --arg sha "${digest#sha256:}" '
+              (.dsseEnvelope.payload | type == "string")
+              and ((.dsseEnvelope.signatures // []) | length > 0)
+              and ((.verificationMaterial.tlogEntries // []) | length == 0)
+              and ((.verificationMaterial.timestampVerificationData.rfc3161Timestamps // []) | length == 0)
+              and (
+                .dsseEnvelope.payload | @base64d | fromjson
+                | .predicateType == "https://sigstore.dev/cosign/sign/v1"
+                  and any(.subject[]?; .digest.sha256 == $sha)
+              )
+            ' "$bundle" > /dev/null
+
+            echo "$target: container image signed ($digest)"
+          done
+
+      # Recupera e verifica as assinaturas do GHCR sem usar a chave privada.
+      # Os thresholds zero aplicam a mesma política de transparência dos SBOMs.
+      - name: Verify container image signatures (Multiarch)
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+          AMD64_DIGEST: ${{ steps.platform-digests.outputs.amd64 }}
+          ARM64_DIGEST: ${{ steps.platform-digests.outputs.arm64 }}
+        run: |
+          set -euo pipefail
+
+          declare -A digests=(
+            [index]="$IMAGE_DIGEST"
+            [amd64]="$AMD64_DIGEST"
+            [arm64]="$ARM64_DIGEST"
+          )
+
+          for target in index amd64 arm64; do
+            digest="${digests[$target]}"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+            cosign verify \
+              --key security/cosign/cosign.pub \
+              --rekor-threshold=0 \
+              --timestamp-threshold=0 \
+              --check-claims=true \
+              --output json \
+              "$IMAGE_NAME@$digest" > "$RUNNER_TEMP/verified-image-$target.json"
+
+            jq -e -s 'length > 0 and all(.[]; (type == "object") or (type == "array" and length > 0))' \
+              "$RUNNER_TEMP/verified-image-$target.json" > /dev/null
+
+            echo "$target: container image signature verified ($digest)"
+          done
+
+      # Preserva as assinaturas e as evidências de verificação das três imagens.
+      - name: Upload container image signature bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-signatures-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/image-signature-index.bundle.json
+            ${{ runner.temp }}/image-signature-amd64.bundle.json
+            ${{ runner.temp }}/image-signature-arm64.bundle.json
+            ${{ runner.temp }}/verified-image-index.json
+            ${{ runner.temp }}/verified-image-amd64.json
+            ${{ runner.temp }}/verified-image-arm64.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Delivery summary
         env:
           IMAGE_NAME: ${{ steps.image.outputs.name }}
@@ -559,8 +676,10 @@ jobs:
           echo "- AMD64 manifest: \`$AMD64_DIGEST\`"
           echo "- ARM64 manifest: \`$ARM64_DIGEST\`"
           echo "- SBOM attestations: verified with Cosign v3.1.7"
+          echo "- Container image signatures: verified with Cosign v3.1.7 (index, AMD64, ARM64)"
           echo "- Transparency log and trusted timestamps: not used"
           echo "- Attestation artifact: sbom-attestations-$VALIDATED_SHA-${GITHUB_RUN_ATTEMPT}"
+          echo "- Signature artifact: image-signatures-$VALIDATED_SHA-${GITHUB_RUN_ATTEMPT}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # a imagem será publicada utilizando SHA do commit como tag
