@@ -1,0 +1,229 @@
+name: SistemaBanco Release Verification
+
+# Verificação manual, independente da CD, sem assinatura ou implantação.
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: 'Digest SHA-256 do índice publicado (sha256:...)'
+        required: true
+        type: string
+      commit_sha:
+        description: 'Commit de origem validado pela CI (40 caracteres)'
+        required: true
+        type: string
+      cd_run_id:
+        description: 'ID da execução de Continuous Delivery'
+        required: true
+        type: string
+      cd_run_attempt:
+        description: 'Número da tentativa bem-sucedida da CD'
+        required: true
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+  packages: read
+  actions: read
+
+jobs:
+  verification:
+    name: Verify release integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Entradas não são interpoladas no código do shell.
+    env:
+      IMAGE_DIGEST: ${{ inputs.image_digest }}
+      EXPECTED_COMMIT: ${{ inputs.commit_sha }}
+      CD_RUN_ID: ${{ inputs.cd_run_id }}
+      CD_RUN_ATTEMPT: ${{ inputs.cd_run_attempt }}
+
+    steps:
+      # Não usa uma condição de skip: uma referência fora de main deve falhar.
+      - name: Validate verification inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CD_RUN_ID" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$CD_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]]
+
+      # A política e a chave pública vêm do commit da main que iniciou a verificação,
+      # nunca do commit ou da imagem que está sendo avaliada.
+      - name: Checkout trusted verification policy
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "$EXPECTED_COMMIT^{commit}"
+          git merge-base --is-ancestor "$EXPECTED_COMMIT" HEAD
+          test -s security/cosign/cosign.pub
+
+      # Confirma a tentativa informada no GitHub, incluindo a execução real do job
+      # e dos controles de segurança. Não usa GITHUB_SHA da CD como origem do build:
+      # em workflow_run, a revisão de origem é validada pela provenance.
+      - name: Check successful Continuous Delivery attempt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY/actions"
+          workflow_id="$(gh api "$base/workflows/cd.yml" --jq '.id')"
+
+          gh api "$base/runs/$CD_RUN_ID/attempts/$CD_RUN_ATTEMPT" |
+            jq -e \
+              --arg workflow "$workflow_id" \
+              --arg run "$CD_RUN_ID" \
+              --arg attempt "$CD_RUN_ATTEMPT" '
+                (.workflow_id | tostring) == $workflow
+                and (.id | tostring) == $run
+                and (.run_attempt | tostring) == $attempt
+                and .event == "workflow_run"
+                and .status == "completed"
+                and .conclusion == "success"
+              ' > /dev/null
+
+          gh api --paginate "$base/runs/$CD_RUN_ID/attempts/$CD_RUN_ATTEMPT/jobs?per_page=100" |
+            jq -e -s '
+              [.[] | .jobs[] | select(.name == "Continuous Delivery")] as $jobs
+              | ($jobs | length) == 1
+              and $jobs[0].conclusion == "success"
+              and (
+                $jobs[0].steps as $steps |
+                all(
+                  [
+                    "Security gate (AMD64 and ARM64)",
+                    "Validate CycloneDX Schema (Multiarch)",
+                    "Validate BuildKit provenance (Multiarch)",
+                    "Verify SBOM attestations (Multiarch)",
+                    "Verify container image signatures (Multiarch)"
+                  ][];
+                  . as $required |
+                  any($steps[]?; .name == $required and .conclusion == "success")
+                )
+              )
+            ' > /dev/null
+
+          echo "Continuous Delivery attempt $CD_RUN_ID/$CD_RUN_ATTEMPT verified"
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14'
+
+      - name: Run offline verification tests
+        run: python3 scripts/check_release_verification.py
+
+      # Reutiliza o validador de schema e o lock de hashes da CD.
+      - name: Setup CycloneDX validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/release-sbom-validator"
+          "$RUNNER_TEMP/release-sbom-validator/bin/python" -m pip install \
+            --disable-pip-version-check --require-hashes --no-deps \
+            -r security/requirements-sbom.txt
+          "$RUNNER_TEMP/release-sbom-validator/bin/python" -m pip check
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.7'
+
+      - name: Install ORAS
+        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          version: '1.4.0'
+
+      - name: Validate Cosign version
+        shell: bash
+        run: |
+          set -euo pipefail
+          cosign version | grep -Eq '^GitVersion:[[:space:]]+v3[.]1[.]7[[:space:]]*$'
+
+      # Login somente para leitura de imagens privadas; nenhum secret de assinatura.
+      - name: Log in to GitHub Container Registry (read only)
+        id: login
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Verify release signatures, SBOM and provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_release.py \
+            --image "ghcr.io/${GITHUB_REPOSITORY,,}" \
+            --index-digest "$IMAGE_DIGEST" \
+            --commit "$EXPECTED_COMMIT" \
+            --repository "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --builder "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CD_RUN_ID/attempts/$CD_RUN_ATTEMPT" \
+            --key security/cosign/cosign.pub \
+            --output "$RUNNER_TEMP/release-verification"
+
+      # Valida todos os SBOMs distintos que foram extraídos de envelopes verificados.
+      - name: Validate signed CycloneDX schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          output="$RUNNER_TEMP/release-verification"
+          amd64=("$output"/sbom-amd64-*.cdx.json)
+          arm64=("$output"/sbom-arm64-*.cdx.json)
+          (( ${#amd64[@]} >= 1 && ${#arm64[@]} >= 1 ))
+          "$RUNNER_TEMP/release-sbom-validator/bin/python" scripts/validate_sbom.py \
+            "${amd64[@]}" "${arm64[@]}"
+
+          jq --arg run "$CD_RUN_ID" --arg attempt "$CD_RUN_ATTEMPT" '
+            . + {
+              cd_run_id: $run,
+              cd_run_attempt: $attempt,
+              cd_attempt_checks: "passed",
+              cyclonedx_schema_validation: "passed",
+              verification_status: "passed"
+            }
+          ' "$output/verification-report.json" > "$output/report.tmp"
+          mv "$output/report.tmp" "$output/verification-report.json"
+
+      # Evidências somente quando todos os controles anteriores passam.
+      - name: Upload verified release evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-verification-${{ inputs.commit_sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-verification/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Verification summary
+        shell: bash
+        run: |
+          {
+            echo "## Release integrity verified"
+            echo "- Index digest: `$IMAGE_DIGEST`"
+            echo "- Source commit: `$EXPECTED_COMMIT`"
+            echo "- Verified CD attempt: $CD_RUN_ID/$CD_RUN_ATTEMPT"
+            echo "- Index and platform signatures: passed"
+            echo "- Signed SBOM and CycloneDX schemas: passed"
+            echo "- BuildKit SLSA v1 provenance: passed"
+            echo "- Transparency logs and trusted timestamps: not required"
+            echo "- No new vulnerability scan or production deployment authorization"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log out from GHCR
+        if: ${{ always() && steps.login.outcome == 'success' }}
+        run: docker logout ghcr.io
