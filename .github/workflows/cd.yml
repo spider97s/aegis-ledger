@@ -1,8 +1,8 @@
-name: SistemaBanco CD # nome provisório
+name: Continuous Delivery # nome provisório
 
 on:
   workflow_run:
-    workflows: ["SistemaBanco CI"]
+    workflows: ["Continuous Integration"]
     types:
       - completed
     branches:
