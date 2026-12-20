@@ -1,4 +1,4 @@
-name: Continuous Integration (CI) # nome provisório
+name: Continuous Integration (CI)
 
 on:
   push:
