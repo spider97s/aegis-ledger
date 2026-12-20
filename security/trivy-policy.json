@@ -409,6 +409,38 @@
       "justification": "O aviso refere-se a um erro de dimensionamento de buffer em conversões de caracteres CP1255 e CP1258 na glibc. O Debian Security Tracker registra trixie (security) 2.41-12+deb13u6 como vulnerável, sem DSA por questão de menor gravidade; a correção consta para unstable. Fonte: https://security-tracker.debian.org/tracker/CVE-2026-146838. Em 18/12/2026, o rebuild ARM64 com --pull e --no-cache confirmou libc-bin e libc6 na versão 2.41-12+deb13u6; o Trivy com banco atualizado indicou HIGH, Status affected e FixedVersion null para ambos. O runtime ARM64 utiliza C.UTF-8; locale -a retornou C, C.utf8 e POSIX, sem yi_US. A busca em app/ e pyproject.toml não encontrou referências diretas às codificações afetadas ou aos mecanismos de conversão pesquisados; a exposição por dependências transitivas ou conversões indiretas não foi descartada. O processo executa com UID/GID 10001; isso não elimina o risco de corrupção de memória. A confirmação dos achados específicos em AMD64 permanece pendente. Risco residual aceito explicitamente por spider97s por 30 dias, exclusivamente para desenvolvimento e validação, sem produção, dados reais ou deploy produtivo. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem e evitar processamento de conteúdo não confiável nas codificações afetadas. Reavaliar em 28/12/2026 ou antes se houver alteração de exposição, versão, status ou disponibilidade de correção. A exceção não comprova ausência de risco.",
       "approved_on": "2026-12-18",
       "expires_on": "2027-01-17"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-154739",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "Achado HIGH no scan ARM64 informado pelo responsável. Pacote e versão identificados no log; status affected presumido, sujeito à confirmação no relatório Trivy. A política existente registra uso de PostgreSQL pela API e presença do módulo SQLite; exposição transitiva não descartada. Não processar arquivos ou consultas SQLite não confiáveis. Referência para revisão: https://security-tracker.debian.org/tracker/CVE-2026-154739. Risco residual aceito explicitamente por spider97s, exclusivamente para desenvolvimento e validação, sem produção, dados reais ou deploy produtivo. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar em 28/12/2026 ou antes se houver alteração de exposição, versão, status ou disponibilidade de correção. Aviso oficial, disponibilidade de correção e testes específicos não verificados nesta revisão. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-20",
+      "expires_on": "2027-01-19"
+    },
+    {
+      "type": "debian",
+      "vulnerability_id": "CVE-2026-154740",
+      "packages": [
+        {
+          "package": "libsqlite3-0",
+          "installed_version": "3.46.1-7+deb13u2",
+          "status": "affected"
+        }
+      ],
+      "review_status": "approved",
+      "approved_by": "spider97s",
+      "justification": "Achado HIGH no scan ARM64 informado pelo responsável. Pacote, versão e status presumidos por associação ao achado anterior; confirmar no relatório Trivy antes de utilizar esta exceção. A política existente registra uso de PostgreSQL pela API e presença do módulo SQLite; exposição transitiva não descartada. Não processar arquivos ou consultas SQLite não confiáveis. Referência para revisão: https://security-tracker.debian.org/tracker/CVE-2026-154740. Risco residual aceito explicitamente por spider97s, exclusivamente para desenvolvimento e validação, sem produção, dados reais ou deploy produtivo. Manter UID/GID 10001, cap_drop ALL, no-new-privileges, sem modo privilegiado ou montagens sensíveis; restringir acesso à imagem. Reavaliar em 28/12/2026 ou antes se houver alteração de exposição, versão, status ou disponibilidade de correção. Aviso oficial, disponibilidade de correção e testes específicos não verificados nesta revisão. A exceção não comprova ausência de risco.",
+      "approved_on": "2026-12-20",
+      "expires_on": "2027-01-19"
     }
   ]
 }
