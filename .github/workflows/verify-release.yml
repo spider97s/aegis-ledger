@@ -1,4 +1,4 @@
-name: SistemaBanco Release Verification
+name: Release Verification
 
 # Verificação automática após a CD ou manual, sem assinatura ou implantação.
 on:
