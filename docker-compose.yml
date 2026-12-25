@@ -1,7 +1,9 @@
+name: aegis-ledger
+
 services:
   app:
     build: .
-    container_name: sistemabanco_app
+    container_name: aegis-ledger-app
 
     ports:
       - "8000:8000"
@@ -25,7 +27,7 @@ services:
 
   postgresql:
     image: postgres:17
-    container_name: sistemabanco_db
+    container_name: aegis-ledger-db
 
     env_file:
       - .env
@@ -38,7 +40,7 @@ services:
 
   postgresql-test:
     image: postgres:17
-    container_name: sistemabanco_db_test
+    container_name: aegis-ledger-db_test
 
     env_file:
       - .env
@@ -54,7 +56,7 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4
-    container_name: sistemabanco_pgadmin
+    container_name: aegis-ledger-pgadmin
 
     env_file:
       - .env
@@ -66,7 +68,7 @@ services:
       - postgresql
   redis:
     image: redis:7-alpine
-    container_name: sistemabanco_redis
+    container_name: aegis-ledger-redis
 
     ports:
       - "6379:6379"

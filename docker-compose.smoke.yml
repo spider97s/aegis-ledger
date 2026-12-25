@@ -33,7 +33,7 @@ services:
     # Utiliza o CMD do Dockerfile, sem sobrescrevê-lo.
     # Todas as credenciais abaixo são fictícias e exclusivas do smoke test.
     environment:
-      APP_NAME: SistemaBanco Smoke
+      APP_NAME: Aegis Ledger Smoke
       ENVIRONMENT: testing
       DEBUG: "False"
       TEST_MODE: "True"

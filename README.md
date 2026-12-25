@@ -1,10 +1,10 @@
-# SistemaBanco
+# Aegis Ledger
 
 [Português do Brasil](#português-do-brasil) · [English](#english)
 
 ## Português do Brasil
 
-SistemaBanco é uma API HTTP de um repositório privado para cadastrar usuários, gerenciar contas e registrar depósitos, saques e transferências em PostgreSQL. Em um ambiente local, cadastre um usuário, entre com CPF e senha e use o token para criar uma conta e consultar o saldo.
+Aegis Ledger é uma API HTTP de simulação bancária desenvolvida como projeto de portfólio para cadastrar usuários, gerenciar contas e registrar depósitos, saques e transferências em PostgreSQL. Em um ambiente local, cadastre um usuário, entre com CPF e senha e use o token para criar uma conta e consultar o saldo.
 
 ### Arquitetura e stack
 
@@ -14,7 +14,7 @@ SistemaBanco é uma API HTTP de um repositório privado para cadastrar usuários
 
 ### Instalação e execução
 
-Execute na raiz de uma cópia privada à qual você já tenha acesso. Para o caminho abaixo, use Python 3.14, Poetry 2.x (a CI usa 2.5.1), Docker com Compose v2 e curl. O Compose fornece PostgreSQL 17 e Redis 7. Preserve qualquer `.env` local existente.
+Execute na raiz de uma cópia local do repositório. Para o caminho abaixo, use Python 3.14, Poetry 2.x (a CI usa 2.5.1), Docker com Compose v2 e curl. O Compose fornece PostgreSQL 17 e Redis 7. Preserve qualquer `.env` local existente.
 
 ```sh
 test -f .env || cp .env.example .env
@@ -35,6 +35,8 @@ Aguarde o PostgreSQL aceitar conexões e o Redis retornar `PONG` antes da migra�
 
 Para executar também a API em Docker, ajuste o `.env` para `postgresql:5432` no `DB_URL`, `postgresql-test:5432/main_test` como host, porta e banco de teste, e `redis://redis:6379/0`. Com `TEST_MODE=false` e os serviços prontos, execute `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head` e `docker compose up -d app`. A API usa a porta publicada 8000. O [Compose de desenvolvimento](docker-compose.yml) usa [Dockerfile](Dockerfile), bind mount e recarga automática, e oferece pgAdmin opcional na porta 5050 mediante configuração de `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD`. Encerre com `docker compose down` para preservar os volumes nomeados.
 
+> **Volumes existentes:** o projeto Compose agora usa o nome `aegis-ledger` por padrão. Para reutilizar volumes de uma instalação anterior, confirme o nome do projeto antigo com `docker compose ls -a` e `docker volume ls`, encerre a stack antiga sem `--volumes` e informe o nome antigo em `COMPOSE_PROJECT_NAME` no seu `.env` local ou com `docker compose -p NOME_ANTIGO`. Não remova volumes antes de fazer backup.
+
 ### Configuração
 
 O [Settings](app/config/settings.py) lê o `.env` da raiz e dá prioridade às variáveis do processo. Substitua os marcadores do [.env.example](.env.example) por valores locais e mantenha as credenciais fora do Git.
@@ -45,12 +47,12 @@ O [Settings](app/config/settings.py) lê o `.env` da raiz e dá prioridade às v
 | `DB_URL`, `DB_URL_TEST`, `TEST_MODE` | URL principal obrigatória no formato `postgresql+psycopg2://USUARIO:SENHA@HOST:PORTA/BANCO`. `TEST_MODE=false` por padrão. Com `true`, Alembic e a API exigem e usam `DB_URL_TEST`. |
 | `REDIS_URL`, `REDIS_MAX_CONNECTIONS` | URL obrigatória e limite do pool, padrão 10. |
 | `SECRET_KEY`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRE` | Chave JWT obrigatória, algoritmo padrão `HS256` e validade padrão de 30 minutos. Use uma chave aleatória própria. |
-| `APP_NAME`, `ENVIRONMENT`, `DEBUG`, `LOG_LEVEL` | Padrões `SistemaBanco`, `development`, `false` e `INFO`. Ambientes aceitos: `development`, `testing`, `production`. |
-| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW`, `RATE_LIMIT_FAIL_OPEN` | Padrões `true`, 100, 60 segundos e `false`. Use `RATE_LIMIT_REQUESTS` no plural. O exemplo versionado usa a forma singular, ignorada pela aplicação. |
+| `APP_NAME`, `ENVIRONMENT`, `DEBUG`, `LOG_LEVEL` | Padrões `Aegis Ledger`, `development`, `false` e `INFO`. Ambientes aceitos: `development`, `testing`, `production`. |
+| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW`, `RATE_LIMIT_FAIL_OPEN` | Padrões `true`, 100, 60 segundos e `false`. Use `RATE_LIMIT_REQUESTS` no plural, conforme o exemplo versionado. |
 
 ### Uso da API
 
-Use dados sintéticos e siga o fluxo em `/docs`.
+Use dados sintéticos e siga o fluxo em `/docs`. O campo `type` das respostas de erro mantém o namespace legado para preservar a compatibilidade do contrato HTTP.
 
 1. Envie `POST /user/register` com `name`, `cpf` e `password`. Guarde o UUID `id` retornado no HTTP 201.
 2. Envie `POST /user/login` com os mesmos `cpf` e `password`. Use o `access_token` da resposta HTTP 200 no cabeçalho `Authorization: Bearer TOKEN` das rotas protegidas.
@@ -62,7 +64,7 @@ Use dados sintéticos e siga o fluxo em `/docs`.
 | `GET /user/{user_id}`, `DELETE /user/delete/{user_id}` | Bearer do próprio usuário. |
 | `GET /account/{id}`, `GET /account/balance/{id}`, `PUT /account/update-name`, `DELETE /account/delete/{id}` | Bearer do titular. A renomeação recebe `id` e `name`. |
 | `POST /transaction/{deposit,withdraw,transfer}/{source_account_id}` | Bearer e UUID em `Idempotency-Key`. Para saque, use destino nulo. Para transferência, informe o UUID do destino. O UUID de origem efetivo vem do caminho. O valor deve ser positivo, com até 10 dígitos e 2 casas decimais. Saldo insuficiente retorna 422. |
-| `POST /statement/{id}` | Sem autenticação na implementação atual. Envie `account_id`, `type`, `start_date` e `end_date`. O ID efetivo vem do caminho. Envie `null` nos campos de filtro sem valor, ou use `deposit`, `withdraw` ou `transfer` para o tipo e datas ISO 8601 para o intervalo. Retorna saldo atual e transações. |
+| `POST /statement/{id}` | Bearer do titular da conta. Envie `account_id`, `type`, `start_date` e `end_date`. O ID efetivo vem do caminho. Envie `null` nos campos de filtro sem valor, ou use `deposit`, `withdraw` ou `transfer` para o tipo e datas ISO 8601 para o intervalo. Retorna saldo atual e transações. |
 | `GET /admin/users`, `GET /admin/accounts`, `GET /admin/transactions` | Bearer com papel administrativo. Cada coleção permite consulta por UUID e listagem com `offset` (padrão 0) e `limit` (padrão 20, até 100). |
 | `GET /health/`, `GET /health/detailed` | Sem autenticação. A primeira responde com o estado da aplicação. A segunda verifica PostgreSQL e Redis e retorna 503 se algum falhar. |
 
@@ -87,11 +89,11 @@ As senhas são armazenadas como hashes Passlib `sha256_crypt`. As rotas protegid
 
 ### Limitações
 
-O repositório contém a API. O Swagger UI serve para explorar o contrato HTTP. Não há aplicação web para clientes, integração com redes de pagamento ou fluxo de cadastro administrativo pela API. O extrato expõe saldo e histórico sem verificar a identidade do solicitante. Use dados sintéticos em ambiente restrito. A inicialização dos contêineres exige uma etapa separada para aplicar as migrações.
+O repositório contém a API. O Swagger UI serve para explorar o contrato HTTP. Não há aplicação web para clientes, integração com redes de pagamento ou fluxo de cadastro administrativo pela API. Use dados sintéticos em ambiente restrito. A inicialização dos contêineres exige uma etapa separada para aplicar as migrações.
 
 ## English
 
-SistemaBanco is an HTTP API in a private repository for registering users, managing accounts, and recording deposits, withdrawals, and transfers in PostgreSQL. Locally, register a user, sign in with a CPF and password, and use the token to create an account and check its balance.
+Aegis Ledger is a banking simulation HTTP API developed as a portfolio project for registering users, managing accounts, and recording deposits, withdrawals, and transfers in PostgreSQL. Locally, register a user, sign in with a CPF and password, and use the token to create an account and check its balance.
 
 ### Architecture and stack
 
@@ -101,7 +103,7 @@ SistemaBanco is an HTTP API in a private repository for registering users, manag
 
 ### Installation and operation
 
-Run from the root of a private checkout you already have access to. The steps below use Python 3.14, Poetry 2.x (CI uses 2.5.1), Docker with Compose v2, and curl. Compose supplies PostgreSQL 17 and Redis 7. Preserve any existing local `.env`.
+Run from the root of a local checkout of the repository. The steps below use Python 3.14, Poetry 2.x (CI uses 2.5.1), Docker with Compose v2, and curl. Compose supplies PostgreSQL 17 and Redis 7. Preserve any existing local `.env`.
 
 ```sh
 test -f .env || cp .env.example .env
@@ -122,6 +124,8 @@ Wait for PostgreSQL to accept connections and for Redis to return `PONG` before 
 
 To run the API in Docker too, set `DB_URL` to use `postgresql:5432`, set the test database host, port and name to `postgresql-test:5432/main_test`, and use `redis://redis:6379/0`. With `TEST_MODE=false` and the services ready, run `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head`, and `docker compose up -d app`. The API publishes port 8000. The [development Compose file](docker-compose.yml) uses the [Dockerfile](Dockerfile), a bind mount, and auto-reload. It offers optional pgAdmin on port 5050 with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` configured. Run `docker compose down` to stop services and preserve named volumes.
 
+> **Existing volumes:** Compose now defaults to the project name `aegis-ledger`. To reuse volumes from a previous installation, confirm the old project name with `docker compose ls -a` and `docker volume ls`, stop the old stack without `--volumes`, and set the old name in `COMPOSE_PROJECT_NAME` in your local `.env` or use `docker compose -p OLD_NAME`. Do not remove volumes before taking a backup.
+
 ### Configuration
 
 [Settings](app/config/settings.py) reads the root `.env` and gives precedence to process environment variables. Replace [.env.example](.env.example) placeholders with local values and keep credentials out of Git.
@@ -132,12 +136,12 @@ To run the API in Docker too, set `DB_URL` to use `postgresql:5432`, set the tes
 | `DB_URL`, `DB_URL_TEST`, `TEST_MODE` | Required primary URL in the form `postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DATABASE`. `TEST_MODE` defaults to `false`. With `true`, Alembic and the API require and use `DB_URL_TEST`. |
 | `REDIS_URL`, `REDIS_MAX_CONNECTIONS` | Required Redis URL and pool limit, which defaults to 10. |
 | `SECRET_KEY`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRE` | Required JWT key, default algorithm `HS256`, and default lifetime of 30 minutes. Generate your own random key. |
-| `APP_NAME`, `ENVIRONMENT`, `DEBUG`, `LOG_LEVEL` | Defaults are `SistemaBanco`, `development`, `false`, and `INFO`. Accepted environments are `development`, `testing`, and `production`. |
-| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW`, `RATE_LIMIT_FAIL_OPEN` | Defaults are `true`, 100, 60 seconds, and `false`. Use the plural `RATE_LIMIT_REQUESTS`. The application ignores the singular form in the tracked example. |
+| `APP_NAME`, `ENVIRONMENT`, `DEBUG`, `LOG_LEVEL` | Defaults are `Aegis Ledger`, `development`, `false`, and `INFO`. Accepted environments are `development`, `testing`, and `production`. |
+| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW`, `RATE_LIMIT_FAIL_OPEN` | Defaults are `true`, 100, 60 seconds, and `false`. Use the plural `RATE_LIMIT_REQUESTS`, as in the tracked example. |
 
 ### API usage
 
-Use synthetic data and follow this flow in `/docs`.
+Use synthetic data and follow this flow in `/docs`. The error response `type` field retains the legacy namespace to preserve HTTP contract compatibility.
 
 1. Send `POST /user/register` with `name`, `cpf`, and `password`. Save the UUID `id` from the HTTP 201 response.
 2. Send `POST /user/login` with the same `cpf` and `password`. Use `access_token` from the HTTP 200 response in the `Authorization: Bearer TOKEN` header on protected routes.
@@ -149,7 +153,7 @@ Use synthetic data and follow this flow in `/docs`.
 | `GET /user/{user_id}`, `DELETE /user/delete/{user_id}` | Bearer token for the matching user. |
 | `GET /account/{id}`, `GET /account/balance/{id}`, `PUT /account/update-name`, `DELETE /account/delete/{id}` | Account owner's bearer token. Rename takes `id` and `name`. |
 | `POST /transaction/{deposit,withdraw,transfer}/{source_account_id}` | Bearer token and UUID `Idempotency-Key`. Use a null destination for withdrawals and a destination UUID for transfers. The effective source UUID comes from the path. Amounts must be positive, with up to 10 digits and 2 decimal places. Insufficient funds returns 422. |
-| `POST /statement/{id}` | The current implementation requires no authentication. Send `account_id`, `type`, `start_date`, and `end_date`. The effective ID comes from the path. Send `null` for unused filters, or use `deposit`, `withdraw`, or `transfer` for the type and ISO 8601 dates for the range. Returns the current balance and transactions. |
+| `POST /statement/{id}` | Account owner’s bearer token. Send `account_id`, `type`, `start_date`, and `end_date`. The effective ID comes from the path. Send `null` for unused filters, or use `deposit`, `withdraw`, or `transfer` for the type and ISO 8601 dates for the range. Returns the current balance and transactions. |
 | `GET /admin/users`, `GET /admin/accounts`, `GET /admin/transactions` | Bearer token with the admin role. Each collection supports lookup by UUID and listing with `offset` (default 0) and `limit` (default 20, maximum 100). |
 | `GET /health/`, `GET /health/detailed` | Public endpoints. The first reports application status. The second checks PostgreSQL and Redis and returns 503 if either fails. |
 
@@ -174,4 +178,4 @@ Passwords are stored as Passlib `sha256_crypt` hashes. Protected routes use JWTs
 
 ### Limitations
 
-The repository contains the API. Swagger UI provides an interactive view of its HTTP contract. There is no customer web app, payment network integration, or admin registration flow through the API. The statement route exposes balances and history without checking the caller's identity. Use synthetic data in a restricted environment. Container startup requires a separate migration step.
+The repository contains the API. Swagger UI provides an interactive view of its HTTP contract. There is no customer web app, payment network integration, or admin registration flow through the API. Use synthetic data in a restricted environment. Container startup requires a separate migration step.

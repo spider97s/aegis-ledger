@@ -13,7 +13,7 @@ esac
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Projeto único para não remover containers/volumes de desenvolvimento.
-project="sistemabanco-smoke-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-0}-$$"
+project="aegis-ledger-smoke-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-0}-$$"
 
 compose() {
     docker compose --env-file /dev/null \
