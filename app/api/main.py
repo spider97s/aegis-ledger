@@ -6,6 +6,7 @@ from app.api.routes.health_routes import router as router_health
 from app.api.routes.statement_routes import router as router_statement
 from app.api.routes.transaction_routes import router as router_transaction
 from app.api.routes.user_routes import router as router_user
+from app.api.routes.exception_handlers import register_exception_handlers
 from app.config.settings import settings
 from app.core.lifespan import lifespan
 from app.core.logging_config import setup_logging
@@ -37,3 +38,4 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+register_exception_handlers(app)
