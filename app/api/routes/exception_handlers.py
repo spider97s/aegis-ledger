@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes.error_mapping import status_for_error
 from app.exceptions.base import ApplicationError
+from app.exceptions.idempotency import IdempotencyStateError
 from app.exceptions.rate_limit import RateLimitExceededError
 from app.schemas.error import ProblemDetails, ValidationIssue
 
@@ -68,6 +69,7 @@ def problem_response(
     detail: str,
     headers: Mapping[str, str] | None = None,
     errors: list[ValidationIssue] | None = None,
+    retry_after: int | None = None,
 ) -> Response:
     # Construtor compartilhado para handlers e middlewares.
     request_id = get_request_id(request)
@@ -85,6 +87,7 @@ def problem_response(
         request_id=request_id,
         timestamp=datetime.now(UTC),
         errors=errors,
+        retry_after=retry_after,
     )
     return JSONResponse(
         status_code=status,
@@ -109,6 +112,17 @@ def _log_error(
         "route": getattr(route, "path", None),
     }
     if status >= 500:
+        if isinstance(exc, IdempotencyStateError):
+            reason = exc.details.get("reason")
+            if isinstance(reason, str) and reason in {
+                "missing_record",
+                "missing_completed_at",
+                "missing_response_body",
+                "missing_status_code",
+                "invalid_status_code",
+                "invalid_response_body",
+            }:
+                fields["error_reason"] = reason
         fields["error_frames"] = [
             {
                 "file": Path(frame.filename).name,
@@ -117,6 +131,8 @@ def _log_error(
             }
             for frame in traceback.extract_tb(exc.__traceback__)
         ]
+        if exc.__cause__ is not None:
+            fields["error_cause_type"] = type(exc.__cause__).__name__
         level = logging.ERROR
     elif status in {403, 429}:
         level = logging.WARNING
@@ -125,20 +141,34 @@ def _log_error(
     logger.log(level, "HTTP request failed", extra=fields)
 
 
-def application_error_response(request: Request, exc: ApplicationError) -> Response:
+def application_error_response(
+    request: Request,
+    exc: ApplicationError,
+    *,
+    headers: Mapping[str, str] | None = None,
+) -> Response:
     status = status_for_error(exc)
-    headers: dict[str, str] = {}
+    response_headers = dict(headers or {})
+    retry_after = None
     if isinstance(exc, RateLimitExceededError) and exc.retry_after is not None:
-        headers["Retry-After"] = str(exc.retry_after)
+        retry_after = exc.retry_after
+        response_headers["Retry-After"] = str(retry_after)
     _log_error(
         request, exc=exc, status=status, code=exc.code, event="application_error"
     )
     return problem_response(
-        request, status=status, code=exc.code, detail=exc.message, headers=headers
+        request,
+        status=status,
+        code=exc.code,
+        detail=exc.message,
+        headers=response_headers,
+        retry_after=retry_after,
     )
 
 
-async def application_error_handler(request: Request, exc: ApplicationError) -> Response:
+async def application_error_handler(
+    request: Request, exc: ApplicationError
+) -> Response:
     return application_error_response(request, exc)
 
 
@@ -189,7 +219,11 @@ async def validation_error_handler(
 
 
 async def http_error_handler(request: Request, exc: StarletteHTTPException) -> Response:
-    detail = exc.detail if isinstance(exc.detail, str) else _title_for_status(exc.status_code)
+    detail = (
+        exc.detail
+        if isinstance(exc.detail, str)
+        else _title_for_status(exc.status_code)
+    )
     code = {
         400: "BAD_REQUEST",
         401: "UNAUTHORIZED",

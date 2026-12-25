@@ -1,12 +1,18 @@
-from fastapi import status
-from fastapi.exceptions import HTTPException
 from passlib.context import CryptContext
 from sqlalchemy import exists, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.database_errors import get_constraint_name, translate_database_error
 from app.db.models import Account as AccountModel
 from app.db.models import User as UserModel
+from app.exceptions.auth import InvalidCredentialsError
+from app.exceptions.user import (
+    CPFAlreadyRegisteredError,
+    UserAlreadyExistsError,
+    UserHasActiveAccountsError,
+    UserNotFoundError,
+)
 from app.schemas.user import User
 from app.types.user_role import UserRole
 
@@ -18,6 +24,11 @@ class UserRepository:
         self.db_session = db_session
 
     def create(self, user: User):
+        # A consulta antecipa o erro comum; a UNIQUE do banco continua sendo
+        # a garantia de unicidade para requisições concorrentes.
+        if self._get_user(cpf=user.cpf) is not None:
+            raise CPFAlreadyRegisteredError()
+
         user_on_db = UserModel(
             id=str(user.id),
             name=user.name,
@@ -27,35 +38,34 @@ class UserRepository:
             role=UserRole.USER,
         )
 
-        self.db_session.add(user_on_db)
-
-        # tratar erro caso usuário ja exista
         try:
+            self.db_session.add(user_on_db)
             self.db_session.commit()
-            self.db_session.refresh(user_on_db)
-
-            return user_on_db
-
-        except IntegrityError:
+        except IntegrityError as exc:
             self.db_session.rollback()
+            constraint = get_constraint_name(exc, sqlstate="23505")
+            if constraint in {"users_cpf_key", "uq_users_cpf"}:
+                raise CPFAlreadyRegisteredError() from exc
+            if constraint in {"users_pkey", "users_id_key", "uq_users_id"}:
+                raise UserAlreadyExistsError() from exc
+            raise translate_database_error(exc) from exc
+        except SQLAlchemyError as exc:
+            self.db_session.rollback()
+            raise translate_database_error(exc) from exc
 
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Usuário já existe"
-            )
+        self.db_session.refresh(user_on_db)
+        return user_on_db
 
-    def login(self, cpf, password):  # futuramente add token de acesso
+    def login(self, cpf, password):
         user_on_db = self._get_user(cpf=cpf)
 
+        # As duas falhas de login têm o mesmo status, código e mensagem.
         if not user_on_db:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhum usuário cadastrado com esse CPF",
-            )
+            crypt_context.dummy_verify()
+            raise InvalidCredentialsError()
 
         if not crypt_context.verify(password, user_on_db.password):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha inválida"
-            )
+            raise InvalidCredentialsError()
 
         return user_on_db
 
@@ -67,25 +77,27 @@ class UserRepository:
         )
 
         if account_exists:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Não é possivel deleter um usuário que contem contas ativas",
-            )
+            raise UserHasActiveAccountsError()
 
-        self.db_session.delete(user_on_db)
-        self.db_session.commit()
+        try:
+            self.db_session.delete(user_on_db)
+            self.db_session.commit()
+        except SQLAlchemyError as exc:
+            self.db_session.rollback()
+            # A restrição FK também protege contra inserções concorrentes.
+            if isinstance(exc, IntegrityError) and get_constraint_name(
+                exc, sqlstate="23503"
+            ) in {"accounts_user_id_fkey", "fk_accounts_user_id_users"}:
+                raise UserHasActiveAccountsError() from exc
+            raise translate_database_error(exc) from exc
 
     def get_user_by_id(self, user_id):
         user_on_db = self.db_session.query(UserModel).filter_by(id=user_id).first()
 
         if not user_on_db:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhum usuário com esse id",
-            )
+            raise UserNotFoundError("Nenhum usuário com esse id")
 
         return user_on_db
 
     def _get_user(self, cpf):
-        user_on_db = self.db_session.query(UserModel).filter_by(cpf=cpf).first()
-        return user_on_db
+        return self.db_session.query(UserModel).filter_by(cpf=cpf).first()

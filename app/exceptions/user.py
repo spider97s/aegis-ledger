@@ -1,4 +1,9 @@
-from app.exceptions.base import BusinessRuleError, ConflictError, NotFoundError
+from app.exceptions.base import (
+    AuthorizationError,
+    BusinessRuleError,
+    ConflictError,
+    NotFoundError,
+)
 
 
 class UserNotFoundError(NotFoundError):
@@ -24,3 +29,8 @@ class InvalidCPFError(BusinessRuleError):
 class UserHasActiveAccountsError(ConflictError):
     code = "USER_HAS_ACTIVE_ACCOUNTS"
     default_message = "O usuário possui contas ativas."
+
+
+class UserOwnershipError(AuthorizationError):
+    code = "USER_OWNERSHIP_REQUIRED"
+    default_message = "Você não tem permissão para acessar este usuário."

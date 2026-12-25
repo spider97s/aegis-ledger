@@ -20,3 +20,4 @@ class ProblemDetails(BaseModel):
     request_id: UUID
     timestamp: datetime
     errors: list[ValidationIssue] | None = None
+    retry_after: int | None = Field(default=None, ge=0)

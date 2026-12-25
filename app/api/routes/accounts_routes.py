@@ -4,17 +4,25 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
+from app.api.routes.error_responses import problem_responses
 from app.auth.deps import get_current_user
 from app.db.models import User
 from app.repository.accounts import AccountRepository
 from app.schemas.accounts import AccountCreate, AccountOutput, AccountUpdate
 from app.use_cases.accounts import AccountUseCases
 
-router = APIRouter(prefix="/account", tags=["Account"])
+router = APIRouter(
+    prefix="/account",
+    tags=["Account"],
+    responses=problem_responses(401, 403, 422, 429, 500, 503),
+)
 
 
 @router.post(
-    "/create", response_model=AccountOutput, status_code=status.HTTP_201_CREATED
+    "/create",
+    response_model=AccountOutput,
+    status_code=status.HTTP_201_CREATED,
+    responses=problem_responses(404, 409),
 )
 def create_acount(
     account: AccountCreate,
@@ -33,6 +41,7 @@ def create_acount(
     "/update-name",
     description="update account name",
     response_model=AccountOutput,
+    responses=problem_responses(404),
     status_code=status.HTTP_200_OK,
 )
 def update_name(
@@ -51,7 +60,10 @@ def update_name(
 
 
 @router.get(
-    "/balance/{id}", description="account balance", status_code=status.HTTP_200_OK
+    "/balance/{id}",
+    description="account balance",
+    status_code=status.HTTP_200_OK,
+    responses=problem_responses(404),
 )
 def get_balance(
     id: UUID,
@@ -71,6 +83,7 @@ def get_balance(
     response_model=AccountOutput,
     description="get account",
     status_code=status.HTTP_200_OK,
+    responses=problem_responses(404),
 )
 def get_account(
     id: UUID,
@@ -86,7 +99,10 @@ def get_account(
 
 
 @router.delete(
-    "/delete/{id}", description="delete account", status_code=status.HTTP_200_OK
+    "/delete/{id}",
+    description="delete account",
+    status_code=status.HTTP_200_OK,
+    responses=problem_responses(404, 409),
 )
 def delete_account(
     id: UUID,

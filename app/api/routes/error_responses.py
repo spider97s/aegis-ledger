@@ -15,9 +15,12 @@ def _inline_problem_schema() -> dict[str, Any]:
             ref = node.get("$ref")
             if isinstance(ref, str) and ref.startswith("#/$defs/"):
                 name = ref.removeprefix("#/$defs/")
-                return inline({**deepcopy(definitions[name]), **{
-                    key: value for key, value in node.items() if key != "$ref"
-                }})
+                return inline(
+                    {
+                        **deepcopy(definitions[name]),
+                        **{key: value for key, value in node.items() if key != "$ref"},
+                    }
+                )
             return {key: inline(value) for key, value in node.items()}
         if isinstance(node, list):
             return [inline(value) for value in node]

@@ -10,6 +10,16 @@ from app.exceptions.infrastructure import (
 )
 
 
+def get_constraint_name(exc: IntegrityError, *, sqlstate: str) -> str | None:
+    """Identifica uma constraint PostgreSQL sem interpretar mensagens do driver."""
+    original = exc.orig
+    code = getattr(original, "sqlstate", None) or getattr(original, "pgcode", None)
+    if code != sqlstate:
+        return None
+    name = getattr(getattr(original, "diag", None), "constraint_name", None)
+    return name if isinstance(name, str) else None
+
+
 def translate_database_error(exc: SQLAlchemyError) -> DatabaseError:
     if isinstance(exc, IntegrityError):
         # Apenas quem conhece a constraint específica deve traduzir para 409.
