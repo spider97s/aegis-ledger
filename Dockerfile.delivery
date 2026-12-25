@@ -33,7 +33,7 @@ ENV VIRTUAL_ENV=/opt/venv \
     POETRY_VIRTUALENVS_CREATE=false \
     POETRY_NO_INTERACTION=1
 
-COPY pyproject.toml poetry.lock ./
+COPY pyproject.toml poetry.lock LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
 
 # Respeita o lockfile e exclui dependências de desenvolvimento.
 RUN /opt/poetry/bin/poetry install --only main --no-root --no-ansi \
@@ -44,7 +44,8 @@ RUN /opt/poetry/bin/poetry install --only main --no-root --no-ansi \
 # Imagem distribuída: sem Poetry, sem código de testes e sem root.
 FROM base AS runtime
 
-LABEL org.opencontainers.image.title="Aegis Ledger"
+LABEL org.opencontainers.image.title="Aegis Ledger" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 WORKDIR /app
 
@@ -56,7 +57,7 @@ COPY --from=builder /opt/venv /opt/venv
 
 COPY app/ ./app/
 COPY migrations/ ./migrations/
-COPY alembic.ini ./
+COPY alembic.ini LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
 
 # A aplicação só precisa escrever no diretório de logs.
 RUN groupadd --system --gid 10001 aegis-ledger \

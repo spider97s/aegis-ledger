@@ -2,6 +2,8 @@
 name = "aegis-ledger"
 version = "0.1.0"
 description = ""
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 authors = [
     {name = "Spider7"}
 ]
@@ -27,7 +29,7 @@ dependencies = [
 package-mode = false
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
+requires = ["poetry-core>=2.2.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]

@@ -61,12 +61,19 @@ for attempt in $(seq 1 30); do
 import json
 import platform
 import sys
+from pathlib import Path
 from urllib.request import urlopen
 from urllib.error import URLError
 
 expected_machine = {"linux/amd64": "x86_64", "linux/arm64": "aarch64"}[sys.argv[1]]
 if platform.machine() != expected_machine:
     raise RuntimeError(f"Arquitetura incorreta: {platform.machine()}")
+
+# Confirma que os avisos legais acompanham a imagem distribuída.
+for filename in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
+    path = Path("/app") / filename
+    if not path.is_file() or not path.read_text(encoding="utf-8").strip():
+        raise RuntimeError(f"Arquivo de licenciamento ausente ou vazio: {filename}")
 
 def get(path):
     try:
