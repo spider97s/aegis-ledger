@@ -29,7 +29,8 @@ async def test_check_db_unhealthy():
     result = await check_db(session)
 
     assert result["status"] == "unhealthy"
-    assert result["error"] == "Database unavailable"
+    assert result["error"] == "Não foi possível comunicar com o banco de dados."
+    assert "Database unavailable" not in str(result)
     assert "latency_ms" in result
 
 

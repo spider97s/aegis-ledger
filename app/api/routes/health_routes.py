@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from datetime import UTC, datetime
 from time import perf_counter
 
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.routes.deps import get_db_session
 
 router = APIRouter(prefix="/health", tags=["Health"])
+logger = logging.getLogger(__name__)
 
 
 async def check_db(session: Session) -> dict:
@@ -23,10 +25,17 @@ async def check_db(session: Session) -> dict:
 
         return {"status": "healthy", "latency_ms": latency_ms}
 
-    except Exception as e:
+    except Exception as exc:
         latency_ms = round((perf_counter() - start) * 1000, 2)
-
-        return {"status": "unhealthy", "latency_ms": latency_ms, "error": str(e)}
+        logger.warning(
+            "Database health check failed",
+            extra={"event": "health_database_error", "error_type": type(exc).__name__},
+        )
+        return {
+            "status": "unhealthy",
+            "latency_ms": latency_ms,
+            "error": "Não foi possível comunicar com o banco de dados.",
+        }
 
 
 async def check_redis(redis_client):

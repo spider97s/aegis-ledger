@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
+from app.api.routes.error_responses import problem_responses
 from app.auth.permissions import require_role
 from app.repository.admin import AdminRepository
 from app.schemas.accounts import AccountOutput
@@ -16,6 +17,7 @@ router = APIRouter(
     prefix="/admin",
     tags=["Admin"],
     dependencies=[Depends(require_role(UserRole.ADMIN))],
+    responses=problem_responses(401, 403, 422, 429, 500, 503),
 )
 
 
@@ -40,6 +42,7 @@ def get_users(
 
 @router.get(
     "/users/{user_id}",
+    responses=problem_responses(404),
     response_model=AdminUserOutput,
     status_code=status.HTTP_200_OK,
 )
@@ -74,6 +77,7 @@ def get_accounts(
 
 @router.get(
     "/accounts/{account_id}",
+    responses=problem_responses(404),
     response_model=AccountOutput,
     status_code=status.HTTP_200_OK,
 )
@@ -108,6 +112,7 @@ def get_transactions(
 
 @router.get(
     "/transactions/{transaction_id}",
+    responses=problem_responses(404),
     response_model=TransactionOutput,
     status_code=status.HTTP_200_OK,
 )

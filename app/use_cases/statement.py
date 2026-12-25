@@ -1,9 +1,8 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import status
-from fastapi.exceptions import HTTPException
-
+from app.exceptions.account import AccountNotFoundError, AccountOwnershipError
+from app.exceptions.statement import InvalidStatementPeriodError
 from app.repository.accounts import AccountRepository
 from app.repository.statement import StatementRepository
 from app.schemas.statement import StatementOutput
@@ -26,14 +25,25 @@ class StatementUseCase:
         type: TransactionType | None = None,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        *,
+        user_id: UUID,
     ):
         account = self.account_repository.get_by_id(account_id)
 
         if not account:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhum usuário encontrado com esse id",
-            )
+            raise AccountNotFoundError()
+
+        if account.user_id != user_id:
+            raise AccountOwnershipError()
+
+        if start_date is not None and end_date is not None:
+            try:
+                invalid_period = start_date > end_date
+            except TypeError as exc:
+                # Datas com/sem timezone não são diretamente comparáveis.
+                raise InvalidStatementPeriodError() from exc
+            if invalid_period:
+                raise InvalidStatementPeriodError()
 
         transactions = self.statment_repository.get_account_transactions(
             account_id, type, start_date, end_date

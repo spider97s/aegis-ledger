@@ -31,7 +31,7 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),
-            "request_id": request_id_var.get(),
+            "request_id": getattr(record, "request_id", None) or request_id_var.get(),
         }
 
         allowed_fields = [
@@ -42,6 +42,12 @@ class JsonFormatter(logging.Formatter):
             "status_code",
             "duration_ms",
             "event",
+            "route",
+            "error_type",
+            "error_code",
+            "error_frames",
+            "error_cause_type",
+            "error_reason",
         ]
 
         for field in allowed_fields:

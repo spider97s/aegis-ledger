@@ -1,12 +1,16 @@
 from uuid import UUID
 
-from fastapi import status
-from fastapi.exceptions import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Account as AccountModel
 from app.db.models import Transaction as TransactionModel
+from app.exceptions.account import AccountNotFoundError
+from app.exceptions.transaction import (
+    DestinationAccountNotFoundError,
+    InsufficientBalanceError,
+    SourceAccountNotFoundError,
+)
 from app.schemas.transaction import Transaction, TransactionOutput
 
 
@@ -39,21 +43,12 @@ class TransactionRepository:
             )
         acc_or_db = accounts.get(transaction.source_account_id)
         if not acc_or_db:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Conta de origem não existe",
-            )
+            raise SourceAccountNotFoundError()
         acc_des_db = accounts.get(transaction.destination_account_id)
         if not acc_des_db:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Conta de destino não existe",
-            )
+            raise DestinationAccountNotFoundError()
         if acc_or_db.balance < transaction.amount:
-            raise HTTPException(
-                status_code=422,
-                detail="Saldo indisponível na conta de origem",
-            )
+            raise InsufficientBalanceError("Saldo indisponível na conta de origem")
 
         acc_or_db.balance -= transaction.amount
         acc_des_db.balance += transaction.amount
@@ -69,9 +64,7 @@ class TransactionRepository:
             accounts = self.lock_accounts(transaction.source_account_id)
         account_on_db = accounts.get(transaction.source_account_id)
         if not account_on_db:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Conta não encontrada"
-            )
+            raise AccountNotFoundError()
         account_on_db.balance += transaction.amount
         return self._save(TransactionModel(**transaction.model_dump()))
 
@@ -85,11 +78,9 @@ class TransactionRepository:
             accounts = self.lock_accounts(transaction.source_account_id)
         account_on_db = accounts.get(transaction.source_account_id)
         if not account_on_db:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Conta não encontrada"
-            )
+            raise AccountNotFoundError()
         if account_on_db.balance < transaction.amount:
-            raise HTTPException(status_code=422, detail="Saldo indisponível")
+            raise InsufficientBalanceError()
 
         account_on_db.balance -= transaction.amount
         return self._save(TransactionModel(**transaction.model_dump()))

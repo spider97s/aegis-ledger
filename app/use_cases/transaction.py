@@ -2,10 +2,15 @@ import uuid
 from decimal import Decimal
 from uuid import UUID
 
-from fastapi import HTTPException
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.database_errors import translate_database_error
 from app.core.idempotency import generate_transaction_hash
 from app.db.models import Account
+from app.exceptions.account import AccountNotFoundError, AccountOwnershipError
+from app.exceptions.idempotency import IdempotencyConflictError, IdempotencyStateError
+from app.exceptions.transaction import InvalidDestinationAccountError
 from app.repository.idempotency import IdempotencyRepository
 from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import Transaction, TransactionOutput
@@ -93,9 +98,7 @@ class TransactionUseCase:
         self.replayed = False
         try:
             if operation == "transfer" and destination_account_id is None:
-                raise HTTPException(
-                    status_code=422, detail="Conta de destino obrigatória"
-                )
+                raise InvalidDestinationAccountError()
             transaction = Transaction(
                 id=uuid.uuid4(),
                 type=transaction_type,
@@ -122,24 +125,35 @@ class TransactionUseCase:
             )
             record = self.idempotency_repository.get(**scope)
             if record is None:
-                raise RuntimeError("Registro de idempotência não encontrado")
+                raise IdempotencyStateError(details={"reason": "missing_record"})
 
             if not reserved:
                 if record.request_hash != request_hash:
-                    raise HTTPException(
-                        status_code=409,
-                        detail="Idempotency-Key já utilizada com dados diferentes",
-                    )
+                    raise IdempotencyConflictError()
                 # Não divulga operações de contas que o usuário deixou de possuir.
                 account = self.repository._get_acc_by_id(id=source_account_id)
                 self._validate_account_owner(account, user_id)
-                if (
-                    record.completed_at is None
-                    or record.response_body is None
-                    or record.status_code != 200
-                ):
-                    raise RuntimeError("Registro de idempotência inconsistente")
-                response = TransactionOutput.model_validate(record.response_body)
+                if record.completed_at is None:
+                    raise IdempotencyStateError(
+                        details={"reason": "missing_completed_at"}
+                    )
+                if record.response_body is None:
+                    raise IdempotencyStateError(
+                        details={"reason": "missing_response_body"}
+                    )
+                if record.status_code != 200:
+                    reason = (
+                        "missing_status_code"
+                        if record.status_code is None
+                        else "invalid_status_code"
+                    )
+                    raise IdempotencyStateError(details={"reason": reason})
+                try:
+                    response = TransactionOutput.model_validate(record.response_body)
+                except ValidationError as exc:
+                    raise IdempotencyStateError(
+                        details={"reason": "invalid_response_body"}
+                    ) from exc
                 self.db_session.commit()
                 self.replayed = True
                 return response
@@ -164,6 +178,9 @@ class TransactionUseCase:
             self.db_session.commit()
             return response
 
+        except SQLAlchemyError as exc:
+            self.db_session.rollback()
+            raise translate_database_error(exc) from exc
         except Exception:
             self.db_session.rollback()
             raise
@@ -171,6 +188,6 @@ class TransactionUseCase:
     @staticmethod
     def _validate_account_owner(account: Account | None, user_id: UUID) -> None:
         if not account:
-            raise ValueError("Account not found")
+            raise AccountNotFoundError()
         if account.user_id != user_id:
-            raise PermissionError("You don't have permission")
+            raise AccountOwnershipError()

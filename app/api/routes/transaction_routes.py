@@ -1,16 +1,22 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.routes.deps import get_db_session
+from app.api.routes.error_responses import problem_responses
 from app.auth.deps import get_current_user
 from app.db.models import User
+from app.exceptions.transaction import InvalidDestinationAccountError
 from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import TransactionInput, TransactionOutput
 from app.use_cases.transaction import TransactionUseCase
 
-router = APIRouter(prefix="/transaction", tags=["Transaction"])
+router = APIRouter(
+    prefix="/transaction",
+    tags=["Transaction"],
+    responses=problem_responses(401, 403, 404, 409, 422, 429, 500, 503),
+)
 
 
 def get_idempotency_key(
@@ -67,10 +73,7 @@ def transfer(
     current_user: User = Depends(get_current_user),
 ):
     if data.destination_account_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Conta de destino obrigatória",
-        )
+        raise InvalidDestinationAccountError()
 
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)

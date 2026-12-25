@@ -4,6 +4,7 @@ import jwt
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 from app.config.settings import settings
+from app.exceptions.auth import ExpiredTokenError, InvalidAccessTokenError
 
 SECRET_KEY = settings.SECRET_KEY.get_secret_value()
 ALGORITHM = settings.ALGORITHM
@@ -39,15 +40,15 @@ def get_user_id_from_token(token: str) -> str:
     try:
         payload = decode_access_token(token)
 
-    except ExpiredSignatureError:
-        raise ValueError("Token expirado")
+    except ExpiredSignatureError as exc:
+        raise ExpiredTokenError() from exc
 
-    except InvalidTokenError:
-        raise ValueError("Token inválido")
+    except InvalidTokenError as exc:
+        raise InvalidAccessTokenError() from exc
 
     user_id = payload.get("sub")
 
     if not isinstance(user_id, str) or not user_id:
-        raise ValueError("Token sem identificador de usuário")
+        raise InvalidAccessTokenError()
 
     return user_id

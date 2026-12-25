@@ -1,9 +1,9 @@
 import uuid
 
 import pytest
-from fastapi.exceptions import HTTPException
 
 from app.db.models import Account as AccountModel
+from app.exceptions.account import AccountNotFoundError, AccountOwnershipError
 from app.repository.accounts import AccountRepository
 from app.repository.transaction import TransactionRepository
 from app.schemas.accounts import AccountCreate
@@ -36,7 +36,7 @@ def test_create_account_invalid_user_id(db_session):
 
     account = AccountCreate(name="Testing", balance=300, user_id=uuid.uuid4())
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountOwnershipError):
         uc.create(account_base=account, user_id=uuid.uuid4())
 
 
@@ -55,7 +55,7 @@ def test_account_check_balance_invalid(db_session):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountNotFoundError):
         uc.check_balance(account_id=uuid.uuid4(), user_id=uuid.uuid4())
 
 
@@ -80,7 +80,7 @@ def test_account_update_name_invalid(db_session, account_on_db):
 
     name = "Updated Name"
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountNotFoundError):
         uc.update_name(account_id=uuid.uuid4(), name=name, user_id=uuid.uuid4())
 
     with pytest.raises(ValueError):
@@ -107,7 +107,7 @@ def test_account_get_invalid(db_session):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountNotFoundError):
         uc.get_account(account_id=uuid.uuid4(), user_id=uuid.uuid4())
 
 
@@ -140,7 +140,7 @@ def test_account_delete_ac_invalid(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountOwnershipError):
         uc.delete_account(account_id=account_on_db.id, user_id=uuid.uuid4())
 
 
@@ -148,7 +148,7 @@ def test_account_update_name_diff_id(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountOwnershipError):
         uc.update_name(
             account_id=account_on_db.id,
             name="Spiggas Against All",
@@ -160,7 +160,7 @@ def test_account_check_balance_diff_id(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountOwnershipError):
         uc.check_balance(account_id=account_on_db.id, user_id=uuid.uuid4())
 
 
@@ -168,5 +168,5 @@ def test_account_get_account_diff_id(db_session, account_on_db):
     rep = AccountRepository(db_session=db_session)
     uc = AccountUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(AccountOwnershipError):
         uc.get_account(account_id=account_on_db.id, user_id=uuid.uuid4())

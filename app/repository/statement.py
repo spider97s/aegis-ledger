@@ -1,8 +1,7 @@
-from fastapi import status
-from fastapi.exceptions import HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.models import Transaction as TransactionModel
+from app.exceptions.statement import StatementTransactionsNotFoundError
 
 
 class StatementRepository:
@@ -29,9 +28,6 @@ class StatementRepository:
         transactions = query.order_by(TransactionModel.created_at.desc()).all()
 
         if not transactions:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Nenhuma transação encontrada",
-            )
+            raise StatementTransactionsNotFoundError("Nenhuma transação encontrada")
 
         return transactions

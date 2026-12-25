@@ -4,7 +4,6 @@ from threading import Barrier
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
@@ -12,6 +11,9 @@ from sqlalchemy.schema import CreateSchema, DropSchema
 from app.config.settings import settings
 from app.db.base import Base
 from app.db.models import Account, IdempotencyKey, Transaction, User
+from app.exceptions.account import AccountOwnershipError
+from app.exceptions.idempotency import IdempotencyConflictError
+from app.exceptions.transaction import InsufficientBalanceError
 from app.repository.idempotency import IdempotencyRepository
 from app.repository.transaction import TransactionRepository
 from app.use_cases.transaction import TransactionUseCase
@@ -102,9 +104,9 @@ def test_replay(isolated_bank, operation, balances):
 def test_key_conflict(isolated_bank):
     key = uuid4()
     execute(isolated_bank, "deposit", key)
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(IdempotencyConflictError) as exc:
         execute(isolated_bank, "deposit", key, amount="200")
-    assert exc.value.status_code == 409
+    assert exc.value.code == "IDEMPOTENCY_CONFLICT"
     assert state(isolated_bank) == (1100, 1000, 1, 1)
 
 
@@ -135,9 +137,9 @@ def test_rollback_and_retry(isolated_bank, monkeypatch):
 
 def test_insufficient_balance_can_retry(isolated_bank):
     key = uuid4()
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InsufficientBalanceError) as exc:
         execute(isolated_bank, "withdraw", key, amount="1100")
-    assert exc.value.status_code == 422
+    assert exc.value.code == "INSUFFICIENT_BALANCE"
     assert state(isolated_bank) == (1000, 1000, 0, 0)
     execute(isolated_bank, "deposit", uuid4(), amount="200")
     execute(isolated_bank, "withdraw", key, amount="1100")
@@ -146,7 +148,7 @@ def test_insufficient_balance_can_retry(isolated_bank):
 
 def test_unauthorized_operation_rolls_back(isolated_bank):
     _, _, _, _, other_user, _ = isolated_bank
-    with pytest.raises(PermissionError):
+    with pytest.raises(AccountOwnershipError):
         execute(isolated_bank, "deposit", uuid4(), user=other_user)
     assert state(isolated_bank) == (1000, 1000, 0, 0)
 
@@ -196,11 +198,13 @@ def test_http_contract(isolated_bank):
     from fastapi.testclient import TestClient
 
     from app.api.routes.deps import get_db_session
+    from app.api.routes.exception_handlers import register_exception_handlers
     from app.api.routes.transaction_routes import router
     from app.auth.deps import get_current_user
 
     engine, user_id, a, _, _, _ = isolated_bank
     api = FastAPI()
+    register_exception_handlers(api)
     api.include_router(router)
 
     def override_session():
@@ -236,4 +240,6 @@ def test_http_contract(isolated_bank):
     assert "Idempotency-Replayed" not in first.headers
     assert retry.headers["Idempotency-Replayed"] == "true"
     assert conflict.status_code == 409
+    assert conflict.json()["code"] == "IDEMPOTENCY_CONFLICT"
+    assert conflict.headers["content-type"].startswith("application/problem+json")
     assert state(isolated_bank) == (1100, 1000, 1, 1)

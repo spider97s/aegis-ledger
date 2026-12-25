@@ -1,14 +1,10 @@
 import uuid
 from uuid import UUID
 
-from fastapi import HTTPException, status
-from passlib.context import CryptContext
-
+from app.exceptions.account import AccountOwnershipError
 from app.repository.accounts import AccountRepository
 from app.schemas.accounts import Account, AccountCreate, AccountOutput
 from app.types.name import AccountName
-
-crypt_context = CryptContext(schemes=["sha256_crypt"])
 
 
 class AccountUseCases:
@@ -16,11 +12,14 @@ class AccountUseCases:
         self.repository = repository
 
     def create(self, account_base: AccountCreate, user_id: UUID):
+        if str(account_base.user_id) != str(user_id):
+            raise AccountOwnershipError()
+
         account = Account(
             id=str(uuid.uuid4()),
             name=account_base.name,
             balance=account_base.balance,
-            user_id=str(account_base.user_id),
+            user_id=str(user_id),
         )
 
         account_on_db = self.repository.create(account=account, user_id=user_id)
@@ -30,7 +29,7 @@ class AccountUseCases:
         account = self.repository.get_by_id(account_id=account_id)
 
         if account.user_id != user_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+            raise AccountOwnershipError()
 
         account = self.repository.update_name(account_id=account_id, name=name)
 
@@ -40,7 +39,7 @@ class AccountUseCases:
         account = self.repository.get_by_id(account_id=account_id)
 
         if account.user_id != user_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+            raise AccountOwnershipError()
 
         return self.repository.check_balance(account_id=account_id)
 
@@ -48,9 +47,7 @@ class AccountUseCases:
         account = self.repository.get_by_id(account_id=account_id)
 
         if account.user_id != user_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-
-        account = self.repository.get_by_id(account_id=account_id)
+            raise AccountOwnershipError()
 
         return self._account_output(account=account)
 
@@ -58,7 +55,7 @@ class AccountUseCases:
         account = self.repository.get_by_id(account_id=account_id)
 
         if account.user_id != user_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+            raise AccountOwnershipError()
 
         return self.repository.delete_account(account_id=account_id)
 

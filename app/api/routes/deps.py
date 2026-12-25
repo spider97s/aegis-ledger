@@ -6,9 +6,7 @@ TEST_MODE = config("TEST_MODE", default=False, cast=bool)
 
 
 def get_db_session():
-    try:
-        session = Session()
+    # O context manager fecha a sessão e desfaz uma transação ainda aberta.
+    # O commit/rollback explícito das escritas continua na camada proprietária.
+    with Session() as session:
         yield session
-
-    finally:
-        session.close()

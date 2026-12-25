@@ -175,3 +175,28 @@ def test_get_account_route_invalid(client):
     response = client.get(f"/account/{id}", headers=headers)
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_account_create_cannot_use_another_owner(
+    db_session, client, auth_headers, another_user_on_db
+):
+    account = AccountCreate(name="Testing", balance=300, user_id=another_user_on_db.id)
+    response = client.post(
+        "/account/create", json=account.model_dump(mode="json"), headers=auth_headers
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "ACCOUNT_OWNERSHIP_REQUIRED"
+    assert db_session.query(AccountModel).count() == 0
+
+
+def test_account_owner_mismatch_is_forbidden(
+    client, auth_headers, account_on_db_different_user
+):
+    response = client.get(
+        f"/account/{account_on_db_different_user.id}", headers=auth_headers
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "ACCOUNT_OWNERSHIP_REQUIRED"
+    assert "WWW-Authenticate" not in response.headers

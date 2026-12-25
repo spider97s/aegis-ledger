@@ -1,7 +1,8 @@
 from uuid import UUID
 
-from fastapi import HTTPException, status
-
+from app.exceptions.account import AccountNotFoundError
+from app.exceptions.transaction import TransactionNotFoundError
+from app.exceptions.user import UserNotFoundError
 from app.repository.admin import AdminRepository
 
 
@@ -21,10 +22,7 @@ class AdminUseCases:
         )
 
         if user is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Usuário não encontrado.",
-            )
+            raise UserNotFoundError("Usuário não encontrado.")
 
         return user
 
@@ -40,10 +38,7 @@ class AdminUseCases:
         )
 
         if account is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Conta não encontrada.",
-            )
+            raise AccountNotFoundError("Conta não encontrada.")
 
         return account
 
@@ -59,9 +54,6 @@ class AdminUseCases:
         )
 
         if transaction is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Transação não encontrada.",
-            )
+            raise TransactionNotFoundError("Transação não encontrada.")
 
         return transaction
