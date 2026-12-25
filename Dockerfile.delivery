@@ -44,11 +44,13 @@ RUN /opt/poetry/bin/poetry install --only main --no-root --no-ansi \
 # Imagem distribuída: sem Poetry, sem código de testes e sem root.
 FROM base AS runtime
 
+LABEL org.opencontainers.image.title="Aegis Ledger"
+
 WORKDIR /app
 
 ENV VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
-    HOME=/home/sistemabanco
+    HOME=/home/aegis-ledger
 
 COPY --from=builder /opt/venv /opt/venv
 
@@ -57,8 +59,8 @@ COPY migrations/ ./migrations/
 COPY alembic.ini ./
 
 # A aplicação só precisa escrever no diretório de logs.
-RUN groupadd --system --gid 10001 sistemabanco \
-    && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/sistemabanco sistemabanco \
+RUN groupadd --system --gid 10001 aegis-ledger \
+    && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/aegis-ledger aegis-ledger \
     && mkdir -p /app/logs \
     && chown 10001:10001 /app/logs
 

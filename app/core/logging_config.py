@@ -14,7 +14,7 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 handler = logging.FileHandler(LOG_DIR / "app.log")
 
-logger = logging.getLogger("sistemabanco")
+logger = logging.getLogger("aegis-ledger")
 logger.addHandler(handler)
 
 # identifica request_id atual

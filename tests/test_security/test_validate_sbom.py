@@ -23,7 +23,7 @@ def valid_sbom():
         "metadata": {
             "component": {
                 "type": "container",
-                "name": "sistemabanco",
+                "name": "aegis-ledger",
                 "version": "0.1.0",
             }
         },

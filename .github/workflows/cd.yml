@@ -114,8 +114,8 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          docker image save --platform linux/amd64 -o "$RUNNER_TEMP/sistema-amd64.tar" "$IMAGE"
-          docker image save --platform linux/arm64 -o "$RUNNER_TEMP/sistema-arm64.tar" "$IMAGE"
+          docker image save --platform linux/amd64 -o "$RUNNER_TEMP/aegis-ledger-amd64.tar" "$IMAGE"
+          docker image save --platform linux/arm64 -o "$RUNNER_TEMP/aegis-ledger-arm64.tar" "$IMAGE"
 
       # bloqueia vulnerabilidades HIGH e CRITICAL, inclusive sem correção disponível
       # Instala uma versão específica do Trivy
@@ -140,7 +140,7 @@ jobs:
 
           for arch in amd64 arm64; do
             trivy image \
-              --input "$RUNNER_TEMP/sistema-$arch.tar" \
+              --input "$RUNNER_TEMP/aegis-ledger-$arch.tar" \
               --format cyclonedx \
               --output "$RUNNER_TEMP/sbom-$arch.cdx.json"
             test -s "$RUNNER_TEMP/sbom-$arch.cdx.json"
@@ -210,7 +210,7 @@ jobs:
           echo "Scanning linux/$arch"
 
           trivy image \
-              --input "$RUNNER_TEMP/sistema-$arch.tar" \
+              --input "$RUNNER_TEMP/aegis-ledger-$arch.tar" \
               --scanners vuln,secret \
               --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
               --ignore-unfixed=false \
@@ -418,7 +418,7 @@ jobs:
           arch = sys.argv[1]
           root = Path(sys.argv[2])
 
-          with tarfile.open(root / f"sistema-{arch}.tar", "r:*") as archive:
+          with tarfile.open(root / f"aegis-ledger-{arch}.tar", "r:*") as archive:
               entries = json.load(archive.extractfile("manifest.json"))
               if not isinstance(entries, list) or len(entries) != 1:
                   raise SystemExit(f"{arch}: expected one image in archive")
@@ -776,5 +776,5 @@ jobs:
           retention-days: 90
 
       # a imagem será publicada utilizando SHA do commit como tag
-      # ex: ghcr.io/usuario/sistemabanco:1234567890abcdef...
-      # cada build também possui um digest: ghcr.io/usuario/sistemabanco@sha256:abcdef1234567890...
+      # ex: ghcr.io/usuario/aegis-ledger:1234567890abcdef...
+      # cada build também possui um digest: ghcr.io/usuario/aegis-ledger@sha256:abcdef1234567890...

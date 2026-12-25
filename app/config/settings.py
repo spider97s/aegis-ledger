@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     # Application
-    APP_NAME: str = "SistemaBanco"
+    APP_NAME: str = "Aegis Ledger"
     ENVIRONMENT: Literal["development", "testing", "production"] = "development"
     DEBUG: bool = False
 

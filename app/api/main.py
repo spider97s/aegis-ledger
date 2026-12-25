@@ -18,7 +18,7 @@ setup_logging()
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="API SistemaBanco",
+        title="Aegis Ledger API",
         version="1.0.7",
         debug=settings.DEBUG,
         lifespan=lifespan,

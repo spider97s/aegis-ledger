@@ -1,5 +1,7 @@
 FROM python:3.14-slim-bookworm
 
+LABEL org.opencontainers.image.title="Aegis Ledger"
+
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app
 ENV PATH="/root/.local/bin:$PATH"
