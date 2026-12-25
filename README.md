@@ -91,6 +91,10 @@ As senhas são armazenadas como hashes Passlib `sha256_crypt`. As rotas protegid
 
 O repositório contém a API. O Swagger UI serve para explorar o contrato HTTP. Não há aplicação web para clientes, integração com redes de pagamento ou fluxo de cadastro administrativo pela API. Use dados sintéticos em ambiente restrito. A inicialização dos contêineres exige uma etapa separada para aplicar as migrações.
 
+### Licença e manutenção
+
+O código autoral do Aegis Ledger é disponibilizado sob a [Apache License 2.0](LICENSE). Copyright (c) 2026 Antônio Vinícius Soares de Novais. Consulte [NOTICE](NOTICE) e [avisos de terceiros](THIRD_PARTY_NOTICES.md) para informações de atribuição e licenças dos demais componentes. O repositório oficial é mantido individualmente; consulte a [política de contribuições](CONTRIBUTING.md) e a [política de segurança](SECURITY.md).
+
 ## English
 
 Aegis Ledger is a banking simulation HTTP API developed as a portfolio project for registering users, managing accounts, and recording deposits, withdrawals, and transfers in PostgreSQL. Locally, register a user, sign in with a CPF and password, and use the token to create an account and check its balance.
@@ -179,3 +183,7 @@ Passwords are stored as Passlib `sha256_crypt` hashes. Protected routes use JWTs
 ### Limitations
 
 The repository contains the API. Swagger UI provides an interactive view of its HTTP contract. There is no customer web app, payment network integration, or admin registration flow through the API. Use synthetic data in a restricted environment. Container startup requires a separate migration step.
+
+### License and maintenance
+
+The original Aegis Ledger code is licensed under the [Apache License 2.0](LICENSE). Copyright (c) 2026 Antônio Vinícius Soares de Novais. See [NOTICE](NOTICE) and the [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and other components’ licenses. The official repository is individually maintained; see the [contribution policy](CONTRIBUTING.md) and [security policy](SECURITY.md).

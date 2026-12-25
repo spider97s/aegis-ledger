@@ -1,0 +1,16 @@
+Aegis Ledger
+Copyright (c) 2026 Antônio Vinícius Soares de Novais.
+
+The original Aegis Ledger code is licensed under the Apache License, Version 2.0.
+
+This repository includes JSON schemas from the OWASP CycloneDX specification.
+Copyright (c) OWASP Foundation.
+The CycloneDX schemas are available under the Apache License, Version 2.0.
+https://github.com/CycloneDX/specification
+
+The JSON Signature Format (JSF) schema describes the standard developed by
+Anders Rundgren as part of the OpenKeyStore project; the included schema
+declares the Apache License, Version 2.0.
+
+See THIRD_PARTY_NOTICES.md for additional third-party information. Third-party
+components remain subject to their own licenses and copyright notices.
