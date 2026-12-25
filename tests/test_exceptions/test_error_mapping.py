@@ -11,15 +11,15 @@ from app.exceptions.auth import InsufficientPermissionsError, InvalidCredentials
 from app.exceptions.base import ApplicationError, BusinessRuleError
 from app.exceptions.idempotency import IdempotencyConflictError, IdempotencyStateError
 from app.exceptions.infrastructure import (
-    DataIntegrityError,
     DatabaseError,
     DatabaseTimeoutError,
     DatabaseUnavailableError,
+    DataIntegrityError,
     RedisUnavailableError,
 )
 from app.exceptions.rate_limit import (
-    RateLimitExceededError,
     RateLimiterUnavailableError,
+    RateLimitExceededError,
 )
 from app.exceptions.statement import (
     InvalidStatementPeriodError,

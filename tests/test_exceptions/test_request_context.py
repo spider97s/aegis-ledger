@@ -52,9 +52,12 @@ class TestRequestContext(unittest.TestCase):
             ("/unexpected", 500, "INTERNAL_SERVER_ERROR"),
             ("/not-found", 404, "NOT_FOUND"),
         ]:
-            with self.subTest(path=path), self.assertLogs(
-                "app.api.routes.exception_handlers", "INFO"
-            ) as captured:
+            with (
+                self.subTest(path=path),
+                self.assertLogs(
+                    "app.api.routes.exception_handlers", "INFO"
+                ) as captured,
+            ):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, status)
                 data = response.json()

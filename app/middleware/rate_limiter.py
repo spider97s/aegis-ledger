@@ -7,8 +7,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.api.routes.exception_handlers import application_error_response
 from app.config.settings import settings
 from app.exceptions.rate_limit import (
-    RateLimitExceededError,
     RateLimiterUnavailableError,
+    RateLimitExceededError,
 )
 
 logger = logging.getLogger(__name__)

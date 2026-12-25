@@ -62,9 +62,7 @@ class TestDatabaseErrors(unittest.TestCase):
             diag = SimpleNamespace(constraint_name="users_cpf_key")
 
         exc = IntegrityError("sql", {}, DriverError())
-        self.assertEqual(
-            get_constraint_name(exc, sqlstate="23505"), "users_cpf_key"
-        )
+        self.assertEqual(get_constraint_name(exc, sqlstate="23505"), "users_cpf_key")
         self.assertIsNone(get_constraint_name(exc, sqlstate="23503"))
         self.assertIsNone(
             get_constraint_name(

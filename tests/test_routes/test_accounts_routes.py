@@ -180,9 +180,7 @@ def test_get_account_route_invalid(client):
 def test_account_create_cannot_use_another_owner(
     db_session, client, auth_headers, another_user_on_db
 ):
-    account = AccountCreate(
-        name="Testing", balance=300, user_id=another_user_on_db.id
-    )
+    account = AccountCreate(name="Testing", balance=300, user_id=another_user_on_db.id)
     response = client.post(
         "/account/create", json=account.model_dump(mode="json"), headers=auth_headers
     )

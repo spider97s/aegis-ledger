@@ -25,7 +25,7 @@ def get_request_id(request: Request) -> UUID:
     existing = getattr(request.state, "request_id", None)
     try:
         request_id = UUID(str(existing))
-    except (ValueError, TypeError, AttributeError):
+    except ValueError, TypeError, AttributeError:
         request_id = uuid4()
     request.state.request_id = str(request_id)
     return request_id

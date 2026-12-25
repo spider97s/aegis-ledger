@@ -156,7 +156,9 @@ class TestExceptionHandlers(unittest.TestCase):
         ]:
             with (
                 self.subTest(path=path),
-                self.assertLogs("app.api.routes.exception_handlers", "ERROR") as captured,
+                self.assertLogs(
+                    "app.api.routes.exception_handlers", "ERROR"
+                ) as captured,
             ):
                 response = self.client.get(path)
                 self.assert_problem(response, status, code)
