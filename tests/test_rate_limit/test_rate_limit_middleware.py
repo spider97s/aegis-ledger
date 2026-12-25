@@ -77,6 +77,10 @@ def test_request_blocked(client):
     assert response.status_code == 429
     assert response.json()["detail"] == ("Limite de requisições excedido.")
 
+    assert response.json()["retry_after"] == 30
+    assert response.json()["code"] == "RATE_LIMIT_EXCEEDED"
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
     assert response.headers["Retry-After"] == "30"
     assert response.headers["X-RateLimit-Remaining"] == "0"
 
@@ -92,6 +96,7 @@ def test_redis_error_fail_closed(client, monkeypatch):
     assert response.status_code == 503
     assert response.json()["detail"] == ("Serviço temporariamente indisponível.")
 
+    assert response.json()["code"] == "RATE_LIMITER_UNAVAILABLE"
     assert response.headers["Retry-After"] == "5"
 
 
@@ -146,11 +151,15 @@ def test_rate_limit_middleware_without_rate_limiter(monkeypatch, caplog):
     async def test_endpoint():
         return {"message": "success"}
 
-    with caplog.at_level(logging.ERROR, logger="app.api.middleware.rate_limit"):
+    with caplog.at_level(logging.ERROR, logger="app.api.routes.exception_handlers"):
         response = TestClient(app).get("/test")
 
     assert response.status_code == 503
 
-    assert response.json() == {"detail": "Serviço temporariamente indisponível."}
-
-    assert "Rate limiter não foi inicializado." in caplog.text
+    assert response.json()["detail"] == "Serviço temporariamente indisponível."
+    assert response.json()["code"] == "RATE_LIMITER_UNAVAILABLE"
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert any(
+        getattr(record, "error_code", None) == "RATE_LIMITER_UNAVAILABLE"
+        for record in caplog.records
+    )

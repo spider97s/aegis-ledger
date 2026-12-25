@@ -1,9 +1,9 @@
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException, status
 
 from app.auth.permissions import require_role
+from app.exceptions.auth import InsufficientPermissionsError
 from app.types.user_role import UserRole
 
 
@@ -42,20 +42,20 @@ def test_require_role_allows_admin_with_permitted_role(admin):
 def test_require_role_denies_user_with_unpermitted_role(user):
     role_checker = require_role(UserRole.ADMIN)
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InsufficientPermissionsError) as exc:
         role_checker(current_user=user)
 
-    assert exc.value.status_code == status.HTTP_403_FORBIDDEN
-    assert exc.value.detail == ("Você não possui permissão para executar esta ação.")
+    assert exc.value.code == "INSUFFICIENT_PERMISSIONS"
+    assert exc.value.message == ("Você não possui permissão para executar esta ação.")
 
 
 def test_require_role_denies_admin_with_unpermitted_role(admin):
     role_checker = require_role(UserRole.USER)
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InsufficientPermissionsError) as exc:
         role_checker(current_user=admin)
 
-    assert exc.value.status_code == status.HTTP_403_FORBIDDEN
+    assert exc.value.code == "INSUFFICIENT_PERMISSIONS"
 
 
 @pytest.mark.parametrize(
@@ -85,7 +85,7 @@ def test_require_role_accepts_multiple_roles(allowed_roles, role):
 def test_require_role_denies_when_no_roles_are_allowed(user):
     role_checker = require_role()
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InsufficientPermissionsError) as exc:
         role_checker(current_user=user)
 
-    assert exc.value.status_code == status.HTTP_403_FORBIDDEN
+    assert exc.value.code == "INSUFFICIENT_PERMISSIONS"

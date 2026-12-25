@@ -1,10 +1,15 @@
 import uuid
 
 import pytest
-from fastapi.exceptions import HTTPException
 from passlib.context import CryptContext
 
 from app.db.models import User as UserModel
+from app.exceptions.auth import InvalidCredentialsError
+from app.exceptions.user import (
+    CPFAlreadyRegisteredError,
+    UserHasActiveAccountsError,
+    UserNotFoundError,
+)
 from app.repository.user import UserRepository
 from app.schemas.user import UserCreate
 from app.use_cases.user import UserUseCases
@@ -42,7 +47,7 @@ def test_create_user_already_exists(db_session):
 
     user = UserCreate(name="Testing", cpf="529.982.247-25", password="Testing1!")
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(CPFAlreadyRegisteredError):
         uc.create(user_base=user)
 
     db_session.delete(user_on_db)
@@ -85,7 +90,7 @@ def test_user_login_invalid_cpf(db_session):
     db_session.add(user_on_db)
     db_session.commit()
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(InvalidCredentialsError):
         uc.login(cpf="102.562.321-45", password="Testing1!")
 
 
@@ -104,7 +109,7 @@ def test_user_login_invalid_password(db_session):
     db_session.add(user_on_db)
     db_session.commit()
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(InvalidCredentialsError):
         uc.login(cpf=user_on_db.cpf, password="asap213!")
 
 
@@ -123,7 +128,7 @@ def test_user_get_user_invalid(db_session):
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(UserNotFoundError):
         uc.get_user(user_id=uuid.uuid4())
 
 
@@ -144,10 +149,10 @@ def test_user_delete_user_invalid(db_session, user_on_db, account_on_db):
     rep = UserRepository(db_session=db_session)
     uc = UserUseCases(repository=rep)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(UserHasActiveAccountsError):
         uc.delete_user(user_id=user_on_db.id)
 
-    with pytest.raises(HTTPException):
+    with pytest.raises(UserNotFoundError):
         uc.delete_user(user_id=uuid.uuid4())
 
 

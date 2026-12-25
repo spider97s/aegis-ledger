@@ -2,11 +2,11 @@ import uuid
 from decimal import Decimal
 
 import pytest
-from fastapi import status
-from fastapi.exceptions import HTTPException
 from pydantic import ValidationError
 
 from app.db.models import Transaction as TransactionModel
+from app.exceptions.account import AccountNotFoundError
+from app.exceptions.transaction import SourceAccountNotFoundError
 from app.repository.transaction import TransactionRepository
 from app.schemas.transaction import Transaction
 from app.types.transactionType import TransactionType
@@ -23,10 +23,10 @@ def test_transaction_repository_transfer_acc_not_found(db_session, account_on_db
         destination_account_id=account_on_db.id,
     )
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(SourceAccountNotFoundError) as exc:
         rep.transfer(transaction=transaction)
 
-    assert exc.value.status_code == status.HTTP_404_NOT_FOUND
+    assert exc.value.code == "SOURCE_ACCOUNT_NOT_FOUND"
     db_session.rollback()
 
 
@@ -55,10 +55,10 @@ def test_transaction_repository_deposit_account_not_found(db_session):
         destination_account_id=None,
     )
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(AccountNotFoundError) as exc:
         rep.deposit(transaction=transaction)
 
-    assert exc.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc.value.code == "ACCOUNT_NOT_FOUND"
     db_session.rollback()
 
 
@@ -86,10 +86,10 @@ def test_transaction_repository_withdraw_account_not_found(db_session):
         destination_account_id=None,
     )
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(AccountNotFoundError) as exc:
         rep.withdraw(transaction=transaction)
 
-    assert exc.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc.value.code == "ACCOUNT_NOT_FOUND"
     db_session.rollback()
 
 

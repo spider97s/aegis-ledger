@@ -5,13 +5,18 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from fastapi import HTTPException, status
 from pydantic import ValidationError
 from sqlalchemy.orm import Session as SQLAlchemySession
 
 from app.core.idempotency import generate_transaction_hash
 from app.db.models import Account as AccountModel
 from app.db.models import Transaction as TransactionModel
+from app.exceptions.account import AccountNotFoundError, AccountOwnershipError
+from app.exceptions.idempotency import IdempotencyStateError
+from app.exceptions.transaction import (
+    InsufficientBalanceError,
+    InvalidDestinationAccountError,
+)
 from app.repository.idempotency import IdempotencyRepository
 from app.repository.transaction import TransactionRepository
 from app.use_cases.transaction import TransactionUseCase
@@ -102,7 +107,7 @@ def test_transaction_transfer_invalid_amount(
             idempotency_key=uuid.uuid4(),
         )
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InsufficientBalanceError) as exc:
         uc.transfer(
             source_account_id=account_on_db.id,
             destination_account_id=account_on_db_different_user.id,
@@ -110,7 +115,7 @@ def test_transaction_transfer_invalid_amount(
             user_id=account_on_db.user_id,
             idempotency_key=uuid.uuid4(),
         )
-    assert exc.value.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert exc.value.code == "INSUFFICIENT_BALANCE"
 
 
 def test_transaction_deposit(db_session, account_on_db):
@@ -142,7 +147,7 @@ def test_transaction_deposit_invalid(
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(AccountNotFoundError):
         uc.deposit(
             source_account_id=uuid.uuid4(),
             amount=100,
@@ -152,7 +157,7 @@ def test_transaction_deposit_invalid(
 
     assert account_on_db_different_user.user_id != account_on_db.user_id
 
-    with pytest.raises(PermissionError):
+    with pytest.raises(AccountOwnershipError):
         uc.deposit(
             source_account_id=account_on_db.id,
             amount=100,
@@ -198,7 +203,7 @@ def test_transaction_withdraw_invalid(
     rep = TransactionRepository(db_session=db_session)
     uc = TransactionUseCase(repository=rep)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(AccountNotFoundError):
         uc.withdraw(
             source_account_id=uuid.uuid4(),
             amount=100,
@@ -216,7 +221,7 @@ def test_transaction_withdraw_invalid(
 
     assert account_on_db_different_user.user_id != account_on_db.user_id
 
-    with pytest.raises(PermissionError):
+    with pytest.raises(AccountOwnershipError):
         uc.withdraw(
             source_account_id=account_on_db.id,
             amount=400,
@@ -247,7 +252,7 @@ def test_transfer_without_destination(
 ):
     uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(InvalidDestinationAccountError) as exc:
         uc.transfer(
             source_account_id=uuid.uuid4(),
             destination_account_id=None,
@@ -256,8 +261,8 @@ def test_transfer_without_destination(
             idempotency_key=uuid.uuid4(),
         )
 
-    assert exc.value.status_code == 422
-    assert exc.value.detail == "Conta de destino obrigatória"
+    assert exc.value.code == "INVALID_DESTINATION_ACCOUNT"
+    assert exc.value.message == "Conta de destino obrigatória"
 
     session.rollback.assert_called_once()
     session.commit.assert_not_called()
@@ -276,10 +281,7 @@ def test_idempotency_record_not_found(
     idempotency_rep.reserve.return_value = True
     idempotency_rep.get.return_value = None
 
-    with pytest.raises(
-        RuntimeError,
-        match="Registro de idempotência não encontrado",
-    ):
+    with pytest.raises(IdempotencyStateError) as exc:
         uc.deposit(
             source_account_id=uuid.uuid4(),
             amount=Decimal("100.00"),
@@ -287,6 +289,7 @@ def test_idempotency_record_not_found(
             idempotency_key=uuid.uuid4(),
         )
 
+    assert exc.value.details == {"reason": "missing_record"}
     idempotency_rep.reserve.assert_called_once()
     idempotency_rep.get.assert_called_once()
 
@@ -352,10 +355,7 @@ def test_inconsistent_idempotency_record(
 
     transaction_rep._get_acc_by_id.return_value = account
 
-    with pytest.raises(
-        RuntimeError,
-        match="Registro de idempotência inconsistente",
-    ):
+    with pytest.raises(IdempotencyStateError) as exc:
         uc.deposit(
             source_account_id=account_id,
             amount=amount,
@@ -363,6 +363,15 @@ def test_inconsistent_idempotency_record(
             idempotency_key=idempotency_key,
         )
 
+    if completed_at is None:
+        expected_reason = "missing_completed_at"
+    elif response_body is None:
+        expected_reason = "missing_response_body"
+    elif status_code is None:
+        expected_reason = "missing_status_code"
+    else:
+        expected_reason = "invalid_status_code"
+    assert exc.value.details == {"reason": expected_reason}
     idempotency_rep.reserve.assert_called_once()
     idempotency_rep.get.assert_called_once()
 
@@ -376,3 +385,53 @@ def test_inconsistent_idempotency_record(
     session.commit.assert_not_called()
 
     assert uc.replayed is False
+
+
+def test_idempotency_invalid_response_body(mocked_transaction_use_case):
+    uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
+    user_id, account_id, key = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    amount = Decimal("100.00")
+    idempotency_rep.reserve.return_value = False
+    idempotency_rep.get.return_value = SimpleNamespace(
+        request_hash=generate_transaction_hash(
+            operation="deposit",
+            source_account_id=account_id,
+            destination_account_id=None,
+            amount=amount,
+        ),
+        completed_at=datetime.now(UTC),
+        response_body={"id": "invalid-uuid"},
+        status_code=200,
+    )
+    transaction_rep._get_acc_by_id.return_value = SimpleNamespace(
+        id=account_id, user_id=user_id
+    )
+
+    with pytest.raises(IdempotencyStateError) as exc:
+        uc.deposit(account_id, amount, user_id, key)
+
+    assert exc.value.details == {"reason": "invalid_response_body"}
+    assert isinstance(exc.value.__cause__, ValidationError)
+    session.rollback.assert_called_once()
+    session.commit.assert_not_called()
+    transaction_rep.deposit.assert_not_called()
+    idempotency_rep.complete.assert_not_called()
+
+
+def test_database_failure_rolls_back_shared_transaction(mocked_transaction_use_case):
+    from sqlalchemy.exc import TimeoutError
+
+    from app.exceptions.infrastructure import DatabaseTimeoutError
+
+    uc, session, transaction_rep, idempotency_rep = mocked_transaction_use_case
+    driver_error = TimeoutError("pool exhausted")
+    idempotency_rep.reserve.side_effect = driver_error
+
+    with pytest.raises(DatabaseTimeoutError) as exc:
+        uc.deposit(uuid.uuid4(), Decimal("100"), uuid.uuid4(), uuid.uuid4())
+
+    assert exc.value.__cause__ is driver_error
+    session.rollback.assert_called_once()
+    session.commit.assert_not_called()
+    transaction_rep.deposit.assert_not_called()
+    idempotency_rep.complete.assert_not_called()

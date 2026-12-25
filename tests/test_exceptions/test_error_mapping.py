@@ -1,8 +1,13 @@
 import unittest
 
 from app.api.routes.error_mapping import status_for_error
-from app.exceptions.account import AccountNotFoundError, AccountOwnershipError
-from app.exceptions.auth import InvalidCredentialsError
+from app.exceptions.account import (
+    AccountAlreadyExistsError,
+    AccountHasBalanceError,
+    AccountNotFoundError,
+    AccountOwnershipError,
+)
+from app.exceptions.auth import InsufficientPermissionsError, InvalidCredentialsError
 from app.exceptions.base import ApplicationError, BusinessRuleError
 from app.exceptions.idempotency import IdempotencyConflictError, IdempotencyStateError
 from app.exceptions.infrastructure import (
@@ -12,12 +17,23 @@ from app.exceptions.infrastructure import (
     DatabaseUnavailableError,
     RedisUnavailableError,
 )
-from app.exceptions.rate_limit import RateLimitExceededError, RateLimiterUnavailableError
+from app.exceptions.rate_limit import (
+    RateLimitExceededError,
+    RateLimiterUnavailableError,
+)
+from app.exceptions.statement import (
+    InvalidStatementPeriodError,
+    StatementTransactionsNotFoundError,
+)
 from app.exceptions.transaction import (
     DestinationAccountNotFoundError,
     InsufficientBalanceError,
 )
-from app.exceptions.user import CPFAlreadyRegisteredError
+from app.exceptions.user import (
+    CPFAlreadyRegisteredError,
+    UserHasActiveAccountsError,
+    UserOwnershipError,
+)
 
 
 class TestErrorMapping(unittest.TestCase):
@@ -27,6 +43,13 @@ class TestErrorMapping(unittest.TestCase):
             (AccountNotFoundError, 404),
             (DestinationAccountNotFoundError, 404),
             (AccountOwnershipError, 403),
+            (AccountAlreadyExistsError, 409),
+            (AccountHasBalanceError, 409),
+            (UserHasActiveAccountsError, 409),
+            (UserOwnershipError, 403),
+            (InsufficientPermissionsError, 403),
+            (InvalidStatementPeriodError, 422),
+            (StatementTransactionsNotFoundError, 404),
             (InvalidCredentialsError, 401),
             (CPFAlreadyRegisteredError, 409),
             (InsufficientBalanceError, 422),

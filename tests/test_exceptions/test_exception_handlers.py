@@ -46,9 +46,11 @@ class TestExceptionHandlers(unittest.TestCase):
 
         @app.get("/legacy")
         def legacy():
-            raise HTTPException(401, "Credenciais inválidas.", headers={
-                "WWW-Authenticate": 'Bearer realm="api"',
-            })
+            raise HTTPException(
+                401,
+                "Credenciais inválidas.",
+                headers={"WWW-Authenticate": 'Bearer realm="api"'},
+            )
 
         @app.get("/limit")
         def limit():
@@ -73,7 +75,11 @@ class TestExceptionHandlers(unittest.TestCase):
         @app.get("/raw-database")
         def raw_database():
             if IntegrityError is not None:
-                raise IntegrityError("INSERT SQL_SECRET", {"password": "DB_PRIVATE"}, Exception("driver secret"))
+                raise IntegrityError(
+                    "INSERT SQL_SECRET",
+                    {"password": "DB_PRIVATE"},
+                    Exception("driver secret"),
+                )
 
         self.client = TestClient(app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
@@ -93,7 +99,7 @@ class TestExceptionHandlers(unittest.TestCase):
         return data
 
     def test_business_error_and_private_details(self):
-        with self.assertLogs("app.api.exception_handlers", "INFO") as captured:
+        with self.assertLogs("app.api.routes.exception_handlers", "INFO") as captured:
             response = self.client.get("/balance")
         data = self.assert_problem(response, 422, "INSUFFICIENT_BALANCE")
         self.assertEqual(data["detail"], "Saldo indisponível")
@@ -105,7 +111,10 @@ class TestExceptionHandlers(unittest.TestCase):
         self.assertEqual(record.route, "/balance")
 
     def test_auth_header_and_legacy_header(self):
-        for path, code in [("/auth", "INVALID_CREDENTIALS"), ("/legacy", "UNAUTHORIZED")]:
+        for path, code in [
+            ("/auth", "INVALID_CREDENTIALS"),
+            ("/legacy", "UNAUTHORIZED"),
+        ]:
             response = self.client.get(path)
             self.assert_problem(response, 401, code)
             self.assertTrue(response.headers["www-authenticate"].startswith("Bearer"))
@@ -118,6 +127,7 @@ class TestExceptionHandlers(unittest.TestCase):
             response = self.client.get(path)
             self.assert_problem(response, 429, "RATE_LIMIT_EXCEEDED")
             self.assertEqual(response.headers["retry-after"], seconds)
+            self.assertEqual(response.json()["retry_after"], int(seconds))
 
     def test_native_404_and_405(self):
         self.assert_problem(self.client.get("/not-defined"), 404, "NOT_FOUND")
@@ -135,11 +145,19 @@ class TestExceptionHandlers(unittest.TestCase):
 
     def test_server_details_are_hidden(self):
         for path, status, code, forbidden in [
-            ("/database-unavailable", 503, "DATABASE_UNAVAILABLE", "PRIVATE_CONNECTION_STRING"),
+            (
+                "/database-unavailable",
+                503,
+                "DATABASE_UNAVAILABLE",
+                "PRIVATE_CONNECTION_STRING",
+            ),
             ("/legacy-internal", 500, "INTERNAL_SERVER_ERROR", "PRIVATE_TOKEN"),
             ("/unexpected", 500, "INTERNAL_SERVER_ERROR", "PRIVATE_STACK_SECRET"),
         ]:
-            with self.subTest(path=path), self.assertLogs("app.api.exception_handlers", "ERROR") as captured:
+            with (
+                self.subTest(path=path),
+                self.assertLogs("app.api.routes.exception_handlers", "ERROR") as captured,
+            ):
                 response = self.client.get(path)
                 self.assert_problem(response, status, code)
                 self.assertNotIn(forbidden, response.text)

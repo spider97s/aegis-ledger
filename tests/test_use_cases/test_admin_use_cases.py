@@ -3,9 +3,11 @@ from unittest.mock import create_autospec
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.exceptions.account import AccountNotFoundError
+from app.exceptions.transaction import TransactionNotFoundError
+from app.exceptions.user import UserNotFoundError
 from app.repository.admin import AdminRepository
 from app.types.user_role import UserRole
 from app.use_cases.admin import AdminUseCases
@@ -94,12 +96,12 @@ def test_get_nonexistent_user(
 
     repository_mock.get_user_by_id.return_value = None
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(UserNotFoundError) as exc:
         use_case.get_user(user_id=user_id)
 
-    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
+    assert exc.value.code == "USER_NOT_FOUND"
 
-    assert exc.value.detail == ("Usuário não encontrado.")
+    assert exc.value.message == ("Usuário não encontrado.")
 
     repository_mock.get_user_by_id.assert_called_once_with(user_id=user_id)
 
@@ -151,12 +153,12 @@ def test_get_nonexistent_account(
 
     repository_mock.get_account_by_id.return_value = None
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(AccountNotFoundError) as exc:
         use_case.get_account(account_id=account_id)
 
-    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
+    assert exc.value.code == "ACCOUNT_NOT_FOUND"
 
-    assert exc.value.detail == ("Conta não encontrada.")
+    assert exc.value.message == ("Conta não encontrada.")
 
     repository_mock.get_account_by_id.assert_called_once_with(account_id=account_id)
 
@@ -208,12 +210,12 @@ def test_get_nonexistent_transaction(
 
     repository_mock.get_transaction_by_id.return_value = None
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(TransactionNotFoundError) as exc:
         use_case.get_transaction(transaction_id=transaction_id)
 
-    assert exc.value.status_code == (status.HTTP_404_NOT_FOUND)
+    assert exc.value.code == "TRANSACTION_NOT_FOUND"
 
-    assert exc.value.detail == ("Transação não encontrada.")
+    assert exc.value.message == ("Transação não encontrada.")
 
     repository_mock.get_transaction_by_id.assert_called_once_with(
         transaction_id=transaction_id

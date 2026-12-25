@@ -3,10 +3,10 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException, status
 from sqlalchemy.sql import operators
 
 from app.db.models import Transaction as TransactionModel
+from app.exceptions.statement import StatementTransactionsNotFoundError
 from app.repository.statement import StatementRepository
 
 
@@ -97,12 +97,12 @@ def test_get_account_transactions_not_found(repository):
 
     query.all.return_value = []
 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(StatementTransactionsNotFoundError) as exc:
         rep.get_account_transactions(account_id=uuid4())
 
-    assert exc.value.status_code == status.HTTP_404_NOT_FOUND
+    assert exc.value.code == "STATEMENT_TRANSACTIONS_NOT_FOUND"
 
-    assert exc.value.detail == "Nenhuma transação encontrada"
+    assert exc.value.message == "Nenhuma transação encontrada"
 
     query.all.assert_called_once()
 

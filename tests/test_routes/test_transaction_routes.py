@@ -236,3 +236,36 @@ def test_transaction_non_destinantion_id(account_on_db, auth_headers, client):
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert response.json()["detail"] == "Conta de destino obrigatória"
+
+
+def test_transaction_source_account_not_found(client, auth_headers):
+    account_id = str(uuid.uuid4())
+    response = client.post(
+        f"/transaction/deposit/{account_id}",
+        json={
+            "amount": "100.00",
+            "source_account_id": account_id,
+            "destination_account_id": None,
+        },
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert response.status_code == 404
+    assert response.json()["code"] == "ACCOUNT_NOT_FOUND"
+    assert response.headers["content-type"].startswith("application/problem+json")
+
+
+def test_transaction_source_account_not_owned(
+    client, auth_headers, account_on_db_different_user
+):
+    account_id = str(account_on_db_different_user.id)
+    response = client.post(
+        f"/transaction/deposit/{account_id}",
+        json={
+            "amount": "100.00",
+            "source_account_id": account_id,
+            "destination_account_id": None,
+        },
+        headers={**auth_headers, "Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "ACCOUNT_OWNERSHIP_REQUIRED"

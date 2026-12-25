@@ -105,9 +105,13 @@ def test_middleware_logs_failed_request(caplog):
     record = records[0]
 
     assert record.method == "GET"
-    assert record.path == "/error"
-    assert record.event == "http_request_failed"
-    assert record.exc_info is not None
+    assert record.route == "/error"
+    assert record.event == "unexpected_error"
+    assert record.error_code == "INTERNAL_SERVER_ERROR"
+    assert record.exc_info is None
+    assert "Test exception" not in response.text
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
+    assert record.request_id == response.json()["request_id"]
 
 
 def test_request_id_matches_response_header_and_json_log():

@@ -11,6 +11,7 @@ from app.auth.jwt import (
     decode_access_token,
     get_user_id_from_token,
 )
+from app.exceptions.auth import ExpiredTokenError, InvalidAccessTokenError
 
 # CRIAÇÃO DE TOKENS
 
@@ -144,14 +145,14 @@ def test_get_user_id_from_expired_token():
         algorithm=ALGORITHM,
     )
 
-    with pytest.raises(ValueError, match="Token expirado"):
+    with pytest.raises(ExpiredTokenError):
         get_user_id_from_token(token)
 
 
 def test_get_user_id_from_invalid_token():
     token = "token.invalido.qualquer"
 
-    with pytest.raises(ValueError, match="Token inválido"):
+    with pytest.raises(InvalidAccessTokenError):
         get_user_id_from_token(token)
 
 
@@ -164,7 +165,7 @@ def test_get_user_id_from_tampered_token():
 
     tampered_token = f"{header}.{payload}.{tampered_signature}"
 
-    with pytest.raises(ValueError, match="Token inválido"):
+    with pytest.raises(InvalidAccessTokenError):
         get_user_id_from_token(tampered_token)
 
 
@@ -179,8 +180,5 @@ def test_get_user_id_from_token_without_sub():
         algorithm=ALGORITHM,
     )
 
-    with pytest.raises(
-        ValueError,
-        match="Token sem identificador de usuário",
-    ):
+    with pytest.raises(InvalidAccessTokenError):
         get_user_id_from_token(token)
