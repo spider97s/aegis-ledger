@@ -169,7 +169,7 @@ jobs:
 
       # Usa a versão Python exigida pelos marcadores do lockfile exportado.
       - name: Set up Python for SBOM validation
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
