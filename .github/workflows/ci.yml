@@ -99,7 +99,7 @@ jobs:
 
       - name: Cache Poetry virtualenv # cache do ambiente virtual
         id: poetry-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .venv
           key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
@@ -206,7 +206,7 @@ jobs:
 
       - name: Cache Poetry virtualenv # cache do ambiente virtual
         id: poetry-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .venv
           key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
