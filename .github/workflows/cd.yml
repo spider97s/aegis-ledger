@@ -262,7 +262,7 @@ jobs:
 
       - name: Upload Trivy reports
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-reports
           path: |
@@ -274,7 +274,7 @@ jobs:
       # Preserva os inventários disponíveis mesmo se o Security Gate bloquear a entrega.
       - name: Upload SBOM reports
         if: ${{ !cancelled() && steps.sbom.outcome != 'skipped' && steps.export.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-${{ env.VALIDATED_SHA }}
           path: |
@@ -568,7 +568,7 @@ jobs:
 
       # Preserva os bundles criptográficos das atestações e as evidências verificadas.
       - name: Upload SBOM attestation bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-attestations-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -683,7 +683,7 @@ jobs:
 
       # Preserva as assinaturas e as evidências de verificação das três imagens.
       - name: Upload container image signature bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: image-signatures-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -699,7 +699,7 @@ jobs:
       # Disponibiliza a cadeia de conteúdo original e a assinatura verificada do índice.
       # Só executa após o sucesso da verificação Cosign das três imagens.
       - name: Upload validated build provenance
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-provenance-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -768,7 +768,7 @@ jobs:
 
       # Cada tentativa possui um artefato próprio, inclusive em reruns.
       - name: Upload release verification metadata
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-metadata-${{ github.run_attempt }}
           path: ${{ runner.temp }}/release-metadata.json
