@@ -33,7 +33,7 @@ TEST_MODE=false poetry run uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 
 Aguarde o PostgreSQL aceitar conexões e o Redis retornar `PONG` antes da migração. Em outro terminal, consulte `curl -fsS http://127.0.0.1:8000/health/detailed`. O HTTP 200 indica PostgreSQL e Redis saudáveis. Abra o Swagger UI em [localhost:8000/docs](http://127.0.0.1:8000/docs) ou consulte `/openapi.json`.
 
-Para executar também a API em Docker, ajuste o `.env` para `postgresql:5432` no `DB_URL`, `postgresql-test:5432/main_test` como host, porta e banco de teste, e `redis://redis:6379/0`. Com `TEST_MODE=false` e os serviços prontos, execute `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head` e `docker compose up -d app`. A API usa a porta publicada 8000. O [Compose de desenvolvimento](docker-compose.yml) usa [Dockerfile](Dockerfile), bind mount e recarga automática, e oferece pgAdmin opcional na porta 5050 mediante configuração de `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD`. Encerre com `docker compose down` para preservar os volumes nomeados.
+Para executar também a API em Docker, ajuste o `.env` para `postgresql:5432` no `DB_URL`, `postgresql-test:5432/main_test` como host, porta e banco de teste, e `redis://redis:6379/0`. Execute `docker compose up -d postgresql redis` e repita as verificações de prontidão acima. Com `TEST_MODE=false`, execute `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head` e `docker compose up -d app`. A API usa a porta publicada 8000. O [Compose de desenvolvimento](docker-compose.yml) usa [Dockerfile](Dockerfile), bind mount e recarga automática, e oferece pgAdmin opcional na porta 5050 mediante configuração de `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD`. Encerre com `docker compose down` para preservar os volumes nomeados.
 
 > **Volumes existentes:** o projeto Compose agora usa o nome `aegis-ledger` por padrão. Para reutilizar volumes de uma instalação anterior, confirme o nome do projeto antigo com `docker compose ls -a` e `docker volume ls`, encerre a stack antiga sem `--volumes` e informe o nome antigo em `COMPOSE_PROJECT_NAME` no seu `.env` local ou com `docker compose -p NOME_ANTIGO`. Não remova volumes antes de fazer backup.
 
@@ -70,10 +70,10 @@ Use dados sintéticos e siga o fluxo em `/docs`. O campo `type` das respostas de
 
 ### Testes, CI/CD e segurança
 
-Use exclusivamente o PostgreSQL descartável de teste. A fixture global executa `TRUNCATE ... CASCADE` em usuários, contas, transações e chaves de idempotência após cada teste. O cliente de testes usa Redis simulado. Mantenha a URL de Redis configurada e o ambiente de testes separado dos dados de desenvolvimento.
+Use exclusivamente o PostgreSQL descartável de teste. A fixture global executa `TRUNCATE ... CASCADE` em usuários, contas, transações e chaves de idempotência após cada teste. O cliente de testes usa Redis simulado. Mantenha a URL de Redis configurada. Antes de migrar ou rodar o pytest no host, confirme que o valor efetivo de `DB_URL_TEST` aponta para o banco descartável `main_test` em `localhost:5433`. Uma variável exportada no terminal tem prioridade sobre o `.env`.
 
 ```sh
-docker compose up -d postgresql-test redis
+docker compose up -d postgresql-test
 docker compose exec postgresql-test pg_isready -h 127.0.0.1
 ENVIRONMENT=testing TEST_MODE=true poetry run alembic upgrade head
 poetry run pytest -q
@@ -126,7 +126,7 @@ TEST_MODE=false poetry run uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 
 Wait for PostgreSQL to accept connections and for Redis to return `PONG` before migrating. In another terminal, run `curl -fsS http://127.0.0.1:8000/health/detailed`. HTTP 200 indicates healthy PostgreSQL and Redis connections. Open Swagger UI at [localhost:8000/docs](http://127.0.0.1:8000/docs) or read `/openapi.json`.
 
-To run the API in Docker too, set `DB_URL` to use `postgresql:5432`, set the test database host, port and name to `postgresql-test:5432/main_test`, and use `redis://redis:6379/0`. With `TEST_MODE=false` and the services ready, run `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head`, and `docker compose up -d app`. The API publishes port 8000. The [development Compose file](docker-compose.yml) uses the [Dockerfile](Dockerfile), a bind mount, and auto-reload. It offers optional pgAdmin on port 5050 with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` configured. Run `docker compose down` to stop services and preserve named volumes.
+To run the API in Docker too, set `DB_URL` to use `postgresql:5432`, set the test database host, port and name to `postgresql-test:5432/main_test`, and use `redis://redis:6379/0`. Run `docker compose up -d postgresql redis` and repeat the readiness checks above. With `TEST_MODE=false`, run `docker compose build app`, `docker compose run --rm --no-deps app alembic upgrade head`, and `docker compose up -d app`. The API publishes port 8000. The [development Compose file](docker-compose.yml) uses the [Dockerfile](Dockerfile), a bind mount, and auto-reload. It offers optional pgAdmin on port 5050 with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` configured. Run `docker compose down` to stop services and preserve named volumes.
 
 > **Existing volumes:** Compose now defaults to the project name `aegis-ledger`. To reuse volumes from a previous installation, confirm the old project name with `docker compose ls -a` and `docker volume ls`, stop the old stack without `--volumes`, and set the old name in `COMPOSE_PROJECT_NAME` in your local `.env` or use `docker compose -p OLD_NAME`. Do not remove volumes before taking a backup.
 
@@ -163,10 +163,10 @@ Use synthetic data and follow this flow in `/docs`. The error response `type` fi
 
 ### Testing, CI/CD, and security
 
-Use a disposable test PostgreSQL database. The global fixture runs `TRUNCATE ... CASCADE` on users, accounts, transactions, and idempotency keys after each test. The test client mocks Redis. Keep the Redis URL configured and the test environment separate from development data.
+Use a disposable test PostgreSQL database. The global fixture runs `TRUNCATE ... CASCADE` on users, accounts, transactions, and idempotency keys after each test. The test client mocks Redis. Keep the Redis URL configured. Before migrating or running pytest on the host, confirm that the effective `DB_URL_TEST` points to the disposable `main_test` database at `localhost:5433`. An exported shell variable takes precedence over `.env`.
 
 ```sh
-docker compose up -d postgresql-test redis
+docker compose up -d postgresql-test
 docker compose exec postgresql-test pg_isready -h 127.0.0.1
 ENVIRONMENT=testing TEST_MODE=true poetry run alembic upgrade head
 poetry run pytest -q
