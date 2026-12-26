@@ -1,0 +1,6 @@
+# False positive: official CycloneDX SPDX JSON schema.
+# Historical JSON content verified against upstream.
+# Normalized SHA-256:
+# 18b9d8313890bb5732138f97c58ddafcd111848d52192355a5667ed0023c5ee5
+
+67af443df40bfab46f8ecaca9cf1e7d19873ae31:security/schemas/cyclonedx/spdx.schema.json:generic-api-key:1
