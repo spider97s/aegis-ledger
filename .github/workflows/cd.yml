@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+# Nenhuma permissão implícita; somente o job de entrega pode publicar.
+permissions: {}
+
 jobs:
   delivery:
     name: Continuous Delivery
@@ -16,6 +19,8 @@ jobs:
 
     # executa somente após um CI bem-sucedido originado por push na main
     if: >-
+      github.repository == 'spider97s/aegis-ledger' &&
+      github.ref == 'refs/heads/main' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
@@ -32,11 +37,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           # utiliza exatamente o commit validado pelo CI
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # O commit aprovado deve continuar pertencendo ao histórico remoto da main.
+      - name: Validate trusted source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VALIDATED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$VALIDATED_SHA"
+          git merge-base --is-ancestor "$VALIDATED_SHA" refs/remotes/origin/main
 
       - name: Define image name
         id: image
@@ -46,7 +61,7 @@ jobs:
 
       # habilita o armazenamento local de imagens multi-arquitetura e atestações
       - name: Set up Docker with containerd
-        uses: docker/setup-docker-action@v5
+        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
         with:
           daemon-config: |
             {
@@ -56,14 +71,20 @@ jobs:
             }
 
       - name: Set up Docker Compose
-        uses: docker/setup-compose-action@v2
+        uses: docker/setup-compose-action@54042514f505b273907334ae2b9cdbb9a0213c1a # v2.4.0
+        with:
+          cache-binary: false
 
       # configurações para build multi-arquitetura
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          cache-image: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          cache-binary: false
 
       # Confirma o commit validado e um checkout sem alterações versionadas ou não ignoradas.
       # O contexto local não equivale a uma origem Git verificada pelo BuildKit.
@@ -77,7 +98,7 @@ jobs:
       # constrói uma única vez e carrega a imagem localmente, sem publicar
       - name: Build image
         id: build
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           file: Dockerfile.delivery
           pull: true
@@ -91,8 +112,7 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
           provenance: mode=min,version=v1
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Não importa/exporta cache compartilhado do GitHub Actions.
 
       # valida o CMD, as migrations, o PostgreSQL e o Redis da imagem
       - name: Smoke test (AMD64)
@@ -123,7 +143,7 @@ jobs:
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
           version: v0.77.0
-          cache: true
+          cache: false
 
       # Confirma a versão instalada
       - name: Validate Trivy version
@@ -169,7 +189,7 @@ jobs:
 
       # Usa a versão Python exigida pelos marcadores do lockfile exportado.
       - name: Set up Python for SBOM validation
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.14"
 
@@ -236,6 +256,7 @@ jobs:
 
       # Remove potential secret contents from artifacts, keeping vulnerability data.
       - name: Prepare Trivy reports for upload
+        id: sanitize-trivy
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         run: |
           python3 - <<'PY'
@@ -261,10 +282,10 @@ jobs:
           PY
 
       - name: Upload Trivy reports
-        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.sanitize-trivy.outcome == 'success' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: trivy-reports
+          name: trivy-reports-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/trivy-amd64-artifact.json
             ${{ runner.temp }}/trivy-arm64-artifact.json
@@ -274,9 +295,9 @@ jobs:
       # Preserva os inventários disponíveis mesmo se o Security Gate bloquear a entrega.
       - name: Upload SBOM reports
         if: ${{ !cancelled() && steps.sbom.outcome != 'skipped' && steps.export.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: sbom-${{ env.VALIDATED_SHA }}
+          name: sbom-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/sbom-amd64.cdx.json
             ${{ runner.temp }}/sbom-arm64.cdx.json
@@ -320,7 +341,7 @@ jobs:
 
       # a autenticação e publicação só ocorrem após todos os testes e scans
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -568,7 +589,7 @@ jobs:
 
       # Preserva os bundles criptográficos das atestações e as evidências verificadas.
       - name: Upload SBOM attestation bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: sbom-attestations-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -683,7 +704,7 @@ jobs:
 
       # Preserva as assinaturas e as evidências de verificação das três imagens.
       - name: Upload container image signature bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: image-signatures-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -699,7 +720,7 @@ jobs:
       # Disponibiliza a cadeia de conteúdo original e a assinatura verificada do índice.
       # Só executa após o sucesso da verificação Cosign das três imagens.
       - name: Upload validated build provenance
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: build-provenance-${{ env.VALIDATED_SHA }}-${{ github.run_attempt }}
           path: |
@@ -732,7 +753,7 @@ jobs:
           echo "- SBOM: CycloneDX 1.7 JSON (AMD64 and ARM64)"
           echo "- SBOM structural validation: passed"
           echo "- SBOM schema validation: passed"
-          echo "- SBOM artifact: sbom-$VALIDATED_SHA"
+          echo "- SBOM artifact: sbom-$VALIDATED_SHA-${GITHUB_RUN_ATTEMPT}"
           echo "- AMD64 manifest: \`$AMD64_DIGEST\`"
           echo "- ARM64 manifest: \`$ARM64_DIGEST\`"
           echo "- SBOM attestations: verified with Cosign v3.1.7"

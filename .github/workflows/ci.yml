@@ -15,53 +15,23 @@ on:
       - "LICENSE"
       - "NOTICE"
       - "THIRD_PARTY_NOTICES.md"
-      - ".github/workflows/**"
+      - ".github/**"
+      - ".gitleaksignore"
+      - ".gitleaks.toml"
       - "Dockerfile"
       - "docker-compose.yml"
       - "docker-compose.smoke.yml"
-      - "scripts/smoke_test.sh"
+      - "scripts/**"
       - ".dockerignore"
       - ".env.example"
       - "Dockerfile.delivery"
-      - "scripts/trivy_gate.py"
-      - "scripts/check_trivy_gate.py"
-      - "scripts/validate_sbom.py"
-      - "scripts/validate_provenance.py"
-      - "scripts/check_provenance.py"
-      - "scripts/verify_release.py"
-      - "scripts/check_release_verification.py"
       - "security/**"
 
   pull_request:
     branches:
       - main
       - develop
-    paths:
-      - "app/**"
-      - "tests/**"
-      - "migrations/**"
-      - "alembic.ini"
-      - "pyproject.toml"
-      - "poetry.lock"
-      - "LICENSE"
-      - "NOTICE"
-      - "THIRD_PARTY_NOTICES.md"
-      - ".github/workflows/**"
-      - "Dockerfile"
-      - "docker-compose.yml"
-      - "docker-compose.smoke.yml"
-      - "scripts/smoke_test.sh"
-      - ".dockerignore"
-      - ".env.example"
-      - "Dockerfile.delivery"
-      - "scripts/trivy_gate.py"
-      - "scripts/check_trivy_gate.py"
-      - "scripts/validate_sbom.py"
-      - "scripts/validate_provenance.py"
-      - "scripts/check_provenance.py"
-      - "scripts/verify_release.py"
-      - "scripts/check_release_verification.py"
-      - "security/**"
+    # Sem filtros de paths: os checks obrigatórios também rodam em PRs de documentação.
 
 # cancela execuções antigas da mesma branch ou pull request
 concurrency:
@@ -90,34 +60,36 @@ jobs:
 
     steps:
       - name: Checkout repository # baixa o código do github
-        uses: actions/checkout@v4
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Set up Python # configura a V. do python
-        id: python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: "pip"
-          cache-dependency-path: poetry.lock
 
       - name: Install Poetry # instala o poetry
-        run: pip install poetry==${{ env.POETRY_VERSION }}
+        run: python -m pip install --no-cache-dir "poetry==$POETRY_VERSION"
 
-      - name: Cache Poetry virtualenv # cache do ambiente virtual
-        id: poetry-cache
-        uses: actions/cache@v4
-        with:
-          path: .venv
-          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
-
-      - name: Install dependencies # instala somente se necessário
-        if: steps.poetry-cache.outputs.cache-hit != 'true'
+      # Não restaura ambientes executáveis de caches compartilhados.
+      - name: Install dependencies from lockfile
         run: |
           poetry install \
             --with dev,security \
             --no-root \
             --no-interaction \
             --no-ansi
+
+      # Validação estática dos workflows (sem executar os jobs analisados).
+      - name: Lint GitHub Actions workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GOBIN="$RUNNER_TEMP/actionlint-bin"
+          mkdir -p "$GOBIN"
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$GOBIN/actionlint" -shellcheck= -pyflakes=
 
       - name: Lint with Ruff # detecta problemas
         run: poetry run ruff check
@@ -197,28 +169,20 @@ jobs:
 
     steps:
       - name: Checkout repository # baixa o código do github
-        uses: actions/checkout@v4
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Set up Python # configura a V. do python
-        id: python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: "pip"
-          cache-dependency-path: poetry.lock
 
       - name: Install Poetry # instala o poetry
-        run: pip install poetry==${{ env.POETRY_VERSION }}
+        run: python -m pip install --no-cache-dir "poetry==$POETRY_VERSION"
 
-      - name: Cache Poetry virtualenv # cache do ambiente virtual
-        id: poetry-cache
-        uses: actions/cache@v4
-        with:
-          path: .venv
-          key: ${{ runner.os }}-${{ runner.arch }}-python-${{ steps.python.outputs.python-version }}-poetry-${{ env.POETRY_VERSION }}-dev-security-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
-
-      - name: Install dependencies # instala somente se necessário
-        if: steps.poetry-cache.outputs.cache-hit != 'true'
+      # Não restaura ambientes executáveis de caches compartilhados.
+      - name: Install dependencies from lockfile
         run: |
           poetry install \
             --with dev,security \
