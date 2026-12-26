@@ -84,7 +84,7 @@ jobs:
 
     steps:
       - name: Checkout repository # baixa o código do github
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python # configura a V. do python
         id: python
@@ -191,7 +191,7 @@ jobs:
 
     steps:
       - name: Checkout repository # baixa o código do github
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python # configura a V. do python
         id: python

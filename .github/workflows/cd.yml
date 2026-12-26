@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # utiliza exatamente o commit validado pelo CI
           ref: ${{ github.event.workflow_run.head_sha }}
