@@ -30,10 +30,7 @@ on:
         type: string
         default: "1"
 
-permissions:
-  contents: read
-  packages: read
-  actions: read
+permissions: {}
 
 jobs:
   verification:
@@ -41,14 +38,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+
     # Execuções automáticas somente após uma CD da main deste repositório.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.repository == 'spider97s/aegis-ledger' &&
       (
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'workflow_run' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_repository.full_name == github.repository
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'workflow_run' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
       )
 
     # Entradas não são interpoladas no código do shell.
@@ -94,11 +99,14 @@ jobs:
             jq -e \
               --arg workflow "$workflow_id" \
               --arg run "$CD_RUN_ID" \
-              --arg attempt "$CD_RUN_ATTEMPT" '
+              --arg attempt "$CD_RUN_ATTEMPT" \
+              --arg repository "$GITHUB_REPOSITORY" '
                 (.workflow_id | tostring) == $workflow
                 and (.id | tostring) == $run
                 and (.run_attempt | tostring) == $attempt
                 and .event == "workflow_run"
+                and .head_branch == "main"
+                and .head_repository.full_name == $repository
                 and .status == "completed"
                 and .conclusion == "success"
               ' > /dev/null
